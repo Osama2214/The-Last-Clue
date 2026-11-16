@@ -1,0 +1,41 @@
+@model LastClue.Web.Models.LobbyPageViewModel
+@{
+    ViewData["Title"] = "Lobby";
+}
+
+@* P1-T4-08 — lobby page shell. lobby.js loads the room state via
+   GET /api/v1/rooms/{roomId} (member-only) and keeps it current through
+   LobbyUpdated events on /hubs/game. The shell itself carries no room data. *@
+
+<link rel="stylesheet" href="~/css/lobby.css" asp-append-version="true" />
+
+<section class="lobby" data-testid="lobby"
+         data-room-id="@Model.RoomId"
+         data-user-id="@Model.CurrentUserId">
+    <header class="lobby__header">
+        <h1 class="lobby__title">Room lobby</h1>
+        <p class="lobby__meta">
+            <span class="lobby__meta-item">Code:</span>
+            <code class="lobby__code" data-testid="room-code" dir="auto">&hellip;</code>
+            <span class="lobby__language" data-testid="room-language"></span>
+            <span class="lobby__hub" data-testid="hub-state" data-state="connecting">Connecting&hellip;</span>
+        </p>
+    </header>
+
+    <p class="lobby__status" data-testid="start-status" aria-live="polite">Loading the room&hellip;</p>
+
+    <ul class="lobby__members" data-testid="member-list" role="list" aria-label="Room members"></ul>
+
+    <div class="lobby__actions">
+        <button type="button" class="lobby__btn" data-testid="ready-btn" aria-pressed="false" disabled>Ready</button>
+        <button type="button" class="lobby__btn lobby__btn--danger" data-testid="leave-btn" disabled>Leave</button>
+        <button type="button" class="lobby__btn lobby__btn--primary" data-testid="start-btn" hidden disabled>Start</button>
+    </div>
+
+    <p class="lobby__notice" data-testid="lobby-notice" role="status" hidden></p>
+    <p class="lobby__error" data-testid="lobby-error" role="alert" hidden></p>
+</section>
+
+<script src="~/lib/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+<script src="~/js/api.js" asp-append-version="true"></script>
+<script src="~/js/lobby.js" asp-append-version="true"></script>

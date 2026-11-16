@@ -7,5 +7,6 @@
     <ProjectReference Include="../LastClue.Application/LastClue.Application.csproj" />
     <ProjectReference Include="../LastClue.Infrastructure/LastClue.Infrastructure.csproj" />
     <ProjectReference Include="../LastClue.Workers/LastClue.Workers.csproj" />
+    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
   </ItemGroup>
 </Project>
