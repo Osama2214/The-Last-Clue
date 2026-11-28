@@ -230,6 +230,9 @@ internal sealed class RoomService(
     private async Task<LobbyView> SaveLobbyAsync(Room room, DateTime now, CancellationToken cancellationToken)
     {
         room.StateVersion++;
+        // Flush the member changes inside the open transaction first: the snapshot is a
+        // database query, so it would otherwise miss new, departed or toggled members.
+        await unitOfWork.SaveChangesAsync(cancellationToken);
         var payload = await snapshotBuilder.BuildPayloadAsync(
             room.Id, room.HostUserId, room.StateVersion, cancellationToken);
         database.OutboxMessages.Add(new OutboxMessage

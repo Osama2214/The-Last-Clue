@@ -217,7 +217,7 @@ internal sealed class HubTestSession : IDisposable
         }
         if (!string.IsNullOrEmpty(antiforgeryToken))
         {
-            request.Headers.TryAddWithoutValidation("RequestVerificationToken", antiforgeryToken);
+            request.Headers.TryAddWithoutValidation("X-CSRF-TOKEN", antiforgeryToken);
         }
         if (body is not null)
         {
@@ -265,7 +265,7 @@ internal sealed class HubTestSession : IDisposable
             }
             if (name is not null && AntiforgeryMetaNames.Contains(name) && !string.IsNullOrEmpty(content))
             {
-                return content;
+                return System.Net.WebUtility.HtmlDecode(content);
             }
         }
         return null;

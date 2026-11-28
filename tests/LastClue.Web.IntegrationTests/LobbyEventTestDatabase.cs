@@ -1,3 +1,4 @@
+using LastClue.Infrastructure.Accounts;
 using LastClue.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
@@ -47,6 +48,8 @@ public sealed class LobbyEventTestDatabase : IAsyncLifetime
 
         await using var scope = _factory.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+        // Registration assigns the Player role, so the Identity roles must exist.
+        await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync("lobby-admin@example.test", Password);
     }
 
     public async Task DisposeAsync()
