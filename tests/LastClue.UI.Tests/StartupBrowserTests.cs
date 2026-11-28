@@ -95,7 +95,7 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
         await host.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
             new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.DOMContentLoaded });
         await Expect(host.Locator("[data-testid='room-code']")).ToHaveTextAsync(
-            new Regex("\\S"), new() { Timeout = ExpectTimeoutMs });
+            new Regex("^[A-Z0-9]{4,12}$"), new() { Timeout = ExpectTimeoutMs });
         return (await host.Locator("[data-testid='room-code']").TextContentAsync())!.Trim();
     }
 
@@ -103,7 +103,14 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
     {
         await page.GotoAsync(BaseUrl + "/");
         await page.Locator("[data-testid='join-code']").FillAsync(code);
-        await page.Locator("[data-testid='join-submit']").ClickAsync();
+        await Expect(page.Locator("[data-testid='join-submit']")).ToBeEnabledAsync(new() { Timeout = ExpectTimeoutMs });
+        // Check the join response itself so a failure reports the API error instead of a navigation timeout.
+        var join = await page.RunAndWaitForResponseAsync(
+            () => page.Locator("[data-testid='join-submit']").ClickAsync(),
+            response => response.Url.Contains("/api/v1/rooms/join") && response.Request.Method == "POST",
+            new() { Timeout = ExpectTimeoutMs });
+        if (!join.Ok)
+            Assert.Fail($"Join failed ({join.Status}): {await join.TextAsync()}");
         // Wait for DOMContentLoaded, not the full load event, which is slow on CI runners.
         await page.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
             new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.DOMContentLoaded });

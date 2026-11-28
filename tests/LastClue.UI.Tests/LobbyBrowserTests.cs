@@ -76,7 +76,7 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
 
         // ---- 3) A second player joins by code -------------------------------
         await Expect(hostPage.Locator("[data-testid='room-code']")).ToHaveTextAsync(
-            new Regex("\\S"), new() { Timeout = ExpectTimeoutMs });
+            new Regex("^[A-Z0-9]{4,12}$"), new() { Timeout = ExpectTimeoutMs });
         var code = (await hostPage.Locator("[data-testid='room-code']").TextContentAsync())!.Trim();
 
         var secondPage = await NewAuthenticatedPageAsync("Lobby Player 2");
@@ -157,7 +157,7 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
         await hostPage.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
             new() { Timeout = ExpectTimeoutMs });
         await Expect(hostPage.Locator("[data-testid='room-code']")).ToHaveTextAsync(
-            new Regex("\\S"), new() { Timeout = ExpectTimeoutMs });
+            new Regex("^[A-Z0-9]{4,12}$"), new() { Timeout = ExpectTimeoutMs });
         var code = (await hostPage.Locator("[data-testid='room-code']").TextContentAsync())!.Trim();
 
         var playerPage = await NewAuthenticatedPageAsync("Leave Player");
