@@ -39,7 +39,7 @@ builder.Services.AddAntiforgery(options =>
 });
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
-builder.Services.AddAccountIdentity();
+builder.Services.AddAccountIdentity(builder.Configuration["DataProtection:KeysPath"]);
 builder.Services.AddSingleton<LastClue.Web.Avatars.IAvatarService, LastClue.Web.Avatars.DiceBearAvatarService>();
 builder.Services.AddAuthorization(options =>
 {
