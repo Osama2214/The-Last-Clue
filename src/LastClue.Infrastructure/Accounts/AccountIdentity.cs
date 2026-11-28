@@ -2,6 +2,7 @@ using LastClue.Application.Accounts;
 using LastClue.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -12,7 +13,13 @@ public static class AccountIdentity
     public const string Player = "Player";
     public const string Admin = "Admin";
 
-    public static IServiceCollection AddAccountIdentity(this IServiceCollection services)
+    public const string ApplicationName = "LastClue";
+
+    /// <param name="keysPath">
+    /// Optional folder for data-protection keys. Hosted instances set it to persistent storage so
+    /// sign-in cookies survive restarts and redeployments; otherwise the framework default is used.
+    /// </param>
+    public static IServiceCollection AddAccountIdentity(this IServiceCollection services, string? keysPath = null)
     {
         services.AddIdentity<AppUser, IdentityRole>(options =>
         {
@@ -26,7 +33,10 @@ public static class AccountIdentity
         .AddEntityFrameworkStores<AppDbContext>()
         .AddDefaultTokenProviders();
 
-        services.AddDataProtection();
+        // A fixed application name keeps keys valid when the content path changes between deployments.
+        var dataProtection = services.AddDataProtection().SetApplicationName(ApplicationName);
+        if (!string.IsNullOrWhiteSpace(keysPath))
+            dataProtection.PersistKeysToFileSystem(new DirectoryInfo(keysPath));
         services.ConfigureApplicationCookie(options =>
         {
             options.LoginPath = "/Account/Login";

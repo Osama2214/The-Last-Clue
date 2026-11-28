@@ -100,3 +100,38 @@ jobs:
         with:
           name: app-${{ github.sha }}
           path: artifacts/web
+
+  deploy:
+    name: Deploy to Azure
+    needs: build-and-test
+    # Runs only on main and only once the Azure app name variable is configured (see docs/deployment.md).
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && vars.AZURE_WEBAPP_NAME != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Download application
+        uses: actions/download-artifact@v4
+        with:
+          name: app-${{ github.sha }}
+          path: web
+      - name: Deploy to App Service
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: web
+      - name: Smoke check
+        shell: bash
+        run: |
+          url="https://${{ vars.AZURE_WEBAPP_NAME }}.azurewebsites.net/health"
+          for attempt in {1..20}; do
+            status=$(curl --silent --output /dev/null --write-out '%{http_code}' "$url" || true)
+            if [ "$status" = "200" ]; then echo "Liveness returned 200."; exit 0; fi
+            sleep 15
+          done
+          echo "Liveness did not return 200 at $url"
+          exit 1
