@@ -57,8 +57,6 @@ public sealed class LobbyEventTestDatabase : IAsyncLifetime
         if (_factory is null)
             return;
 
-        await using var factory = _factory;
-        await using var scope = factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureDeletedAsync();
+        await TestDatabaseCleanup.DisposeAndDropAsync(_factory);
     }
 }
