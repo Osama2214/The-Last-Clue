@@ -51,7 +51,7 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
         await host.Locator("[data-testid='start-btn']").ClickAsync();
 
         await host.WaitForURLAsync(new Regex("/games/[0-9a-fA-F-]{36}"),
-            new() { Timeout = ExpectTimeoutMs });
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.DOMContentLoaded });
         await Expect(host.Locator("[data-testid='game']")).ToBeVisibleAsync(
             new() { Timeout = ExpectTimeoutMs });
         await Expect(host.Locator("[data-testid='game-briefing']")).Not.ToHaveTextAsync("Loading…",
@@ -92,7 +92,8 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
     {
         await host.Locator("[data-testid='create-language']").SelectOptionAsync("en");
         await host.Locator("[data-testid='create-submit']").ClickAsync();
-        await host.WaitForURLAsync(new Regex("/rooms/.+/lobby"), new() { Timeout = ExpectTimeoutMs });
+        await host.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.DOMContentLoaded });
         await Expect(host.Locator("[data-testid='room-code']")).ToHaveTextAsync(
             new Regex("\\S"), new() { Timeout = ExpectTimeoutMs });
         return (await host.Locator("[data-testid='room-code']").TextContentAsync())!.Trim();
@@ -103,7 +104,10 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
         await page.GotoAsync(BaseUrl + "/");
         await page.Locator("[data-testid='join-code']").FillAsync(code);
         await page.Locator("[data-testid='join-submit']").ClickAsync();
-        await page.WaitForURLAsync(new Regex("/rooms/.+/lobby"), new() { Timeout = ExpectTimeoutMs });
+        // Wait for DOMContentLoaded, not the full load event, which is slow on CI runners.
+        await page.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.DOMContentLoaded });
+        await Expect(page.Locator("[data-testid='lobby']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
     }
 
     private async Task ReadyAsync(IPage page)
