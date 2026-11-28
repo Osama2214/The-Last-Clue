@@ -187,7 +187,7 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
         var token = ExtractAntiforgeryToken(html);
         if (token is not null)
         {
-            headers["RequestVerificationToken"] = token;
+            headers["X-CSRF-TOKEN"] = token;
         }
 
         var register = await context.APIRequest.PostAsync(BaseUrl + "/api/v1/auth/register",
@@ -245,7 +245,7 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
             if (name is not null && AntiforgeryMetaNames.Contains(name)
                 && !string.IsNullOrEmpty(content))
             {
-                return content;
+                return System.Net.WebUtility.HtmlDecode(content);
             }
         }
         return null;

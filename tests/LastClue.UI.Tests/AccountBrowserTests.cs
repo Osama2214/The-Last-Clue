@@ -53,7 +53,8 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
             await Expect(page.GetByRole(AriaRole.Button, new() { Name = "Create Room" })).ToBeVisibleAsync();
             Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"));
 
-            await page.GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
+            await page.GetByRole(AriaRole.Navigation, new() { Name = "Main navigation" })
+                .GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
             await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Sign in" })).ToBeVisibleAsync();
         }
         finally
