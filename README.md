@@ -29,7 +29,7 @@ dotnet test LastClue.sln --configuration Release --no-build
 dotnet run --project src/LastClue.Web --launch-profile http
 ```
 
-Open the HTTP address printed by the application. The application needs SQL Server, the settings seed and the five-family case library bootstrap. `/health` returns 200. `/health/ready` returns 503 until configuration, SQL and five complete reviewed case families are present; after the bootstrap it returns 200. AI generation is optional and disabled by default, so the reviewed fallback library is used. See the [setup guide](docs/setup.md) and [operational checks](docs/ops.md) for details.
+Open the HTTP address printed by the application. The application needs SQL Server, the settings seed and the five-family case library bootstrap. `/health` returns 200. `/health/ready` returns 503 until configuration, SQL and five complete reviewed case families are present; after the bootstrap it returns 200. AI generation is optional and disabled by default, so the reviewed fallback library is used. Follow the [first-time setup](docs/setup.md#first-time-setup) for SQL Server, the administrator, the settings seed and the case library; hosted environments use the [operational checks](docs/ops.md).
 
 SQL and browser tests are skipped unless `LAST_CLUE_TEST_SQLSERVER` points to a disposable SQL Server. The non-SQL unit tests and the case JSON schema validation run without it.
 
