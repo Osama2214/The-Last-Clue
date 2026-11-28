@@ -84,6 +84,8 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
 
         await Expect(hostPage.Locator("[data-testid='member']")).ToHaveCountAsync(2,
             new() { Timeout = ExpectTimeoutMs });
+        // The join reached the host as a live event, which carries no room code; it must stay shown.
+        Assert.Equal(code, (await hostPage.Locator("[data-testid='room-code']").TextContentAsync())?.Trim());
         await Expect(secondPage.Locator("[data-testid='member']")).ToHaveCountAsync(2,
             new() { Timeout = ExpectTimeoutMs });
 
