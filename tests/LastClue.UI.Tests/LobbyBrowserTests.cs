@@ -112,6 +112,11 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
         await Expect(hostPage.Locator("[data-testid='member'][data-connected='true']")).ToHaveCountAsync(4,
             new() { Timeout = ExpectTimeoutMs });
 
+        // Joining clears everyone's readiness, so the first two players ready up again.
+        await Expect(hostPage.Locator("[data-testid='member'][data-ready='true']")).ToHaveCountAsync(0,
+            new() { Timeout = ExpectTimeoutMs });
+        await ToggleReadyAsync(hostPage);
+        await ToggleReadyAsync(secondPage);
         await ToggleReadyAsync(thirdPage);
         await ToggleReadyAsync(fourthPage);
         await Expect(hostPage.Locator("[data-testid='member'][data-ready='true']")).ToHaveCountAsync(4,
