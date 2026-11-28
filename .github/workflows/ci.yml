@@ -50,7 +50,8 @@ jobs:
           echo "SQL Server did not become ready"
           exit 1
       - name: Test
-        run: dotnet test LastClue.sln --configuration Release --no-build --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
+        # -m:1 runs the test projects one at a time so they do not race on the shared SQL Server.
+        run: dotnet test LastClue.sln --configuration Release --no-build -m:1 --collect:"XPlat Code Coverage" --logger trx --results-directory TestResults
       - name: Generate Application coverage
         if: ${{ !cancelled() && hashFiles('TestResults/**/coverage.cobertura.xml') != '' }}
         run: |

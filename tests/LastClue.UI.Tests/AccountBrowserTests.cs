@@ -168,9 +168,33 @@ public sealed class BrowserApplication : IAsyncLifetime
         _playwright?.Dispose();
         if (_factory is not null)
         {
-            await using var factory = _factory;
-            await using var scope = factory.Services.CreateAsyncScope();
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureDeletedAsync();
+            // Stop the host (and its background workers) before dropping the database;
+            // deleting it while the workers still poll fails the class cleanup on CI.
+            string? connectionString;
+            await using (var scope = _factory.Services.CreateAsyncScope())
+                connectionString = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.GetConnectionString();
+            await _factory.DisposeAsync();
+            if (!string.IsNullOrWhiteSpace(connectionString))
+                await DropDatabaseAsync(connectionString);
         }
+    }
+
+    private static async Task DropDatabaseAsync(string connectionString)
+    {
+        var builder = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString);
+        var database = builder.InitialCatalog;
+        builder.InitialCatalog = "master";
+        Microsoft.Data.SqlClient.SqlConnection.ClearAllPools();
+        await using var connection = new Microsoft.Data.SqlClient.SqlConnection(builder.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        // Concurrent drops on one server can take longer than the 30-second default.
+        command.CommandTimeout = 180;
+        command.CommandText =
+            "IF DB_ID(@name) IS NOT NULL BEGIN " +
+            "DECLARE @sql nvarchar(max) = N'ALTER DATABASE ' + QUOTENAME(@name) + N' SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE ' + QUOTENAME(@name) + N';'; " +
+            "EXEC (@sql); END";
+        command.Parameters.AddWithValue("@name", database);
+        await command.ExecuteNonQueryAsync();
     }
 }
