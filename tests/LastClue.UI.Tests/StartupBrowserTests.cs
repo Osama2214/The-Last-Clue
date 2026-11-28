@@ -71,7 +71,7 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
         var headers = new Dictionary<string, string>();
         var token = ExtractAntiforgeryToken(html);
         if (token is not null)
-            headers["RequestVerificationToken"] = token;
+            headers["X-CSRF-TOKEN"] = token;
 
         var register = await context.APIRequest.PostAsync(BaseUrl + "/api/v1/auth/register",
             new() { DataObject = new { email, password = Password, displayName }, Headers = headers });
@@ -131,7 +131,7 @@ public sealed class StartupBrowserTests : IClassFixture<BrowserApplication>, IAs
 
             if (name is not null && name.Equals("csrf-token", StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrEmpty(content))
-                return content;
+                return System.Net.WebUtility.HtmlDecode(content);
         }
 
         return null;
