@@ -298,6 +298,8 @@ public sealed class StartupTests(StartupTestDatabase database) : IClassFixture<S
         _bootstrapped = false;
         await using var scope = database.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        // Games started by earlier tests in this class keep a restricted reference to their variant.
+        await db.GameCases.Where(gameCase => gameCase.CaseVariantId != null).ExecuteDeleteAsync();
         await db.CaseVariants.ExecuteDeleteAsync();
         await db.CaseVersions.ExecuteDeleteAsync();
         await db.CaseTemplates.ExecuteDeleteAsync();

@@ -33,20 +33,33 @@ public sealed class LobbyPresenceWatcher(
             SingleWriter = false
         });
 
+    private bool _subscribed;
+
+    // Subscribe before the base class starts ExecuteAsync: since .NET 10 ExecuteAsync runs
+    // entirely on a background task, so flips raised right after start would otherwise be lost.
+    public override Task StartAsync(CancellationToken cancellationToken)
+    {
+        if (options.Value.Enabled && !_subscribed)
+        {
+            presence.PresenceChanged += OnPresenceChanged;
+            _subscribed = true;
+        }
+        return base.StartAsync(cancellationToken);
+    }
+
+    private void OnPresenceChanged(Guid roomId, string userId)
+    {
+        // Unbounded channels never reject a write before completion; if this one is
+        // completed the host is shutting down and the flip needs no event.
+        if (!_pending.Writer.TryWrite((roomId, userId)))
+            logger.LogDebug("The lobby presence queue is closed; room {RoomId} flip dropped.", roomId);
+    }
+
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         if (!options.Value.Enabled)
             return;
 
-        void OnPresenceChanged(Guid roomId, string userId)
-        {
-            // Unbounded channels never reject a write before completion; if this one is
-            // completed the host is shutting down and the flip needs no event.
-            if (!_pending.Writer.TryWrite((roomId, userId)))
-                logger.LogDebug("The lobby presence queue is closed; room {RoomId} flip dropped.", roomId);
-        }
-
-        presence.PresenceChanged += OnPresenceChanged;
         try
         {
             await foreach (var (roomId, userId) in _pending.Reader.ReadAllAsync(stoppingToken))
@@ -76,6 +89,7 @@ public sealed class LobbyPresenceWatcher(
         finally
         {
             presence.PresenceChanged -= OnPresenceChanged;
+            _subscribed = false;
         }
     }
 }

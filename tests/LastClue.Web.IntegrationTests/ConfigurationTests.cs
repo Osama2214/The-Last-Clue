@@ -127,10 +127,12 @@ public sealed class ConfigurationTests
             ["AiProvider:Enabled"] = "true",
             ["AiProvider:ApiKey"] = null
         });
-        using var client = factory.CreateClient();
-        using var response = await client.GetAsync("/health/ready");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("{\"status\":\"Healthy\"}", await response.Content.ReadAsStringAsync());
+        // The case-library readiness check needs a bootstrapped library and is covered by
+        // StartupTests; here only the configuration and SQL checks are in scope.
+        var report = await factory.Services.GetRequiredService<HealthCheckService>()
+            .CheckHealthAsync(registration => registration.Name is "configuration" or "sql-server");
+        Assert.Equal(2, report.Entries.Count);
+        Assert.Equal(HealthStatus.Healthy, report.Status);
     }
 
     private static WebApplicationFactory<Program> CreateFactory(

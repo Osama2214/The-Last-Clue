@@ -151,8 +151,9 @@ public sealed class LobbyEventSqlTests(SqlServerRepositoryFixture fixture)
         Assert.Equal(new long[] { 2, 3 },
             rows.Select(row => (long)row.StateVersion).OrderBy(version => version).ToArray());
         Assert.Equal(3L, await RoomVersionAsync(database, lobby.RoomId));
+        // The seeded lobby has three active members (host, early, late).
         Assert.All(rows, row =>
-            Assert.Equal(2, JsonSerializer.Deserialize<LobbyUpdatedDto>(row.PayloadJson)!.Members.Count));
+            Assert.Equal(3, JsonSerializer.Deserialize<LobbyUpdatedDto>(row.PayloadJson)!.Members.Count));
     }
 
     private static (LobbyEventPublisher Publisher, AppDbContext Database) CreatePublisher(
