@@ -25,6 +25,14 @@ public sealed class FoundationTests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
+    public async Task Home_page_links_to_the_real_sign_in_and_register_pages()
+    {
+        var html = await _client.GetStringAsync("/");
+        Assert.Contains("href=\"/Account/Login\"", html);
+        Assert.Contains("href=\"/Account/Register\"", html);
+    }
+
+    [Fact]
     public async Task Liveness_does_not_require_a_database()
     {
         using var response = await _client.GetAsync("/health");

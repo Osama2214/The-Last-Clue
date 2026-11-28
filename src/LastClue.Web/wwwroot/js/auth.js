@@ -1,5 +1,11 @@
 "use strict";
 
+// Only same-site paths are followed, so a crafted ReturnUrl cannot send players to another site.
+function localReturnUrl() {
+    const value = new URLSearchParams(location.search).get("ReturnUrl");
+    return value && value.startsWith("/") && !value.startsWith("//") && !value.startsWith("/\\") ? value : null;
+}
+
 for (const form of document.querySelectorAll("[data-auth-form]")) {
     form.addEventListener("submit", async event => {
         event.preventDefault();
@@ -19,7 +25,11 @@ for (const form of document.querySelectorAll("[data-auth-form]")) {
         try {
             const response = await apiWrite("/api/v1/auth/" + action, "POST", body);
             if (response.ok) {
-                location.assign(action === "register" ? "/Account/Login" : "/");
+                const returnUrl = localReturnUrl();
+                if (action === "register")
+                    location.assign("/Account/Login" + (returnUrl ? "?ReturnUrl=" + encodeURIComponent(returnUrl) : ""));
+                else
+                    location.assign(returnUrl || "/");
                 return;
             }
 
