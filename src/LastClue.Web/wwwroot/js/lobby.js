@@ -34,8 +34,9 @@ function normalizeLobby(value) {
     }));
     return {
         roomId: value.roomId ?? roomId,
-        code: value.code ?? "",
-        language: value.language ?? "",
+        // LobbyUpdated events carry no code or language, so keep the values already shown.
+        code: value.code ?? room?.code ?? "",
+        language: value.language ?? room?.language ?? "",
         hostUserId: value.hostUserId ?? value.host ?? null,
         stateVersion: value.stateVersion ?? value.version ?? 0,
         members
