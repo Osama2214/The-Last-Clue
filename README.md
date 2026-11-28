@@ -14,7 +14,7 @@ Cohort: **GIZ5_SWD5_S4** · Digital Egypt Pioneers Initiative · Full Stack .NET
 | --- | --- |
 | Mennatullah Mahmoud Fathy Abdullah | [mennatullahmahmoud06-del](https://github.com/mennatullahmahmoud06-del) |
 | Osama Ahmed Abdelaziz | [Osama2214](https://github.com/Osama2214) |
-| Adham Mohamed Ahmed Sayed | [2-dhamm](https://github.com/2-dhamm) |
+| Adham Mohamed Ahmed Sayed | [2dhamm](https://github.com/2dhamm) |
 
 ## Run locally
 
