@@ -34,4 +34,6 @@ The trainer approved the project idea and asked the team to continue. The owner 
 - [Architecture and data boundaries](architecture.md)
 - [Operational checks](ops.md)
 - [API implementation status](api.md)
+- [Case payload, variant rule and review checklist](case-schema.md)
+- [Solution and clue map for reviewers](cases/clue-map.md)
 - [Project instructions](reference/project-instructions.pdf)

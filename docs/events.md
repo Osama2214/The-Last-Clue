@@ -126,3 +126,23 @@ greater than that.
 - A failed dispatch cycle backs off exponentially up to 30 s.
 - A failed presence publish (for example a momentary database outage) is a lost cosmetic update, not a lost game event: the next flip or lobby mutation publishes a fresh full snapshot. Room mutations (join/leave/ready/host) remain fully transactional.
 - Single-instance assumption: the design already serializes all writes behind row locks, so one dispatcher and one watcher are enough. Duplicate events from parallel instances remain safe thanks to the `eventId` dedup.
+
+## Game startup events (P1-T5)
+
+| Type | Target | Audience | Payload |
+| --- | --- | --- | --- |
+| `RoomStarting` | room | Public | `roomId`, `gameId`, `jobId`, `stateVersion` |
+| `GameStarted` | room | Public | `roomId`, `gameId`, `stateVersion` |
+| `GameStarted` | game | Public | `gameId`, `round`, `phase`, `deadline`, `stateVersion` |
+| `PrivateViewChanged` | game | Private | `gameId`, `stateVersion`, `reason` |
+| `StartupFailed` | room | Public | `roomId`, `gameId`, `reason`, `stateVersion` |
+| `GameCancelled` | game | Public | `gameId`, `reason`, `stateVersion` |
+
+`RoomStarting` is written in the same transaction that accepts the start, so every lobby member
+learns that the room is preparing a case. The room-scoped `GameStarted` is written at
+activation so lobby clients can navigate to the game screen; the game-scoped copy is for
+clients that already joined the game group. `PrivateViewChanged` is sent only to the intended
+player and carries no script or solution: the client reloads its authorized state.
+`StartupFailed` returns the room to the lobby and clears readiness; `GameCancelled` is the
+game-scoped counterpart. No startup event carries provider names, error traces or hidden case
+content.

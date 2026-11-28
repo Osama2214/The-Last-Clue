@@ -1,0 +1,129 @@
+{
+  "language": "en",
+  "playerCount": 6,
+  "briefing": "A glass photographic plate of a rare comet disappeared from the observatory's fireproof vault on the night of a public viewing. The vault's two locks were intact. Several people were inside the building between the last inspection and the discovery.",
+  "characters": [
+    {
+      "key": "student",
+      "name": "Nour",
+      "roleDescription": "The graduate student who cataloged the plate."
+    },
+    {
+      "key": "astronomer",
+      "name": "Dr. Farid",
+      "roleDescription": "The lead astronomer who owns the plate."
+    },
+    {
+      "key": "caretaker",
+      "name": "Boutros",
+      "roleDescription": "The caretaker who locks the dome."
+    },
+    {
+      "key": "electrician",
+      "name": "Hassan",
+      "roleDescription": "The electrician repairing the dome lights."
+    }
+  ],
+  "criminalKey": "student",
+  "scripts": {
+    "student": "You left the calibration room at 21:05, opened the old service hatch behind the vault at 21:10, reached in and took the plate. You wanted to re-scan it privately because your calibration data was wrong. You hid it inside the dome insulation at 21:15. Your cover story is that you were in the calibration room all evening.",
+    "astronomer": "You opened the vault at 20:30 to inspect the plate and locked it again at 20:40. You were in the control room until 21:30. You may withhold that you had promised the plate to a rival observatory and delayed announcing it.",
+    "caretaker": "You locked the dome at 20:45 and checked the service corridor at 20:50. You may withhold that you lent your master key to the electrician and did not record it.",
+    "electrician": "You rewired the dome lights and uncovered the old service hatch at 20:50. You may withhold that you left the hatch cover loose."
+  },
+  "timeline": [
+    {
+      "time": "20:30",
+      "event": "Dr. Farid opens the vault and inspects the comet plate."
+    },
+    {
+      "time": "20:40",
+      "event": "Dr. Farid locks the vault and returns to the control room."
+    },
+    {
+      "time": "20:45",
+      "event": "Boutros locks the dome and checks the service corridor."
+    },
+    {
+      "time": "20:50",
+      "event": "Hassan uncovers the old service hatch while rewiring the dome lights."
+    },
+    {
+      "time": "21:05",
+      "event": "Nour leaves the calibration room and walks to the service corridor."
+    },
+    {
+      "time": "21:10",
+      "event": "Nour opens the hatch, reaches into the vault and takes the plate."
+    },
+    {
+      "time": "21:15",
+      "event": "Nour hides the plate inside the dome insulation and returns to the calibration room."
+    },
+    {
+      "time": "21:30",
+      "event": "Dr. Farid opens the vault and finds the plate missing."
+    }
+  ],
+  "solution": "Nour used the old service hatch that Hassan had uncovered. Her calibration notebook records the plate's serial number at 21:12, and a dark-green fiber from her jacket was caught on the hatch. The hatch was the only opening that bypassed both locks; Farid, Boutros, Hassan, Salma and Youssef were elsewhere.",
+  "clues": [
+    {
+      "key": "sealed-locks",
+      "round": 1,
+      "audience": "Public",
+      "body": "Both vault locks are intact. No key or combination was used to open the vault."
+    },
+    {
+      "key": "dome-log",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your log shows you locked the dome at 20:45 and checked the service corridor at 20:50.",
+      "characterKey": "caretaker"
+    },
+    {
+      "key": "service-hatch",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "The old service hatch behind the vault is uncovered. Its cover has a fresh scratch and the insulation around it is torn."
+    },
+    {
+      "key": "wiring-note",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your work order says you uncovered the service hatch at 20:50.",
+      "characterKey": "electrician"
+    },
+    {
+      "key": "jacket-fiber",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "A dark-green fiber caught on the hatch matches the student's jacket."
+    },
+    {
+      "key": "serial-note",
+      "round": 3,
+      "audience": "Public",
+      "body": "The student's calibration notebook has the plate's serial number written at 21:12, before the theft was discovered."
+    },
+    {
+      "key": "insulation-tear",
+      "round": 3,
+      "audience": "Character",
+      "body": "Your jacket cuff is torn. A matching green thread was found inside the dome insulation.",
+      "characterKey": "student"
+    },
+    {
+      "key": "master-key",
+      "round": 3,
+      "audience": "Detectives",
+      "body": "The caretaker's master key was with the electrician from 20:45 to 21:00, but the vault's key lock was not used."
+    },
+    {
+      "key": "ownership-argument",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your email about the rival observatory shows a motive, but the vault's locks were never opened.",
+      "characterKey": "astronomer"
+    }
+  ]
+}

@@ -3,15 +3,17 @@
 | Probe | Behavior |
 | --- | --- |
 | GET /health | Returns 200 while the web process is serving requests |
-| GET /health/ready | Returns 200 when core configuration is valid and SQL Server is reachable, or 503 otherwise |
+| GET /health/ready | Returns 200 when core configuration is valid, SQL Server is reachable and at least five complete reviewed case families exist, or 503 otherwise |
 
-Both probes return only the status and disable caching. Configure `ConnectionStrings:Default` for the target SQL Server. Missing AI credentials, a disabled provider or a known outage still permit database readiness. Reviewed case coverage will be added to the readiness probe alongside the local case library.
+Both probes return only the status and disable caching. Configure `ConnectionStrings:Default` for the target SQL Server. Missing AI credentials, a disabled provider or a known outage still permit database readiness. The `case-library` check counts active families whose published version has ten validated variants; it is healthy only at five or more.
 
 The first deployment will use one Azure App Service instance and Azure SQL. No hosting resources or provider credentials are created by the repository foundation. CI publishes a downloadable artifact; application deployment and post-release smoke checks are separate backlog tasks.
 
 ## Database release
 
 The first release script is [db/release-001.sql](../db/release-001.sql). It creates the Identity and game tables, foreign keys, indexes and constraints. EF records the migration in the target database history so a second run skips it.
+
+The startup task adds [db/release-002.sql](../db/release-002.sql), which adds `GenerationJobs.LeaseOwner`, `AiWaitMs` and `LocalLoadMs`. Apply it after release-001 on the same target database. It is idempotent and records its own migration ID.
 
 1. Confirm the target server and database with the release owner. Create the empty database for the first release. For an existing database, take a backup or confirm a usable restore point before applying the script.
 2. Run the reviewed script as a release step using a SQL client that supports GO batches and stops on errors. With sqlcmd, add the environment's authentication options to this command and keep credentials outside the script.
@@ -38,3 +40,44 @@ dotnet run --project src/LastClue.Web --no-launch-profile -- --seed-identity
 ```
 
 The command creates the Player and Admin roles and the first administrator account. Repeating it for the same administrator leaves the account in place. Remove the bootstrap secrets afterward. Application cookies use an eight-hour sliding window. The Compose deployment persists data-protection keys in a named volume. Configure a persistent, restricted key store when deploying to Azure.
+
+## Bootstrap the fallback case library
+
+Game startup stays disabled until the library holds five complete reviewed families with ten
+validated variants each. Build the bootstrap request from the reviewed files, then post it as an
+administrator.
+
+```sh
+python3 tools/build-bootstrap-request.py
+# Writes data/bootstrap-request.json with 5 families and 50 variants.
+```
+
+Sign in as the seeded administrator and send the file:
+
+```sh
+curl --fail-with-body \
+  --cookie cookies.txt \
+  --header "X-CSRF-TOKEN: <token from the csrf-token meta tag>" \
+  --header "Content-Type: application/json" \
+  --data-binary @data/bootstrap-request.json \
+  --request POST http://localhost:5102/api/v1/admin/cases/bootstrap
+```
+
+The endpoint is `AdminOnly`, requires the antiforgery token used by every browser write, and
+creates the five families in one transaction. Any invalid variant returns 400 and creates
+nothing. A second call on a non-empty library returns 409. After success, `/health/ready`
+returns 200.
+
+The first database release script is `db/release-001.sql`. The startup worker adds
+`GenerationJobs.LeaseOwner`, `AiWaitMs` and `LocalLoadMs`; apply `db/release-002.sql` before
+deploying this task. Both scripts are idempotent and record their migration IDs.
+
+## Generation worker
+
+The worker polls pending jobs and leases each one for 30 seconds. It runs the provider call
+outside any database transaction and uses the durable `DeadlineAt` value, so queue delay does
+not extend the 20-second budget. On timeout, quota, invalid output, known outage or budget
+exhaustion it loads a reviewed fallback variant. With no candidate it cancels startup and
+returns the room to the lobby without points. Two timings are stored per job: `AiWaitMs` and
+`LocalLoadMs`. The worker is disabled with `Generation:Worker:Enabled=false` in dedicated test
+hosts.

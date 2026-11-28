@@ -113,8 +113,51 @@ public sealed class BrowserApplication : IAsyncLifetime
         await using var scope = _factory.Services.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
         await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync("admin@example.test", Password);
+
+        var users = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<AppUser>>();
+        var admin = await users.FindByEmailAsync("admin@example.test")
+            ?? throw new InvalidOperationException("The browser test administrator is missing.");
+        await scope.ServiceProvider.GetRequiredService<DbSeeder>().SeedAsync(admin.Id);
+        await scope.ServiceProvider.GetRequiredService<LastClue.Application.GameState.ICaseLibraryService>()
+            .BootstrapAsync(BootstrapRequest(), admin.Id);
+
         _playwright = await Playwright.CreateAsync();
         _browser = await _playwright.Chromium.LaunchAsync();
+    }
+
+    private static LastClue.Application.GameState.BootstrapRequest BootstrapRequest()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "LastClue.sln")))
+            directory = directory.Parent;
+        var root = directory?.FullName ?? throw new DirectoryNotFoundException("The repository root was not found.");
+        var files = Directory.GetFiles(Path.Combine(root, "data", "cases"), "*.json", SearchOption.AllDirectories);
+
+        var families = files
+            .Select(file => (Family: Path.GetFileName(Path.GetDirectoryName(file))!, File: file))
+            .GroupBy(item => item.Family)
+            .Select(group => new LastClue.Application.GameState.BootstrapFamily(
+                group.Key,
+                group.Key,
+                group.Select(item => new LastClue.Application.GameState.BootstrapVariant(
+                    ReadPlayerCount(item.File),
+                    ReadLanguage(item.File),
+                    File.ReadAllText(item.File))).ToList()))
+            .ToList();
+
+        return new LastClue.Application.GameState.BootstrapRequest(families);
+    }
+
+    private static int ReadPlayerCount(string path)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        return document.RootElement.GetProperty("playerCount").GetInt32();
+    }
+
+    private static string ReadLanguage(string path)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        return document.RootElement.GetProperty("language").GetString()!;
     }
 
     public async Task DisposeAsync()

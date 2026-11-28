@@ -40,3 +40,44 @@ Room entry uses `RateLimits:RoomEntry:Permits` and `RateLimits:RoomEntry:WindowS
 Players connect to `/hubs/game` with their application cookie. Call `JoinRoom(roomId)` or `JoinGame(gameId)` after connection. Membership is checked before joining `room:{id}` or `game:{id}`. The server assigns `user:{gameId}:{userId}` to eligible players based on the caller's own identity. The client does not provide a user ID or group name. Lobby members count as connected until their last room subscription disconnects. Game subscriptions record individual connections in PlayerConnections and close each record when its connection ends.
 
 Load `lib/signalr/signalr.min.js` before `js/game-connection.js`. The client restores successful subscriptions on reconnect. Lobby mutations save their outbox entries in the same transaction. The dispatcher will deliver those entries in a later task.
+
+## Game startup
+
+| Method and path | Request | Success |
+| --- | --- | --- |
+| POST /api/v1/rooms/{roomId}/start | Host; Idempotency-Key UUID; no body | 202 with gameId, jobId and status `Starting` |
+| GET /api/v1/games/{gameId}/state | Signed-in member or admin | 200 with the caller's role-scoped state, server time and stateVersion |
+| POST /api/v1/admin/cases/bootstrap | Admin; five families with ten variants each | 201 with the number of families and variants created |
+
+`start` requires the caller to be the host of a `Lobby` room with 4-8 active members who are
+all ready and connected. It freezes the current settings into the game and creates one durable
+`GenerationJob` whose `DeadlineAt` is the accepted server time plus 20 seconds. A repeated
+start with the same key replays the saved 202 response; a second key while the room is already
+starting returns the same game and job instead of creating a second job. The case library must
+hold five complete reviewed families; otherwise the endpoint returns 503 `SERVICE_UNAVAILABLE`
+and no game is created. Non-hosts receive 403; a not-ready or under-filled room receives 409
+`ROOM_NOT_OPEN`. The case-start rate limit is 3 requests per 60 seconds per account.
+
+The accepted start publishes a room-scoped `RoomStarting` event so every lobby member sees the
+loading state. Activation publishes `GameStarted` to the room and game groups and one
+`PrivateViewChanged` event per player. A failed startup publishes `StartupFailed` and returns
+the room to the lobby with readiness cleared and no points.
+
+## Role-scoped game state
+
+`GET /api/v1/games/{gameId}/state` returns a different DTO for each audience. The caller never
+selects a view; the server derives it from membership, role and status.
+
+| Audience | Returned view | Private content |
+| --- | --- | --- |
+| Starting game or public caller | `PublicStateDto` | None |
+| Detective | `DetectiveViewDto` | Detective and public clues only; no suspect script |
+| Innocent suspect | `SuspectViewDto` | Own script and own released clues |
+| Criminal | `CriminalViewDto` | Own script, own truth and own released clues |
+| Arrested or departed member | `SpectatorStateDto` | Public board plus the caller's already-released clues |
+| Admin who is not a member | `AdminGameStatusDto` | Public monitoring only; no scripts, criminal identity or solution |
+
+A non-member who is not an admin receives 404. Every response carries `serverUtc` and
+`stateVersion`. `publicPlayers` contains `isDetective` and arrest/reveal status but never
+`isCriminal`. No public, detective, innocent, spectator or admin view contains the solution or
+another player's script.

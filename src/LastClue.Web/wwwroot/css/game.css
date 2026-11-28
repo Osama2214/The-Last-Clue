@@ -1,0 +1,240 @@
+.game {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-block: 1rem 3rem;
+}
+
+.game__header {
+    margin-block-end: 1rem;
+}
+
+.game__title {
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    margin-block-end: 0.35rem;
+}
+
+.game__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.9rem;
+    color: var(--navy);
+    font-weight: 600;
+}
+
+.game__phase {
+    color: var(--primary);
+}
+
+.game__timer {
+    font-variant-numeric: tabular-nums;
+    border: 1px solid color-mix(in srgb, var(--navy) 25%, transparent);
+    border-radius: 999px;
+    padding: 0.1rem 0.6rem;
+}
+
+.game__hub {
+    font-size: 0.85rem;
+}
+
+.game__status {
+    min-height: 1.5rem;
+    margin-block-start: 0.5rem;
+    color: #1f6b35;
+}
+
+.game__error {
+    color: var(--error);
+    margin-block-start: 0.5rem;
+}
+
+.game__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-areas:
+        "private board"
+        "actions actions";
+    gap: 1rem;
+    align-items: start;
+}
+
+.game__panel {
+    border: 1px solid color-mix(in srgb, var(--navy) 18%, transparent);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    background: #fff;
+    min-inline-size: 0;
+}
+
+.game__panel--private {
+    grid-area: private;
+}
+
+.game__panel--board {
+    grid-area: board;
+}
+
+.game__panel--actions {
+    grid-area: actions;
+}
+
+.game__panel-title {
+    font-size: 1.2rem;
+    margin-block-end: 0.75rem;
+}
+
+.game__sub-title {
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: color-mix(in srgb, var(--navy) 70%, #000);
+    margin-block: 1rem 0.35rem;
+}
+
+.game__role {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-weight: 700;
+}
+
+.game__script,
+.game__briefing {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.game__clues,
+.game__players,
+.game__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+.game__clue {
+    border-inline-start: 3px solid var(--primary);
+    padding-inline-start: 0.65rem;
+}
+
+.game__clue-round {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--primary);
+}
+
+.game__clue-body {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.game__player {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+    padding-block: 0.35rem;
+}
+
+.game__player-name {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.game__player-badges,
+.game__badge {
+    display: inline-flex;
+    align-items: center;
+}
+
+.game__player-badges {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+}
+
+.game__badge {
+    border-radius: 999px;
+    padding: 0.05rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    background: #f1f1f1;
+    color: #444;
+}
+
+.game__badge--detective {
+    background: #e8eef5;
+    color: var(--navy);
+}
+
+.game__badge--arrested {
+    background: #fde8e8;
+    color: var(--error);
+}
+
+.game__badge--innocent {
+    background: #e6f4ea;
+    color: #1f6b35;
+}
+
+.game__badge--inactive {
+    background: #f1f1f1;
+    color: #666;
+}
+
+.game__entry {
+    border: 1px solid color-mix(in srgb, var(--navy) 14%, transparent);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.65rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.5rem;
+}
+
+.game__entry-round {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary);
+}
+
+.game__entry-text,
+.game__entry-target,
+.game__answer {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.game__answer {
+    flex-basis: 100%;
+    margin: 0;
+    color: color-mix(in srgb, var(--navy) 78%, #000);
+}
+
+.game__placeholder {
+    color: color-mix(in srgb, var(--navy) 70%, #000);
+}
+
+@media (max-width: 760px) {
+    .game {
+        padding-inline: 0.75rem;
+    }
+
+    .game__layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "private"
+            "board"
+            "actions";
+    }
+
+    .game__panel {
+        padding: 0.8rem;
+    }
+}

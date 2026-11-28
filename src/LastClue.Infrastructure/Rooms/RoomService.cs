@@ -12,7 +12,8 @@ public sealed record RoomOptions(int CodeLength);
 
 internal sealed class RoomService(
     AppDbContext database, IRoomRepository rooms, IUnitOfWork unitOfWork, IGameAuthorization authorization,
-    IRoomCodeGenerator codes, RoomOptions options, TimeProvider clock, LobbyPresence presence) : IRoomService
+    IRoomCodeGenerator codes, RoomOptions options, TimeProvider clock, LobbyPresence presence,
+    LobbySnapshotBuilder snapshotBuilder) : IRoomService
 {
     private const int CodeAttempts = 8;
     private const int Capacity = 8;
@@ -203,13 +204,38 @@ internal sealed class RoomService(
             throw new ConflictException(DomainErrorCode.AlreadyInRoom);
     }
 
+    public async Task<ActiveMembershipDto?> GetActiveMembershipAsync(
+        string userId, CancellationToken cancellationToken)
+    {
+        var membership = await (
+            from member in database.RoomMembers.AsNoTracking()
+            join room in database.Rooms.AsNoTracking() on member.RoomId equals room.Id
+            where member.UserId == userId && member.LeftAt == null
+            select new
+            {
+                member.RoomId,
+                room.Code,
+                room.Status,
+                GameId = database.Games
+                    .Where(game => game.RoomId == room.Id && game.IsRunning)
+                    .Select(game => (Guid?)game.Id)
+                    .FirstOrDefault()
+            }).FirstOrDefaultAsync(cancellationToken);
+
+        return membership is null
+            ? null
+            : new ActiveMembershipDto(membership.RoomId, membership.Code, membership.Status, membership.GameId);
+    }
+
     private async Task<LobbyView> SaveLobbyAsync(Room room, DateTime now, CancellationToken cancellationToken)
     {
         room.StateVersion++;
+        var payload = await snapshotBuilder.BuildPayloadAsync(
+            room.Id, room.HostUserId, room.StateVersion, cancellationToken);
         database.OutboxMessages.Add(new OutboxMessage
         {
             Id = Guid.NewGuid(), RoomId = room.Id, StateVersion = room.StateVersion, Audience = "Public",
-            EventType = "LobbyUpdated", PayloadJson = "{}", CreatedAt = now
+            EventType = "LobbyUpdated", PayloadJson = payload, CreatedAt = now
         });
 
         await unitOfWork.SaveChangesAsync(cancellationToken);

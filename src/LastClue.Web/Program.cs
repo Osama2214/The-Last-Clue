@@ -1,10 +1,13 @@
 using LastClue.Infrastructure;
+using LastClue.Infrastructure.Cases;
 using LastClue.Infrastructure.Persistence;
 using LastClue.Infrastructure.Accounts;
 using LastClue.Web.Diagnostics;
 using LastClue.Web.Api;
 using LastClue.Web.Configuration;
 using LastClue.Web.Health;
+using LastClue.Web.Realtime;
+using LastClue.Workers.Generation;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -17,6 +20,17 @@ builder.Services.AddProjectConfiguration();
 builder.Services.AddDbContext<AppDbContext>((services, options) =>
     options.UseSqlServer(services.GetRequiredService<IOptions<DatabaseOptions>>().Value.Default));
 builder.Services.AddInfrastructure();
+builder.Services.AddSingleton(services =>
+{
+    var ai = services.GetRequiredService<IOptions<AiProviderOptions>>().Value;
+    return new CaseProviderOptions
+    {
+        Enabled = ai.Enabled,
+        KnownOutage = ai.KnownOutage,
+        ApiKey = ai.ApiKey,
+        Model = ai.Model
+    };
+});
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
@@ -35,6 +49,9 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<LastClue.Application.Security.IGameAuthorization, LastClue.Application.Security.GameAuthorization>();
 builder.Services.AddRoomRateLimits(builder.Configuration);
 builder.Services.AddSignalR();
+builder.Services.AddOutboxDispatcher(builder.Configuration);
+builder.Services.AddLobbyPresenceWatcher(builder.Configuration);
+builder.Services.AddGenerationWorker(builder.Configuration);
 var roomCodeLength = builder.Configuration.GetValue("RoomCodeLength", 6);
 if (roomCodeLength is < 1 or > LastClue.Application.Rooms.RoomCodeGenerator.MaxLength)
     throw new InvalidOperationException("RoomCodeLength must be between 1 and 12.");
@@ -42,7 +59,8 @@ builder.Services.AddSingleton(new LastClue.Infrastructure.Rooms.RoomOptions(room
 builder.Services.AddApiFoundation();
 builder.Services.AddHealthChecks()
     .AddCheck<ConfigurationHealthCheck>("configuration", tags: ["ready"])
-    .AddCheck<SqlReadinessCheck>("sql-server", tags: ["ready"], timeout: TimeSpan.FromSeconds(4));
+    .AddCheck<SqlReadinessCheck>("sql-server", tags: ["ready"], timeout: TimeSpan.FromSeconds(4))
+    .AddCheck<CaseLibraryHealthCheck>("case-library", tags: ["ready"], timeout: TimeSpan.FromSeconds(4));
 
 var app = builder.Build();
 if (seedSettings)

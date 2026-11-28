@@ -51,3 +51,8 @@ The API handler is active in Development and Production. It does not turn API fa
 Health probes retain their existing status-only bodies. `/apiary` is outside the API path segment. Business endpoints and the request-rate policy are not introduced by the error-contract task.
 
 References: [ASP.NET Core error handling](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling?view=aspnetcore-10.0), [cookie authentication for API endpoints](https://learn.microsoft.com/en-us/aspnet/core/security/authentication/api-endpoint-auth?view=aspnetcore-10.0).
+
+`POST /rooms/{roomId}/start` returns 202 on success, 403 for a non-host, 409 `ROOM_NOT_OPEN` for
+a not-ready or under-filled room, 429 when the case-start limit is exceeded and 503
+`SERVICE_UNAVAILABLE` when the fallback library does not yet hold five complete families. The
+503 body never names the provider or the missing files.

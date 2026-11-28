@@ -27,3 +27,7 @@ docker compose logs --follow web
 ```
 
 The account, case and game request handlers are not implemented yet. Tests register their diagnostic routes only in the test host, trigger real failures with sentinel values, and inspect formatted messages, structured fields, scopes and public responses. Coverage includes Development and Production, authenticated account enrichment, unmatched paths and concurrent correlation IDs. These routes are not published in the application image.
+
+Semantic Kernel and the Gemini connector are filtered to Warning for the same reason: provider
+clients can log prompt and response content at Debug or Information. The adapter itself logs
+only the failure kind, exception type, HTTP status and elapsed milliseconds.

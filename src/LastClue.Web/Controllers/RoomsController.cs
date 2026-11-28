@@ -1,6 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
+using LastClue.Application.GameState;
 using LastClue.Application.Rooms;
+using LastClue.Web.Api;
 using LastClue.Web.Configuration;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,7 +12,7 @@ namespace LastClue.Web.Controllers;
 
 [Authorize(Policy = "PlayerOnly")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class RoomsController(IRoomService rooms) : ApiControllerBase
+public sealed class RoomsController(IRoomService rooms, IStartService starts) : ApiControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Create(CreateRoomRequest request, CancellationToken cancellationToken)
@@ -43,6 +45,20 @@ public sealed class RoomsController(IRoomService rooms) : ApiControllerBase
         var room = await rooms.JoinAsync(User.FindFirstValue(ClaimTypes.NameIdentifier)!, request.Code,
             cancellationToken);
         return Ok(room);
+    }
+
+    /// <summary>Accepts one startup job for a ready room and returns 202 with the game and job IDs.</summary>
+    [HttpPost("{roomId:guid}/start")]
+    [IdempotencyFilter]
+    [EnableRateLimiting(RoomRateLimits.CaseStart)]
+    public async Task<IActionResult> Start(Guid roomId, CancellationToken cancellationToken)
+    {
+        var result = await starts.StartAsync(
+            roomId,
+            User.FindFirstValue(ClaimTypes.NameIdentifier)!,
+            IdempotencyFilterAttribute.GetRequestId(HttpContext),
+            cancellationToken);
+        return StatusCode(StatusCodes.Status202Accepted, result);
     }
 }
 

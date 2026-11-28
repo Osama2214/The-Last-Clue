@@ -49,10 +49,16 @@ The web host binds `DatabaseOptions`, `AiProviderOptions`, `AppOptions` and logg
 | AiProvider:Model | Provider model to request; no model is selected by default | Non-secret configuration |
 | AppOptions:AllowedOrigin | Browser application origin; http://localhost:5102 locally | Non-secret configuration |
 | Logging:LogLevel | Named logging levels such as Information and Warning | Non-secret configuration |
+| Generation:Worker:Enabled | Lease-based case-generation worker; true by default | Non-secret configuration |
+| Generation:Worker:PollIntervalMilliseconds | Idle poll interval; 500 ms by default, 50-60000 accepted | Non-secret configuration |
+| Outbox:Dispatcher:Enabled | Realtime outbox dispatcher; true by default | Non-secret configuration |
+| Outbox:Dispatcher:PollIntervalMilliseconds | Idle poll interval; 250 ms by default | Non-secret configuration |
+| Outbox:Dispatcher:BatchSize | Maximum messages per cycle; 50 by default | Non-secret configuration |
+| Lobby:PresenceWatcher:Enabled | Publishes lobby presence flips; true by default | Non-secret configuration |
 
 `AllowedOrigin` must be an HTTP or HTTPS origin, with an optional port, but no credentials, application path, query or fragment. An invalid origin or unsupported logging level prevents startup. This setting does not enable cross-origin requests; the application still uses its same-origin design.
 
-A missing or malformed database connection string keeps the host alive but fails the configuration readiness check. That check verifies connection-string syntax and the presence of a server and database name. It does not connect to SQL Server or validate SQL credentials. The actual database and reviewed-case checks remain part of the persistence and case-library tasks, so aggregate readiness still returns 503.
+A missing or malformed database connection string keeps the host alive but fails the configuration readiness check. That check verifies connection-string syntax and the presence of a server and database name. It does not connect to SQL Server or validate SQL credentials. The readiness probe also checks SQL connectivity and requires five complete reviewed case families, so aggregate readiness returns 503 until the library is bootstrapped.
 
 AI is eligible for an attempt only when it is enabled, no known outage is declared, and both a key and model are present. Otherwise `AiProviderOptions.CanAttemptGeneration` is false and `FallbackReason` identifies disabled generation, a known outage, missing credentials or a missing model. AI configuration alone does not make core readiness fail. Provider authentication failures and the actual fallback loading path will be tested with the case-generation implementation.
 
@@ -79,3 +85,19 @@ Options binding and startup validation follow the [ASP.NET Core options guidance
 ## API diagnostics
 
 Use the [API error catalog](api-errors.md) and [logging policy](logging.md) when implementing request handlers. Application logs use structured JSON with safe correlation metadata; framework request logging is suppressed to prevent raw request and exception details from appearing.
+
+## Bootstrap the fallback case library
+
+Apply `db/release-001.sql` and `db/release-002.sql`, seed settings, then build the bootstrap
+request and post it as an administrator. The request is the reviewed content of
+`data/cases/<family>/<players>-<lang>.json`.
+
+```sh
+python3 tools/build-bootstrap-request.py
+dotnet run --project src/LastClue.Web --no-launch-profile
+# In another shell, sign in as the admin and POST data/bootstrap-request.json to
+# /api/v1/admin/cases/bootstrap with the antiforgery token.
+```
+
+Startup is rejected with 503 `SERVICE_UNAVAILABLE` until five complete families are present.
+`GET /health/ready` reports 200 only after the bootstrap succeeds.

@@ -14,7 +14,7 @@
 | GameCase | The private case snapshot used for a game. |
 | GameClue | A clue scheduled for release to a specific audience. |
 | ClueRecipient | A player granted access to a particular clue. |
-| GenerationJob | A durable request to prepare a case for a game. |
+| GenerationJob | A durable request to prepare a case for a game; stores the deadline, lease owner and AI/local load timings. |
 | Statement | A player's statement for one round. |
 | Question | A detective's question and its target-owned answer. |
 | AccusationVote | A detective's final choice of suspect for a round. |

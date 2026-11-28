@@ -146,3 +146,17 @@ provider names and traces are never shown to players.
   currently publishes no lobby event; non-host clients see the loading state via
   the safety-net poll. If the game-screen task adds a `GameStarted`/`RoomStarting`
   event, the poll's role shrinks to a pure safety net.
+
+## Startup flow (P1-T5)
+
+Start sends `POST /api/v1/rooms/{roomId}/start` with a fresh `Idempotency-Key` UUID. On 202 the
+lobby shows "Preparing the case…", disables Start, Ready and Leave, and polls
+`GET /api/v1/games/{gameId}/state` until the status is `Active`. It also listens for
+`RoomStarting`, `GameStarted` and `StartupFailed` on the room group. `GameStarted` navigates to
+`/games/{gameId}`; `StartupFailed` shows a short retry notice and reloads the lobby. Provider
+names, traces and fallback internals are never shown.
+
+The game screen at `/games/{gameId}` fetches its role-scoped state and renders the briefing, the
+private panel, the public board and an actions area. At 360 px the order is private panel,
+public board, actions. The page shell carries no game data; a non-member receives 404 from the
+state API.

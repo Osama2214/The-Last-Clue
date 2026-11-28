@@ -4,7 +4,7 @@ The Last Clue is a multiplayer mystery investigation game for 4–8 players, bui
 
 ## Current progress
 
-The repository contains the project documentation, editable diagrams, task tracker and the .NET solution foundation. The web host, configuration checks, JSON API error contract and safe request diagnostics run locally. Accounts, persistence, live rooms, case generation and complete gameplay are the next implementation workstreams.
+The repository contains the project documentation, editable diagrams, task tracker and the .NET solution foundation. Accounts, live rooms, the five-family fallback case library, startup, role-scoped game state and the game screen shell are implemented. Gameplay actions, phase timers and result finalization are the next implementation workstreams.
 
 ## Team
 
@@ -29,7 +29,9 @@ dotnet test LastClue.sln --configuration Release --no-build
 dotnet run --project src/LastClue.Web --launch-profile http
 ```
 
-Open the HTTP address printed by the application. The current foundation does not need a database or AI key. `/health` returns 200. `/health/ready` returns 503 until real storage, configuration and reviewed case coverage are implemented. See the [setup guide](docs/setup.md) for details.
+Open the HTTP address printed by the application. The application needs SQL Server, the settings seed and the five-family case library bootstrap. `/health` returns 200. `/health/ready` returns 503 until configuration, SQL and five complete reviewed case families are present; after the bootstrap it returns 200. AI generation is optional and disabled by default, so the reviewed fallback library is used. See the [setup guide](docs/setup.md) and [operational checks](docs/ops.md) for details.
+
+SQL and browser tests are skipped unless `LAST_CLUE_TEST_SQLSERVER` points to a disposable SQL Server. The non-SQL unit tests and the case JSON schema validation run without it.
 
 ## Run with Docker
 
@@ -55,6 +57,8 @@ tests/
   LastClue.Web.IntegrationTests/
   LastClue.UI.Tests/
 docs/                      Planning, requirements, design and implementation guides
+data/cases/                Five reviewed fallback families, 10 variants each
+tools/                     Bootstrap request builder and case authoring helpers
 ```
 
 Application has no reference to Web or Infrastructure. Infrastructure and Workers reference Application. Web composes the implementation projects. Database and UI test projects are prepared; their feature tests will be added with the related implementation.

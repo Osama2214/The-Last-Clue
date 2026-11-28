@@ -18,6 +18,10 @@ Build public, private, spectator and administrator views separately. A spectator
 
 AI generation shares one 20-second deadline from accepted server time across queue delay and retries. Known outages and missing provider credentials select reviewed fallback cases. No AI call is required during rounds. Five reviewed families each require ten count/language variants, yielding fifty coverage checks before release.
 
+The implementation splits startup into five application services. `IStartService` locks the room, rechecks readiness and creates the game plus a `GenerationJob` whose `DeadlineAt` is the accepted time plus 20 seconds. `IGenerationJobProcessor` claims due jobs under a 30-second lease, calls `ICaseProvider` outside any database transaction, validates the output with the shared `CaseValidator`, and hands either the AI snapshot or a reviewed fallback to `IActivationService`. `IActivationService` rechecks the locked roster and lease, assigns roles with `RoleAssigner`, stores the immutable `GameCases` snapshot, `GamePlayers` and `GameClues`, and sets the game Active in one transaction. `IGameStateService` builds a separate DTO for public, detective, suspect, criminal, spectator and admin audiences.
+
+`ICaseProvider` receives only the language and player count; account data, player messages and credentials never enter the prompt. `SemanticKernelGeminiProvider` maps timeout, 429, 5xx, invalid output and configuration outages to typed failures. `IFallbackCaseSelector` picks randomly among published validated variants, avoids the room's most recently completed family when alternatives exist, and allows a repeat only when every candidate repeats. The bootstrap endpoint validates all fifty variants before one transaction creates five published families; an empty library is required.
+
 ## Existing design assets
 
 The complete architecture, ERD, class, DFD, sequence, activity, state and deployment views are in [analysis and design](analysis-and-design/00_Complete_System_Analysis_and_Design.docx).

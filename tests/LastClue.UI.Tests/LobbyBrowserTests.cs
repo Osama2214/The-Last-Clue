@@ -50,7 +50,7 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
         }
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Lobby_create_join_ready_and_start_gating_work_end_to_end()
     {
         // ---- 1) Host creates a room and lands on the lobby ------------------
@@ -144,7 +144,7 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
             new() { Timeout = ExpectTimeoutMs });
     }
 
-    [Fact]
+    [BrowserFact]
     public async Task Lobby_leave_updates_other_clients_and_returns_the_player_home()
     {
         var hostPage = await NewAuthenticatedPageAsync("Leave Host");

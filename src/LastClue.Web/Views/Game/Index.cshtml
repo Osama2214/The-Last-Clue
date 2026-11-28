@@ -1,0 +1,60 @@
+@model LastClue.Web.Models.GamePageViewModel
+@{
+    ViewData["Title"] = "Game";
+}
+
+<link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
+
+<section class="game" data-testid="game"
+         data-game-id="@Model.GameId"
+         data-user-id="@Model.CurrentUserId">
+    <header class="game__header">
+        <h1 class="game__title">The Last Clue</h1>
+        <p class="game__meta">
+            <span data-testid="game-round">Round 1</span>
+            <span class="game__phase" data-testid="game-phase">Loading…</span>
+            <span class="game__timer" data-testid="game-timer">--:--</span>
+            <span class="game__hub" data-testid="game-hub-state" data-state="connecting">Connecting…</span>
+        </p>
+        <p class="game__status" data-testid="game-status" role="status" aria-live="polite">Loading the case…</p>
+        <p class="game__error" data-testid="game-error" role="alert" hidden></p>
+    </header>
+
+    <div class="game__layout">
+        <section class="game__panel game__panel--private" data-testid="private-panel" aria-labelledby="private-title">
+            <h2 id="private-title" class="game__panel-title">Your private panel</h2>
+            <p class="game__role">
+                <span data-testid="private-role"></span>
+                <span data-testid="private-character"></span>
+            </p>
+            <h3 class="game__sub-title">Your script</h3>
+            <p class="game__script" data-testid="private-script">Loading…</p>
+            <h3 class="game__sub-title">Your clues</h3>
+            <ul class="game__clues" data-testid="private-clues"></ul>
+        </section>
+
+        <section class="game__panel game__panel--board" data-testid="public-board" aria-labelledby="board-title">
+            <h2 id="board-title" class="game__panel-title">Public board</h2>
+            <h3 class="game__sub-title">Briefing</h3>
+            <p class="game__briefing" data-testid="game-briefing">Loading…</p>
+            <h3 class="game__sub-title">Players</h3>
+            <ul class="game__players" data-testid="public-players"></ul>
+            <h3 class="game__sub-title">Public clues</h3>
+            <ul class="game__clues" data-testid="public-clues"></ul>
+            <h3 class="game__sub-title">Statements</h3>
+            <ul class="game__list" data-testid="public-statements"></ul>
+            <h3 class="game__sub-title">Questions</h3>
+            <ul class="game__list" data-testid="public-questions"></ul>
+        </section>
+
+        <section class="game__panel game__panel--actions" data-testid="actions" aria-labelledby="actions-title">
+            <h2 id="actions-title" class="game__panel-title">Actions</h2>
+            <p class="game__placeholder" data-testid="actions-placeholder">Actions arrive with the gameplay phase.</p>
+        </section>
+    </div>
+</section>
+
+<script src="~/lib/signalr/dist/browser/signalr.min.js" asp-append-version="true"></script>
+<script src="~/js/api.js" asp-append-version="true"></script>
+<script src="~/js/game-connection.js" asp-append-version="true"></script>
+<script src="~/js/game.js" asp-append-version="true"></script>

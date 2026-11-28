@@ -26,6 +26,9 @@ function createGameConnection() {
         start: () => connection.start(),
         stop: () => connection.stop(),
         on: (eventName, handler) => connection.on(eventName, handler),
+        onReconnecting: handler => { connection.onreconnecting(handler); },
+        onReconnected: handler => { connection.onreconnected(handler); },
+        onClose: handler => { connection.onclose(handler); },
         joinRoom: id => subscribe("JoinRoom", id),
         joinGame: id => subscribe("JoinGame", id)
     };

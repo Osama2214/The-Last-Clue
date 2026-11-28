@@ -35,6 +35,7 @@ internal static class ApiErrors
         {
             ValidationException => 400, ForbiddenException => 403, NotFoundException => 404,
             ConflictException => 409, RateLimitedException => 429,
+            LibraryNotReadyException => 503,
             BadHttpRequestException bad when bad.StatusCode is >= 400 and < 500 => bad.StatusCode,
             _ => 500
         };
@@ -46,7 +47,9 @@ internal static class ApiErrors
             DomainErrorCode.AlreadyInRoom => Error(context, "ALREADY_IN_ROOM", "You already belong to a room."),
             DomainErrorCode.ReplayMismatch => Error(context, "REPLAY_MISMATCH", "This request ID was used for a different request."),
             _ => null
-        } : null;
+        } : exception is LibraryNotReadyException
+            ? Error(context, "SERVICE_UNAVAILABLE", "The case library is not ready. Try again later.")
+            : null;
         if (exception is RateLimitedException { RetryAfterSeconds: { } seconds })
             context.Response.Headers.RetryAfter = seconds.ToString(CultureInfo.InvariantCulture);
         return WriteAsync(context, status, error);

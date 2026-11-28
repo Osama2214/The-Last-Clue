@@ -2,7 +2,7 @@ namespace LastClue.Application.Exceptions;
 
 public enum DomainErrorCode
 {
-    InvalidInput, Forbidden, NotFound, PhaseChanged, RoomFull, RoomNotOpen, AlreadyInRoom, ReplayMismatch, RateLimited, ConcurrencyConflict, Duplicate
+    InvalidInput, Forbidden, NotFound, PhaseChanged, RoomFull, RoomNotOpen, AlreadyInRoom, ReplayMismatch, RateLimited, ConcurrencyConflict, Duplicate, LibraryNotReady
 }
 
 public abstract class DomainException : Exception
@@ -47,3 +47,7 @@ public sealed class ConcurrencyConflictException()
 
 public sealed class DuplicateException()
     : ConflictException(DomainErrorCode.Duplicate);
+
+/// <summary>The fallback library has not been bootstrapped with five complete families.</summary>
+public sealed class LibraryNotReadyException()
+    : DomainException(DomainErrorCode.LibraryNotReady, "The case library is not ready.");
