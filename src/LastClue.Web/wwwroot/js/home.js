@@ -1,0 +1,61 @@
+"use strict";
+
+const homeError = document.querySelector("[data-testid='home-error']");
+
+function showHomeError(message) {
+    if (!homeError) return;
+    homeError.textContent = message;
+    homeError.hidden = false;
+}
+
+async function submitHome(button, path, body) {
+    if (!button) return;
+    button.disabled = true;
+    if (homeError) homeError.hidden = true;
+    try {
+        const response = await apiWrite(path, "POST", body);
+        if (response.ok) {
+            const room = await response.json();
+            location.assign("/rooms/" + room.roomId + "/lobby");
+            return;
+        }
+
+        const problem = await response.json().catch(() => null);
+        showHomeError(problem?.message || "The request could not be completed.");
+    } catch {
+        showHomeError("Could not reach the server. Try again.");
+    } finally {
+        button.disabled = false;
+    }
+}
+
+document.querySelector("[data-testid='create-submit']")?.addEventListener("click", event => {
+    const language = document.querySelector("[data-testid='create-language']")?.value || "en";
+    submitHome(event.currentTarget, "/api/v1/rooms", { language });
+});
+
+document.querySelector("[data-testid='join-submit']")?.addEventListener("click", event => {
+    const code = document.querySelector("[data-testid='join-code']")?.value.trim() || "";
+    submitHome(event.currentTarget, "/api/v1/rooms/join", { code });
+});
+
+document.querySelector("[data-testid='join-code']")?.addEventListener("input", event => {
+    event.target.value = event.target.value.toUpperCase();
+});
+
+document.querySelector("[data-testid='signout-btn']")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        const response = await apiWrite("/api/v1/auth/logout", "POST");
+        if (response.ok) {
+            location.assign("/");
+            return;
+        }
+        showHomeError("Sign out failed. Try again.");
+    } catch {
+        showHomeError("Could not reach the server. Try again.");
+    } finally {
+        button.disabled = false;
+    }
+});

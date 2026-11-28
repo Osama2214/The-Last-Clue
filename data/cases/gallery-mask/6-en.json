@@ -1,0 +1,118 @@
+{
+  "language": "en",
+  "playerCount": 6,
+  "briefing": "At a night preview, a bronze ceremonial mask was swapped for a plaster copy. The display case was locked and showed no forced entry. Several people were in the gallery between the last cleaning and the unveiling.",
+  "characters": [
+    {
+      "key": "restorer",
+      "name": "Khalil",
+      "roleDescription": "The restorer who cleaned the mask."
+    },
+    {
+      "key": "curator",
+      "name": "Yasmine",
+      "roleDescription": "The curator who arranged the display."
+    },
+    {
+      "key": "guard",
+      "name": "Mustafa",
+      "roleDescription": "The guard at the gallery door."
+    },
+    {
+      "key": "courier",
+      "name": "Nadine",
+      "roleDescription": "The courier who delivered the mask."
+    }
+  ],
+  "criminalKey": "restorer",
+  "scripts": {
+    "restorer": "You damaged the mask during cleaning and made a plaster copy. At 18:25 you opened the case with your restorer's key, swapped the mask and hid the original in the cleaning crate. Your cover story is that you locked the case at 18:30 and saw the courier near it.",
+    "curator": "You began the preview lecture at 18:10 and stayed on stage until 18:45. You may withhold that you had insured the mask for less than its value.",
+    "guard": "You opened the door for guests and checked badges from 18:15 until 18:45. You may withhold that you let one guest in without a badge.",
+    "courier": "You delivered the last crate at 18:20 and left the gallery. You may withhold that you kept a spare display key."
+  },
+  "timeline": [
+    {
+      "time": "18:00",
+      "event": "Khalil removes the mask from its case for a final cleaning."
+    },
+    {
+      "time": "18:10",
+      "event": "Yasmine begins the preview lecture in the main hall."
+    },
+    {
+      "time": "18:15",
+      "event": "Mustafa opens the door for guests and checks badges."
+    },
+    {
+      "time": "18:20",
+      "event": "Nadine delivers the last crate and leaves."
+    },
+    {
+      "time": "18:25",
+      "event": "Khalil swaps the mask for a plaster copy and puts the original in the cleaning crate."
+    },
+    {
+      "time": "18:30",
+      "event": "Khalil locks the case and joins the lecture."
+    },
+    {
+      "time": "18:45",
+      "event": "Farida unveils the mask and notices the color is wrong."
+    }
+  ],
+  "solution": "Khalil used his restorer's key to open the case. The plaster copy has a fresh mold seam and a lighter weight, and the cleaning crate contains bronze dust and a patina fragment matching the original. Yasmine was lecturing, Mustafa was at the door, Nadine had left, Antoine was in the main hall and Farida was on stage.",
+  "clues": [
+    {
+      "key": "case-lock",
+      "round": 1,
+      "audience": "Public",
+      "body": "The display case shows no forced entry. The restorer's key was used."
+    },
+    {
+      "key": "door-log",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your log shows you at the door from 18:15.",
+      "characterKey": "guard"
+    },
+    {
+      "key": "lecture-notes",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your lecture notes show you on stage from 18:10 to 18:45.",
+      "characterKey": "curator"
+    },
+    {
+      "key": "courier-receipt",
+      "round": 1,
+      "audience": "Public",
+      "body": "The courier's delivery receipt shows she left at 18:20."
+    },
+    {
+      "key": "mold-seam",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "The plaster copy has a fresh mold seam and weighs less than the bronze original."
+    },
+    {
+      "key": "restorer-key",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your key log shows use at 18:25.",
+      "characterKey": "restorer"
+    },
+    {
+      "key": "bronze-dust",
+      "round": 3,
+      "audience": "Public",
+      "body": "The cleaning crate contains bronze dust and a patina fragment matching the original."
+    },
+    {
+      "key": "spare-display-key",
+      "round": 3,
+      "audience": "Detectives",
+      "body": "The courier kept a spare display key, but the lock shows the restorer's key was used."
+    }
+  ]
+}

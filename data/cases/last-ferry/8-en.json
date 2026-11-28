@@ -1,0 +1,162 @@
+{
+  "language": "en",
+  "playerCount": 8,
+  "briefing": "On the last river crossing of the night, a small bronze idol and its sealed cargo manifest disappeared from the purser's safe. The safe showed no forced entry. Several people were aboard between departure and the discovery.",
+  "characters": [
+    {
+      "key": "clerk",
+      "name": "Samira",
+      "roleDescription": "The ticket clerk who kept the safe key."
+    },
+    {
+      "key": "captain",
+      "name": "Captain Adel",
+      "roleDescription": "The captain of the ferry."
+    },
+    {
+      "key": "deckhand",
+      "name": "Rami",
+      "roleDescription": "The deckhand who secured the cargo."
+    },
+    {
+      "key": "engineer",
+      "name": "Fouad",
+      "roleDescription": "The engineer who repaired the engine."
+    },
+    {
+      "key": "passenger",
+      "name": "Layla",
+      "roleDescription": "The passenger traveling with an antique case."
+    },
+    {
+      "key": "inspector",
+      "name": "Tarek",
+      "roleDescription": "The port inspector who boarded mid-river."
+    }
+  ],
+  "criminalKey": "clerk",
+  "scripts": {
+    "clerk": "You opened the safe with your key at 21:25, took the bronze idol, hid it in life jacket locker 7 and altered the manifest with a fresh erasure. Your cover story is that you were at the ticket desk and saw a passenger near the safe.",
+    "captain": "You were on the bridge from 21:00 until 21:45. You may withhold that you knew the idol was uninsured.",
+    "deckhand": "You secured the cargo on the car deck between 21:05 and 21:20. At 21:25 you saw the clerk near the life jackets. You may withhold that you left the cargo door unlocked.",
+    "engineer": "You were in the engine room from 21:10 to 21:40. You may withhold that you borrowed the clerk's spare key once and returned it.",
+    "passenger": "You were seasick in your cabin from 21:15 to 21:40. You may withhold that your antique case was empty and that you were carrying a replica.",
+    "inspector": "You boarded at 21:20 and checked passports at the desk. You may withhold that you were late because you were investigating the passenger."
+  },
+  "timeline": [
+    {
+      "time": "21:00",
+      "event": "The ferry departs and Samira locks the safe with the manifest and the idol."
+    },
+    {
+      "time": "21:05",
+      "event": "Rami secures the cargo on the car deck."
+    },
+    {
+      "time": "21:10",
+      "event": "Fouad begins the engine repair."
+    },
+    {
+      "time": "21:15",
+      "event": "Layla goes to her cabin feeling seasick."
+    },
+    {
+      "time": "21:20",
+      "event": "Inspector Tarek boards at the mid-river stop and checks passports."
+    },
+    {
+      "time": "21:25",
+      "event": "Samira opens the safe with her key, takes the idol and hides it in locker 7."
+    },
+    {
+      "time": "21:30",
+      "event": "Samira alters the manifest with a fresh erasure and relocks the safe."
+    },
+    {
+      "time": "21:45",
+      "event": "Captain Adel opens the safe for the port check and finds the idol missing."
+    }
+  ],
+  "solution": "The safe was opened with Samira's key; there was no forced entry. Her ledger has a fresh erasure, and life jacket locker 7 contains bronze residue and a scrap of the manifest's red ribbon. The captain was on the bridge, Rami on the car deck, Fouad in the engine room, Layla in her cabin and Tarek at the passport desk.",
+  "clues": [
+    {
+      "key": "safe-no-force",
+      "round": 1,
+      "audience": "Public",
+      "body": "The safe shows no forced entry. The lock is intact."
+    },
+    {
+      "key": "bridge-log",
+      "round": 1,
+      "audience": "Public",
+      "body": "The bridge log shows the captain on the bridge from 21:00."
+    },
+    {
+      "key": "key-log",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "The safe key log shows the clerk's key was used at 21:25, although she reported being at the ticket desk."
+    },
+    {
+      "key": "locker-residue",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "Life jacket locker 7 contains bronze residue and a scrap of the manifest's red ribbon."
+    },
+    {
+      "key": "ledger-erasure",
+      "round": 3,
+      "audience": "Public",
+      "body": "The manifest ledger has a fresh erasure and a rewritten line."
+    },
+    {
+      "key": "cargo-door",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your checklist shows you left the cargo door unlocked at 21:20.",
+      "characterKey": "deckhand"
+    },
+    {
+      "key": "engine-room-log",
+      "round": 1,
+      "audience": "Character",
+      "body": "The engine room log shows you inside from 21:10 to 21:40.",
+      "characterKey": "engineer"
+    },
+    {
+      "key": "cabin-record",
+      "round": 1,
+      "audience": "Character",
+      "body": "The cabin steward's note says you were seasick from 21:15.",
+      "characterKey": "passenger"
+    },
+    {
+      "key": "passport-desk",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your passport log shows you at the desk from 21:20.",
+      "characterKey": "inspector"
+    },
+    {
+      "key": "spare-key",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your spare key was returned by the engineer at 21:00, although you claimed it was lost.",
+      "characterKey": "clerk"
+    },
+    {
+      "key": "insurance-email",
+      "round": 3,
+      "audience": "Character",
+      "body": "Your email about the uninsured idol shows a motive, but the safe was opened with the clerk's key.",
+      "characterKey": "captain"
+    },
+    {
+      "key": "replica-case",
+      "round": 3,
+      "audience": "Character",
+      "body": "Your antique case contains a replica, not the missing idol.",
+      "characterKey": "passenger"
+    }
+  ]
+}

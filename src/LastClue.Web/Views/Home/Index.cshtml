@@ -1,7 +1,92 @@
-@{ ViewData["Title"] = "Home"; }
-<section class="game-introduction">
-    <h1>The Last Clue</h1>
-    <p>An online investigation game for 4–8 players.</p>
-    <p>Investigate a fictional case through statements, questions and clues over three rounds.</p>
-    <p class="text-secondary">The game is being prepared. Sign-in and room creation will be available here.</p>
-</section>
+@model LastClue.Web.Models.HomeIndexViewModel
+@using LastClue.Application.Domain
+@{
+    ViewData["Title"] = "Home";
+    var membership = Model.ActiveMembership;
+}
+
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+
+@* P1-T4-08 — the design doc keeps one rule here: a player with an unfinished
+   membership sees Resume instead of a second create/join entry point (the API
+   rejects those with ALREADY_IN_ROOM anyway). *@
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <section class="home" data-testid="home">
+        <h1 class="home__title">The Last Clue</h1>
+
+        @if (Model.Profile is not null)
+        {
+            <div id="profile" class="d-flex align-items-center gap-2 mb-4" data-testid="profile">
+                <partial name="_Avatar" model="Model.Profile" />
+                <span>@Model.Profile.DisplayName</span>
+            </div>
+        }
+
+        @if (membership is null)
+        {
+            <div class="home__grid">
+                <div class="home__card" data-testid="create-card">
+                    <h2 class="home__card-title">Create a room</h2>
+                    <p class="home__card-text">Pick the question language; you become the host.</p>
+                    <label class="home__label" for="createLanguage">Language</label>
+                    <select class="home__select" id="createLanguage" data-testid="create-language" autocomplete="off">
+                        <option value="en" selected>English</option>
+                        <option value="ar">Arabic — العربية</option>
+                    </select>
+                    <button type="button" class="home__btn home__btn--primary" data-testid="create-submit">Create room</button>
+                </div>
+
+                <div class="home__card" data-testid="join-card">
+                    <h2 class="home__card-title">Join by code</h2>
+                    <p class="home__card-text">Ask the host for the six-character room code.</p>
+                    <label class="home__label" for="joinCode">Room code</label>
+                    <input class="home__input" id="joinCode" data-testid="join-code" autocomplete="off"
+                           spellcheck="false" maxlength="12" placeholder="e.g. 7YK2QD" dir="auto" />
+                    <button type="button" class="home__btn" data-testid="join-submit">Join room</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            var gameReady = membership.Status == RoomStatus.Active && membership.GameId is not null;
+            var resumeHref = gameReady
+                ? "/games/" + membership.GameId
+                : "/rooms/" + membership.RoomId + "/lobby";
+            <div class="home__card home__card--resume" data-testid="resume-card">
+                <h2 class="home__card-title">@(gameReady ? "Game in progress" : "You are in a room")</h2>
+                <p class="home__card-text">
+                    Room <code class="home__code" dir="auto">@membership.Code</code> — pick up where you left off.
+                </p>
+                <a class="home__btn home__btn--primary" data-testid="resume-btn" href="@resumeHref">Resume</a>
+            </div>
+        }
+
+        <p class="home__error" data-testid="home-error" role="alert" hidden></p>
+        <div class="home__footer">
+            <button type="button" class="home__btn home__btn--ghost" data-testid="signout-btn">Sign out</button>
+        </div>
+    </section>
+
+    @* Scripts render at the end of the body, so they work with any layout. *@
+    <script src="~/js/api.js" asp-append-version="true"></script>
+    <script src="~/js/home.js" asp-append-version="true"></script>
+}
+else
+{
+    @* Anonymous landing — keep your existing hero markup if it differs; only the
+       title text ("The Last Clue") is asserted by FoundationTests, and the two
+       links below should point at your actual account page routes. *@
+    <section class="home-anon" data-testid="home-anonymous">
+        <h1 class="home-anon__title">The Last Clue</h1>
+        <p class="home-anon__text">
+            A real-time multiplayer detective game for 4 to 8 players. Sign in to create
+            or join a room, question suspects and find the criminal.
+        </p>
+        <div class="home-anon__actions">
+            <a class="home-anon__link" href="/login">Sign in</a>
+            <a class="home-anon__link home-anon__link--primary" href="/register">Create an account</a>
+        </div>
+    </section>
+}

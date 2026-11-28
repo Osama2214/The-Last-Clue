@@ -1,0 +1,143 @@
+{
+  "language": "en",
+  "playerCount": 8,
+  "briefing": "The original harbor log disappeared from its locked display case minutes before the museum opened. The case was found locked and the lock was intact. Several staff members were on site during the last confirmed sighting.",
+  "characters": [
+    {
+      "key": "archivist",
+      "name": "Lina",
+      "roleDescription": "The archivist who cataloged the harbor log."
+    },
+    {
+      "key": "curator",
+      "name": "Nadia",
+      "roleDescription": "The curator who prepared the display."
+    },
+    {
+      "key": "technician",
+      "name": "Karim",
+      "roleDescription": "The technician assigned to repair the west entrance."
+    },
+    {
+      "key": "guard",
+      "name": "Salim",
+      "roleDescription": "The guard who patrolled the gallery."
+    },
+    {
+      "key": "restorer",
+      "name": "Dalia",
+      "roleDescription": "The restorer who worked on the display stand."
+    },
+    {
+      "key": "journalist",
+      "name": "Omar",
+      "roleDescription": "The journalist who arrived early for the opening."
+    }
+  ],
+  "criminalKey": "archivist",
+  "scripts": {
+    "archivist": "You removed the loose hinge pin at 08:42, lifted the lid, took the harbor log and reinserted the pin. You wanted time to correct a catalog entry before the opening. You hid the log inside a hollow display stand and returned the archive trolley at 08:44. Your cover story is that you were at the archive trolley and saw someone near the case.",
+    "curator": "You locked the display case at 08:35 and deposited your key in a sealed envelope at reception. You answered a visitor call there between 08:39 and 08:48. You may withhold that you argued with the director about the display and considered resigning.",
+    "technician": "You signed into the west entrance at 08:38 and handed the supervisor your repaired access reader at 08:46. While delivering tools earlier, you noticed the loose hinge pin on the display case. You may withhold that you borrowed a tool from the restorer without asking.",
+    "guard": "You patrolled the gallery at 08:30 and again at 08:50. At 08:44 you saw the archive trolley beside the display case. You may withhold that you left your post for a few minutes to take a personal phone call.",
+    "restorer": "You worked on the display stand in the workshop and noticed its hollow cavity. You may withhold that you used that cavity to hide your own tools.",
+    "journalist": "You arrived at 08:45 for the opening and photographed the gallery. You may withhold that you entered the staff corridor without permission."
+  },
+  "timeline": [
+    {
+      "time": "08:30",
+      "event": "Nadia unlocks the display case to check the harbor log."
+    },
+    {
+      "time": "08:35",
+      "event": "Nadia locks the case and deposits her key in a sealed envelope at reception."
+    },
+    {
+      "time": "08:38",
+      "event": "Karim signs into the west entrance."
+    },
+    {
+      "time": "08:39",
+      "event": "Nadia answers a visitor call at reception until 08:48."
+    },
+    {
+      "time": "08:42",
+      "event": "Lina removes the loose hinge pin, lifts the lid and takes the harbor log."
+    },
+    {
+      "time": "08:44",
+      "event": "Lina hides the log inside a hollow display stand and returns the archive trolley."
+    },
+    {
+      "time": "08:50",
+      "event": "Salim finds the case locked and the log missing and calls the opening manager."
+    }
+  ],
+  "solution": "Lina used the loose hinge pin to lift the lid without unlocking the case. The fresh scrape on the pin and the intact key seal show how the case was opened. The gallery camera and the trolley checkout place Lina at the display at 08:42, while the reception and maintenance records account for Nadia and Karim.",
+  "clues": [
+    {
+      "key": "sealed-key",
+      "round": 1,
+      "audience": "Public",
+      "body": "The lock is intact and the curator's key remains in its sealed reception envelope."
+    },
+    {
+      "key": "archive-entry",
+      "round": 1,
+      "audience": "Detectives",
+      "body": "The archive sign-in sheet shows Lina entered the archive room at 08:40 and left at 08:45, although she said she never left her desk."
+    },
+    {
+      "key": "hinge-mark",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "A fresh scrape crosses the top of the loose hinge pin. With the pin removed, the lid can be lifted from that side."
+    },
+    {
+      "key": "old-repair",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your repair sheet shows that you reported the loose pin before going to the west entrance.",
+      "characterKey": "technician"
+    },
+    {
+      "key": "director-argument",
+      "round": 2,
+      "audience": "Character",
+      "body": "Your private note records the argument with the director about the display. It explains your mood, not the theft.",
+      "characterKey": "curator"
+    },
+    {
+      "key": "trolley-record",
+      "round": 3,
+      "audience": "Public",
+      "body": "The gallery camera shows the archive trolley beside the case at 08:42. The checkout record shows Lina had it then. Reception and maintenance records place Nadia and Karim elsewhere."
+    },
+    {
+      "key": "guard-route",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your patrol log shows you were at the west gallery at 08:42, not in the display room.",
+      "characterKey": "guard"
+    },
+    {
+      "key": "phone-call",
+      "round": 3,
+      "audience": "Detectives",
+      "body": "The guard's phone record shows a six-minute call at 08:43, which explains the gap in his patrol."
+    },
+    {
+      "key": "stand-cavity",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "The restorer's workshop note mentions the hollow display stand. A fresh scratch inside matches the frame of the harbor log."
+    },
+    {
+      "key": "photo-timestamp",
+      "round": 3,
+      "audience": "Character",
+      "body": "Your camera timestamps show the case empty at 08:47, after the trolley passed.",
+      "characterKey": "journalist"
+    }
+  ]
+}

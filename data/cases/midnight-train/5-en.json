@@ -1,0 +1,134 @@
+{
+  "language": "en",
+  "playerCount": 5,
+  "briefing": "On the night train's sleeping car, a rare violin bow disappeared from a locked briefcase in compartment 4. The compartment lock showed no forced entry. Several people were aboard between departure and the discovery.",
+  "characters": [
+    {
+      "key": "porter",
+      "name": "Saeed",
+      "roleDescription": "The porter who made the beds."
+    },
+    {
+      "key": "conductor",
+      "name": "Hani",
+      "roleDescription": "The conductor of the sleeping car."
+    },
+    {
+      "key": "passenger",
+      "name": "Mariam",
+      "roleDescription": "The passenger in compartment 4."
+    },
+    {
+      "key": "chef",
+      "name": "Ziad",
+      "roleDescription": "The chef in the dining car."
+    }
+  ],
+  "criminalKey": "porter",
+  "scripts": {
+    "porter": "At 22:20 you opened compartment 4 with your master key, took the violin bow from the briefcase, hid it in the linen closet and locked the compartment. Your cover story is that you made the beds and left, and that you saw the customs officer near compartment 4.",
+    "conductor": "You checked tickets in the sleeping car between 22:15 and 22:30. You may withhold that you knew the passenger was carrying a valuable bow.",
+    "passenger": "You were in the dining car from 22:10 to 22:40. You may withhold that the briefcase contained a replica bow, not the real one.",
+    "chef": "You served dinner in the dining car from 22:05 to 22:45. You may withhold that you had argued with the porter about the linen schedule."
+  },
+  "timeline": [
+    {
+      "time": "22:00",
+      "event": "The train departs the border station."
+    },
+    {
+      "time": "22:05",
+      "event": "Saeed makes the beds in compartments 3, 4 and 5."
+    },
+    {
+      "time": "22:10",
+      "event": "Mariam goes to the dining car."
+    },
+    {
+      "time": "22:15",
+      "event": "Hani checks tickets in the sleeping car."
+    },
+    {
+      "time": "22:20",
+      "event": "Saeed opens compartment 4 with his master key, takes the violin bow, hides it in the linen closet and locks the compartment."
+    },
+    {
+      "time": "22:25",
+      "event": "Ziad serves dinner in the dining car."
+    },
+    {
+      "time": "22:30",
+      "event": "Nabil is in the cab with the co-driver."
+    },
+    {
+      "time": "22:35",
+      "event": "Rania boards at the border and checks passports in the corridor."
+    },
+    {
+      "time": "22:45",
+      "event": "Mariam returns and finds the briefcase empty."
+    }
+  ],
+  "solution": "The compartment lock was not forced. Saeed's master key was used at 22:20, a rosin stain on his glove matches the bow, and the linen closet has a fresh rosin smear. Hani was checking tickets, Mariam was in the dining car, Ziad was serving dinner, Nabil was in the cab and Rania was at the border desk.",
+  "clues": [
+    {
+      "key": "compartment-lock",
+      "round": 1,
+      "audience": "Public",
+      "body": "The compartment lock shows no forced entry."
+    },
+    {
+      "key": "bed-schedule",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your schedule shows you made beds 3-5 at 22:05.",
+      "characterKey": "porter"
+    },
+    {
+      "key": "dining-receipt",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your dining car receipt shows you ordered at 22:10.",
+      "characterKey": "passenger"
+    },
+    {
+      "key": "ticket-log",
+      "round": 1,
+      "audience": "Character",
+      "body": "Your ticket log shows you in the corridor from 22:15 to 22:30.",
+      "characterKey": "conductor"
+    },
+    {
+      "key": "master-key-log",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "The porter's master key log shows use at 22:20."
+    },
+    {
+      "key": "linen-smear",
+      "round": 2,
+      "audience": "Detectives",
+      "body": "The linen closet has a fresh rosin smear on the shelf."
+    },
+    {
+      "key": "dinner-service",
+      "round": 2,
+      "audience": "Character",
+      "body": "The dining car order shows you serving from 22:05 to 22:45.",
+      "characterKey": "chef"
+    },
+    {
+      "key": "rosin-glove",
+      "round": 3,
+      "audience": "Public",
+      "body": "The porter's glove has a rosin stain matching the bow."
+    },
+    {
+      "key": "replica-bow",
+      "round": 3,
+      "audience": "Character",
+      "body": "The remaining bow in the briefcase is a replica; the real bow was the one taken.",
+      "characterKey": "passenger"
+    }
+  ]
+}

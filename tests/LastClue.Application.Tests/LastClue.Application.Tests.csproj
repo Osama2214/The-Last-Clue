@@ -8,4 +8,7 @@
     <Using Include="Xunit" />
     <ProjectReference Include="../../src/LastClue.Application/LastClue.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="../../docs/cases/sample-harbor-log.json" LogicalName="sample-harbor-log.json" />
+  </ItemGroup>
 </Project>

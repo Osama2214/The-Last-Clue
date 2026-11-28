@@ -1,3 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup><ProjectReference Include="../LastClue.Application/LastClue.Application.csproj" /></ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
+    <!-- Override the SQL client's transitive version with the patched release. -->
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="Microsoft.SemanticKernel" />
+    <PackageReference Include="Microsoft.SemanticKernel.Connectors.Google" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../LastClue.Application/LastClue.Application.csproj" />
+    <EmbeddedResource Include="Prompts\case-generation.txt" />
+  </ItemGroup>
 </Project>
