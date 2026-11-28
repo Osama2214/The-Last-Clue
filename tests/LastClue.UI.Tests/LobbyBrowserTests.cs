@@ -217,7 +217,11 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
         await page.GotoAsync(BaseUrl + "/");
         await page.Locator("[data-testid='join-code']").FillAsync(code);
         await page.Locator("[data-testid='join-submit']").ClickAsync();
+        // Wait for the URL only: the lobby's own assertions cover the page being ready, and
+        // waiting for the full load event is slow on busy CI runners.
         await page.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.Commit });
+        await Expect(page.Locator("[data-testid='lobby']")).ToBeVisibleAsync(
             new() { Timeout = ExpectTimeoutMs });
     }
 
