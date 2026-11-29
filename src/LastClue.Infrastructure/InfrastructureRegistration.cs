@@ -5,6 +5,7 @@ using LastClue.Application.Interfaces;
 using LastClue.Application.Rooms;
 using LastClue.Infrastructure.Cases;
 using LastClue.Infrastructure.Outbox;
+using LastClue.Infrastructure.Progression;
 using LastClue.Infrastructure.Rooms;
 using LastClue.Infrastructure.Repositories;
 using LastClue.Infrastructure.Persistence;
@@ -31,6 +32,7 @@ public static class InfrastructureRegistration
         services.AddScoped<IGameRepository, GameRepository>();
         services.AddScoped<ICaseRepository, CaseRepository>();
         services.AddScoped<IScoreRepository, ScoreRepository>();
+        services.AddScoped<IAchievementService, AchievementService>();
         services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IOutboxWriter, OutboxWriter>();
