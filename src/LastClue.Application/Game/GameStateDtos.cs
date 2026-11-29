@@ -49,6 +49,12 @@ public sealed record PublicArrestDto(
     [property: JsonPropertyName("isInnocentRevealed")] bool IsInnocentRevealed,
     [property: JsonPropertyName("arrestedAt")] DateTime ArrestedAt);
 
+/// <summary>The caller's own vote for the current round. It is only present in the detective view.</summary>
+public sealed record PublicVoteDto(
+    [property: JsonPropertyName("round")] int Round,
+    [property: JsonPropertyName("targetUserId")] string TargetUserId,
+    [property: JsonPropertyName("submittedAt")] DateTime SubmittedAt);
+
 /// <summary>
 /// The public board shared by every audience. No private script, solution or criminal
 /// identity is present here, so it is safe to return to spectators and non-detective roles.
@@ -117,7 +123,8 @@ public sealed record DetectiveViewDto(
     [property: JsonPropertyName("statements")] IReadOnlyList<PublicStatementDto> Statements,
     [property: JsonPropertyName("questions")] IReadOnlyList<PublicQuestionDto> Questions,
     [property: JsonPropertyName("arrests")] IReadOnlyList<PublicArrestDto> Arrests,
-    [property: JsonPropertyName("myPrivateView")] DetectivePrivateViewDto MyPrivateView);
+    [property: JsonPropertyName("myPrivateView")] DetectivePrivateViewDto MyPrivateView,
+    [property: JsonPropertyName("myVote")] PublicVoteDto? MyVote);
 
 /// <summary>Innocent suspect response: the public board plus the caller's own script and clues.</summary>
 public sealed record SuspectViewDto(
@@ -237,3 +244,4 @@ public interface IGameStateService
     Task<object> GetAsync(
         Guid gameId, string userId, bool isAdmin, CancellationToken cancellationToken = default);
 }
+

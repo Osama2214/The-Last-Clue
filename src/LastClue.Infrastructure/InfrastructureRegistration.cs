@@ -35,6 +35,7 @@ public static class InfrastructureRegistration
         services.AddScoped<IGameRepository, GameRepository>();
         services.AddScoped<ICaseRepository, CaseRepository>();
         services.AddScoped<IScoreRepository, ScoreRepository>();
+        services.AddScoped<IAchievementRepository, AchievementRepository>();
         services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IOutboxWriter, OutboxWriter>();
@@ -55,7 +56,19 @@ public static class InfrastructureRegistration
         services.AddScoped<IQuestionService, QuestionService>();
         services.AddScoped<IAnswerService, AnswerService>();
         services.AddScoped<IClueReleaseService, ClueReleaseService>();
+        services.AddScoped<GameRoomCompletion>();
+        services.AddScoped<IVoteService, VoteService>();
+        services.AddScoped<AccusationResolutionService>();
+        services.AddScoped<IAccusationResolutionService>(services =>
+            services.GetRequiredService<AccusationResolutionService>());
+        services.AddScoped<IAccusationOutcomeService>(services =>
+            services.GetRequiredService<AccusationResolutionService>());
+        services.AddScoped<IFinalizationService, FinalizationService>();
+        services.AddScoped<IGameCancellationService, GameCancellationService>();
+        services.AddScoped<IAchievementService, AchievementService>();
+        services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IPhaseTimerProcessor, PhaseTimerProcessor>();
         return services;
     }
 }
+

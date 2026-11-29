@@ -1,0 +1,121 @@
+@model LastClue.Web.Models.ResultPageViewModel
+@{
+    ViewData["Title"] = Model.IsCompleted ? "Result" : "Game cancelled";
+    var completedAt = Model.CompletedAt?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "";
+}
+<link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
+
+<section class="result" data-testid="result">
+    @if (Model.IsCompleted)
+    {
+        <header class="result__header">
+            <p class="result__kicker">Case closed</p>
+            <h1 class="result__outcome" data-testid="result-outcome">@Model.OutcomeText</h1>
+            @if (!string.IsNullOrEmpty(completedAt))
+            {
+                <p class="result__completed">Completed @completedAt</p>
+            }
+        </header>
+
+        <section class="result__section" aria-labelledby="solution-title">
+            <h2 id="solution-title">Solution</h2>
+            <p class="result__solution" data-testid="result-solution" dir="auto">@Model.Solution</p>
+        </section>
+
+        <section class="result__section" aria-labelledby="scores-title">
+            <h2 id="scores-title">Scores</h2>
+            <table class="result__table" data-testid="result-scores">
+                <thead>
+                    <tr>
+                        <th scope="col">Player</th>
+                        <th scope="col">Breakdown</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var player in Model.Players)
+                    {
+                        <tr data-testid="result-player" data-user-id="@player.UserId">
+                            <td>
+                                <span class="result__player-name" dir="auto">@player.Name</span>
+                                <span class="game__badge">@player.Role</span>
+                                @if (!string.IsNullOrEmpty(player.CharacterKey))
+                                {
+                                    <span class="game__badge">@player.CharacterKey</span>
+                                }
+                                @if (player.IsMe)
+                                {
+                                    <span class="game__badge game__badge--detective">You</span>
+                                }
+                            </td>
+                            <td>
+                                @if (player.Entries.Count == 0)
+                                {
+                                    <span class="result__entry">No score events</span>
+                                }
+                                else
+                                {
+                                    @foreach (var entry in player.Entries)
+                                    {
+                                        <span class="result__entry" data-testid="result-score-entry">
+                                            <span>@entry.Description</span>
+                                            <strong>@ResultPageViewModel.FormatDelta(entry.Delta)</strong>
+                                        </span>
+                                    }
+                                }
+                            </td>
+                            <td class="result__total" data-testid="result-total">
+                                @ResultPageViewModel.FormatDelta(player.Total)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+    else if (Model.IsCancelled)
+    {
+        <header class="result__header">
+            <p class="result__kicker">Game cancelled</p>
+            <h1 class="result__outcome" data-testid="result-outcome">Game cancelled</h1>
+            <p class="result__reason" data-testid="result-reason">@Model.CancellationReason</p>
+            <p class="result__completed">No points were awarded.</p>
+        </header>
+
+        <section class="result__section" aria-labelledby="scores-title">
+            <h2 id="scores-title">Players</h2>
+            <table class="result__table" data-testid="result-scores">
+                <thead>
+                    <tr>
+                        <th scope="col">Player</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var player in Model.Players)
+                    {
+                        <tr data-testid="result-player" data-user-id="@player.UserId">
+                            <td>
+                                <span class="result__player-name" dir="auto">@player.Name</span>
+                                @if (player.IsMe)
+                                {
+                                    <span class="game__badge game__badge--detective">You</span>
+                                }
+                            </td>
+                            <td>@player.Role</td>
+                            <td class="result__total" data-testid="result-total">
+                                @ResultPageViewModel.FormatDelta(player.Total)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+
+    <nav class="result__actions" aria-label="Result navigation">
+        <a class="game__button" data-testid="result-back-lobby" href="/rooms/@Model.RoomId/lobby">Back to lobby</a>
+        <a class="result__link" data-testid="result-home" href="/">Home</a>
+    </nav>
+</section>

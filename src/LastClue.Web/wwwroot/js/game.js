@@ -24,6 +24,8 @@ const publicStatements = document.querySelector("[data-testid='public-statements
 const publicQuestions = document.querySelector("[data-testid='public-questions']");
 const actionsPlaceholder = document.querySelector("[data-testid='actions-placeholder']");
 const actionsHost = document.querySelector("[data-testid='actions-host']");
+const arrestBanner = document.querySelector("[data-testid='arrest-banner']");
+const spectatorBadge = document.querySelector("[data-testid='spectator-badge']");
 
 let state = null;
 let lastVersion = 0;
@@ -88,6 +90,15 @@ function viewerIsActive() {
     return Boolean(player && player.isActive && !player.isArrested);
 }
 
+function playerName(userId) {
+    const player = (state?.publicPlayers || []).find(candidate => candidate.userId === userId);
+    return player ? (player.name || player.characterKey || player.userId) : (userId || "a player");
+}
+
+function detectiveCount() {
+    return (state?.publicPlayers || []).filter(player => player.isDetective).length;
+}
+
 function renderClueList(target, clues) {
     if (!target) return;
     target.replaceChildren(...(clues || []).map(clue => {
@@ -123,6 +134,32 @@ function renderPlayers(players) {
         item.appendChild(badges);
         return item;
     }));
+}
+
+function renderArrests(arrests) {
+    if (!arrestBanner) return;
+    const latest = (arrests || []).slice().sort((a, b) => (b.round || 0) - (a.round || 0))[0];
+    if (!latest) {
+        arrestBanner.hidden = true;
+        arrestBanner.textContent = "";
+        return;
+    }
+
+    arrestBanner.hidden = false;
+    arrestBanner.className = "game__arrest-banner"
+        + (latest.isInnocentRevealed ? " game__arrest-banner--innocent" : " game__arrest-banner--criminal");
+    arrestBanner.textContent = latest.isInnocentRevealed
+        ? playerName(latest.targetUserId) + " was arrested and revealed innocent."
+        : playerName(latest.targetUserId) + " was arrested.";
+}
+
+function updateSpectatorBadge(nextState) {
+    if (!spectatorBadge) return;
+    const player = viewerPlayer();
+    const spectator = Boolean(player && (!player.isActive || player.isArrested));
+    spectatorBadge.hidden = !spectator;
+    spectatorBadge.textContent = spectator ? "Spectator: public board only" : "";
+    if (nextState && nextState.status !== "Active") spectatorBadge.hidden = true;
 }
 
 function renderStatements(statements) {
@@ -356,6 +393,76 @@ function questionForm() {
     return form;
 }
 
+function voteForm() {
+    const form = document.createElement("form");
+    form.className = "game__form game__form--vote";
+    form.dataset.testid = "vote-form";
+
+    const label = textElement("label", "game__label", "Accuse a suspect");
+    label.htmlFor = "vote-target";
+    const select = document.createElement("select");
+    select.id = "vote-target";
+    select.className = "game__select";
+    select.required = true;
+    select.dataset.testid = "vote-target";
+    select.appendChild(new Option("Choose a suspect", ""));
+    (state.publicPlayers || [])
+        .filter(player => player.isActive && !player.isArrested && !player.isDetective)
+        .forEach(player => {
+            select.appendChild(new Option(player.name || player.characterKey || player.userId, player.userId));
+        });
+
+    const warning = textElement("p", "game__hint", "Your vote is final and cannot be changed.");
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "game__button";
+    button.dataset.testid = "vote-submit";
+    button.textContent = "Confirm accusation";
+
+    form.appendChild(label);
+    form.appendChild(select);
+    form.appendChild(warning);
+    form.appendChild(button);
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!select.value) {
+            showError("Choose a suspect to accuse.");
+            return;
+        }
+        await submitAction(
+            "/api/v1/games/" + gameId + "/votes",
+            {
+                targetUserId: select.value,
+                round: state.round,
+                phase: state.phase,
+                expectedStateVersion: state.stateVersion
+            },
+            button,
+            "Your vote is locked.");
+    });
+
+    return form;
+}
+
+function voteLockedPanel(nextState) {
+    const panel = document.createElement("div");
+    panel.className = "game__vote-locked";
+    panel.dataset.testid = "vote-locked";
+
+    const vote = nextState.myVote;
+    const target = vote ? playerName(vote.targetUserId) : "";
+    panel.appendChild(textElement("p", "game__vote-locked-title",
+        vote ? "Your vote is locked on " + target + "." : "Your vote is locked."));
+    if (detectiveCount() > 1) {
+        panel.appendChild(textElement("p", "game__hint", "Waiting for your partner's vote."));
+    } else {
+        panel.appendChild(textElement("p", "game__hint", "The arrest resolves when the phase ends."));
+    }
+    panel.appendChild(textElement("p", "game__hint",
+        (nextState.accusationsRemaining || 0) + " accusations left."));
+    return panel;
+}
+
 function renderActions(nextState, force) {
     if (!actionsHost) return;
 
@@ -368,7 +475,8 @@ function renderActions(nextState, force) {
         nextState.round,
         role,
         active ? "active" : "inactive",
-        (nextState.questions || []).filter(question => question.targetUserId === currentUserId).length
+        (nextState.questions || []).filter(question => question.targetUserId === currentUserId).length,
+        JSON.stringify(nextState.myVote || null)
     ].join("|");
 
     if (!force && key === lastActionsKey) return;
@@ -397,6 +505,25 @@ function renderActions(nextState, force) {
     if (nextState.phase === "Questioning" && active && role === "Detective") {
         if (actionsPlaceholder) actionsPlaceholder.hidden = true;
         actionsHost.appendChild(questionForm());
+        return;
+    }
+
+    if (nextState.phase === "Accusation" && active && role === "Detective") {
+        if (actionsPlaceholder) actionsPlaceholder.hidden = true;
+        if (nextState.myVote) {
+            actionsHost.appendChild(voteLockedPanel(nextState));
+        } else if ((nextState.accusationsRemaining || 0) > 0) {
+            actionsHost.appendChild(voteForm());
+        } else if (actionsPlaceholder) {
+            actionsPlaceholder.hidden = false;
+            actionsPlaceholder.textContent = "No accusations left this game.";
+        }
+        return;
+    }
+
+    if (nextState.phase === "Accusation" && !active && actionsPlaceholder) {
+        actionsPlaceholder.hidden = false;
+        actionsPlaceholder.textContent = "Spectator: the public board stays visible, but actions are closed.";
         return;
     }
 
@@ -516,6 +643,8 @@ function render(nextState) {
             ? (state.accusationsRemaining + " accusations left")
             : "";
     }
+    updateSpectatorBadge(state);
+    renderArrests(state.arrests || []);
 
     if (state.status === "Starting") {
         setStatus("Preparing the case…");
@@ -631,8 +760,15 @@ async function connectHub() {
     hub.on("ClueReleased", handleEvent);
     hub.on("PrivateViewChanged", handleEvent);
     hub.on("GameStarted", handleEvent);
-    hub.on("GameCancelled", handleEvent);
     hub.on("GameEnded", handleEvent);
+    hub.on("GameCompleted", envelope => {
+        if (!envelope || envelope.gameId !== gameId) return;
+        window.location.assign("/games/" + gameId + "/result");
+    });
+    hub.on("GameCancelled", envelope => {
+        if (!envelope || envelope.gameId !== gameId) return;
+        window.location.assign("/games/" + gameId + "/result");
+    });
 
     try {
         await hub.start();
@@ -647,3 +783,5 @@ if (gameId) {
     loadState();
     connectHub();
 }
+
+

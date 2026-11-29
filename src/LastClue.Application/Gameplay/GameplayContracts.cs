@@ -26,6 +26,34 @@ public sealed record AnswerInput(
     [property: JsonPropertyName("phase")] string Phase,
     [property: JsonPropertyName("expectedStateVersion")] long ExpectedStateVersion);
 
+/// <summary>Vote request body. The server derives the detective from the authenticated user.</summary>
+public sealed record VoteInput(
+    [property: JsonPropertyName("targetUserId")] string TargetUserId,
+    [property: JsonPropertyName("round")] byte Round,
+    [property: JsonPropertyName("phase")] string Phase,
+    [property: JsonPropertyName("expectedStateVersion")] long ExpectedStateVersion);
+
+/// <summary>The caller's own vote for the current round, exposed only to that detective.</summary>
+public sealed record VoteDto(
+    [property: JsonPropertyName("round")] int Round,
+    [property: JsonPropertyName("detectiveUserId")] string DetectiveUserId,
+    [property: JsonPropertyName("targetUserId")] string TargetUserId,
+    [property: JsonPropertyName("submittedAt")] DateTime SubmittedAt);
+
+/// <summary>The public arrest summary. It reveals innocence, never the criminal flag.</summary>
+public sealed record VoteArrestDto(
+    [property: JsonPropertyName("round")] int Round,
+    [property: JsonPropertyName("targetUserId")] string TargetUserId,
+    [property: JsonPropertyName("isInnocentRevealed")] bool IsInnocentRevealed,
+    [property: JsonPropertyName("arrestedAt")] DateTime ArrestedAt);
+
+/// <summary>The vote endpoint response: the recorded vote and the arrest it produced, if any.</summary>
+public sealed record VoteResponseDto(
+    [property: JsonPropertyName("vote")] VoteDto Vote,
+    [property: JsonPropertyName("arrest")] VoteArrestDto? Arrest,
+    [property: JsonPropertyName("outcome")] string? Outcome,
+    [property: JsonPropertyName("stateVersion")] long StateVersion);
+
 /// <summary>Submits one statement per game, round and author.</summary>
 public interface IStatementService
 {
@@ -60,6 +88,17 @@ public interface IAnswerService
         CancellationToken cancellationToken = default);
 }
 
+/// <summary>Records one immutable detective vote and resolves the arrest when the detectives agree.</summary>
+public interface IVoteService
+{
+    Task<GameCommandResponse> VoteAsync(
+        Guid gameId,
+        string userId,
+        Guid idempotencyKey,
+        VoteInput input,
+        CancellationToken cancellationToken = default);
+}
+
 /// <summary>Releases the current round's scheduled clues inside the caller's transaction.</summary>
 public interface IClueReleaseService
 {
@@ -82,23 +121,52 @@ public interface IPhaseTimerProcessor
 }
 
 /// <summary>
-/// Outcome hook invoked when the timer leaves an Accusation phase. Phase 2 Task 2
-/// implements the vote/arrest resolution; the round engine only supplies the transition.
+/// The result of resolving an accusation round. <see cref="IsTerminal"/> is true when the arrest
+/// ended the game; the caller must not advance the round in that case.
 /// </summary>
-public interface IAccusationOutcomeService
+public sealed record AccusationResolution(
+    Arrest? Arrest,
+    Outcome? Outcome,
+    bool IsTerminal,
+    GameCommandResponse? Response,
+    IReadOnlyList<OutboxMessage> Events)
 {
-    Task ResolveAsync(
+    public static AccusationResolution None { get; } = new(null, null, false, null, []);
+}
+
+/// <summary>
+/// Resolves the votes of the game's current Accusation round: agreement, the single arrest, its
+/// score events and the winner when the arrest ends the game.
+/// </summary>
+public interface IAccusationResolutionService
+{
+    Task<AccusationResolution> ResolveAsync(
         Game game,
         DateTime now,
         long nextVersion,
         CancellationToken cancellationToken = default);
 }
 
-/// <summary>Stable outbox event names used by the round engine.</summary>
+/// <summary>
+/// Outcome hook invoked when the timer leaves an Accusation phase. Task 2 supplies the
+/// vote/arrest resolution and winner logic; the round engine only supplies the transition.
+/// </summary>
+public interface IAccusationOutcomeService
+{
+    Task<AccusationResolution> ResolveAsync(
+        Game game,
+        DateTime now,
+        long nextVersion,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>Stable outbox event names used by the round engine and the outcome task.</summary>
 public static class GameEvents
 {
     public const string PhaseChanged = "PhaseChanged";
     public const string PublicActionAdded = "PublicActionAdded";
     public const string ClueReleased = "ClueReleased";
     public const string GameEnded = "GameEnded";
+    public const string GameCompleted = "GameCompleted";
+    public const string GameCancelled = "GameCancelled";
 }

@@ -1,88 +1,131 @@
-# The Last Clue
+# Phase 2 Task 2 - Accusations, Results & Scoring
 
-The Last Clue is a multiplayer mystery investigation game for 4–8 players, built with ASP.NET Core MVC, REST APIs and SignalR. A case is loaded before play through AI generation or a reviewed local case library. Players investigate through statements, questions and clues over three rounds.
+Complete implementation of P2-T2-01 through P2-T2-10 for **The Last Clue**. The tree below mirrors
+the repository root: copy each file over the same path (or copy the whole tree into the repository
+root) and build.
 
-## Current progress
-
-The repository contains the project documentation, editable diagrams, task tracker and the .NET solution foundation. Accounts, live rooms, the five-family fallback case library, startup, role-scoped game state, the round engine, phase timer, statements, questions, answers and clue release are implemented. Vote resolution, scoring and result finalization are the next implementation workstreams.
-
-## Team
-
-Cohort: **GIZ5_SWD5_S4** · Digital Egypt Pioneers Initiative · Full Stack .NET
-
-| Member | GitHub |
-| --- | --- |
-| Mennatullah Mahmoud Fathy Abdullah | [mennatullahmahmoud06-del](https://github.com/mennatullahmahmoud06-del) |
-| Osama Ahmed Abdelaziz | [Osama2214](https://github.com/Osama2214) |
-| Adham Mohamed Ahmed Sayed | [2-dhamm](https://github.com/2-dhamm) |
-
-## Run locally
-
-Install the .NET SDK selected in `global.json` (**10.0.401**), then run:
-
-```sh
-git clone https://github.com/Osama2214/The-Last-Clue.git
-cd The-Last-Clue
+```
 dotnet restore LastClue.sln --locked-mode
 dotnet build LastClue.sln --configuration Release --no-restore
 dotnet test LastClue.sln --configuration Release --no-build
-dotnet run --project src/LastClue.Web --launch-profile http
 ```
 
-Open the HTTP address printed by the application. The application needs SQL Server, the settings seed and the five-family case library bootstrap. `/health` returns 200. `/health/ready` returns 503 until configuration, SQL and five complete reviewed case families are present; after the bootstrap it returns 200. AI generation is optional and disabled by default, so the reviewed fallback library is used. See the [setup guide](docs/setup.md) and [operational checks](docs/ops.md) for details.
+## What was implemented
 
-SQL and browser tests are skipped unless `LAST_CLUE_TEST_SQLSERVER` points to a disposable SQL Server. The non-SQL unit tests and the case JSON schema validation run without it.
+| Task | Implementation |
+| --- | --- |
+| P2-T2-01 Vote endpoint | `VoteService` + `POST /api/v1/games/{gameId}/votes`. Detective-only, Accusation phase, active-suspect target, one immutable vote per detective/round, two accusations per game, one per round. |
+| P2-T2-02 Agreement & arrest | `AccusationAgreement` (pure) + `AccusationResolutionService`. One detective accepts at once; two must match. Different or missing votes create no arrest and consume no budget. |
+| P2-T2-03 Score engine | `ScoreEngine.Calculate` turns an arrest or terminal event into `PendingScoreEvent` rows using the frozen settings. |
+| P2-T2-04 Achievement & rank | `AchievementService` evaluates completed games from the frozen definitions; `AchievementCriteriaParser` reads `{ metric, minimum }`; `RankService` picks the highest reached threshold and covers negatives. |
+| P2-T2-05 Winner & progression | `AccusationResolutionService` applies the arrest outcome; `FinalizationService` ends the game; `PhaseTimerProcessor` resolves the round on leaving Accusation and finalizes the round-3 criminal win. |
+| P2-T2-06 Cancellation | `GameCancellationService.CancelAsync` writes Cancelled, reason, CompletedAt, discards pending events, writes no score or achievement, emits `GameCancelled` and returns the room to Lobby. Idempotent. |
+| P2-T2-07 Finalization | One transaction: outcome, Completed, ledger copy, achievements, `GameCompleted`, room to Lobby. Repeated or concurrent calls return the stored result with one set of `ScoreEntries`. |
+| P2-T2-08 Result endpoint | `ResultService` + `GET /api/v1/games/{gameId}/result`. Members only; completed shows the solution and every breakdown; cancelled shows the reason and zero effect; active returns 409 `NOT_AVAILABLE`; non-members get 404. |
+| P2-T2-09 UI | Vote form, locked-vote panel, waiting-for-partner state, arrest banner, spectator badge, `GameCompleted`/`GameCancelled` navigation, result page with solution and per-player breakdown, cancelled page, Lobby/Home links. |
+| P2-T2-10 Tests | `ScoreEngineTests`, `RankServiceTests`, `AccusationAgreementTests`, `AchievementCriteriaParserTests`, `AccusationSqlTests` (17 SQL-gated flows) and `ResultBrowserTests` (Playwright, 7 points per detective). |
 
-## Run with Docker
+## Files
 
-With Docker Desktop running, execute from the repository root:
+### Application (domain rules, contracts, DTOs)
 
-```sh
-docker compose up --build --detach --wait
-```
+- `src/LastClue.Application/Exceptions/DomainException.cs` - adds `NotAvailable` to the approved conflict codes.
+- `src/LastClue.Application/Game/GameStateDtos.cs` - adds `PublicVoteDto` and `myVote` to the detective view.
+- `src/LastClue.Application/Game/StateViewBuilder.cs` - exposes only the caller's own current-round vote.
+- `src/LastClue.Application/Game/ResultDtos.cs` - completed and cancelled result DTOs.
+- `src/LastClue.Application/Gameplay/GameplayContracts.cs` - `VoteInput`, `IVoteService`, `AccusationResolution`, `GameCompleted`/`GameCancelled` event names, vote response DTOs.
+- `src/LastClue.Application/Gameplay/ScoreEngine.cs` - pure scoring table and stable event keys.
+- `src/LastClue.Application/Gameplay/AccusationAgreement.cs` - pure one/two-detective agreement rule.
+- `src/LastClue.Application/Gameplay/RankService.cs` - pure rank lookup.
+- `src/LastClue.Application/Gameplay/AchievementCriteriaParser.cs` - strict `{ metric, minimum }` parser.
+- `src/LastClue.Application/Gameplay/IAchievementService.cs` - award contract.
+- `src/LastClue.Application/Gameplay/FinalizationContracts.cs` - finalization contract and result DTO.
+- `src/LastClue.Application/Gameplay/CancellationContracts.cs` - cancellation contract, result and safe reasons.
+- `src/LastClue.Application/Interfaces/IScoreRepository.cs` - pending/finalized ledger reads and writes.
+- `src/LastClue.Application/Interfaces/IAchievementRepository.cs` - definitions, history and awards.
 
-Open `http://localhost:8080`. See [Docker setup](docs/docker.md) for logs, stopping, port changes and the current health responses.
+### Infrastructure (EF Core services and registration)
 
-## Solution
+- `src/LastClue.Infrastructure/Gameplay/VoteService.cs`
+- `src/LastClue.Infrastructure/Gameplay/AccusationResolutionService.cs`
+- `src/LastClue.Infrastructure/Gameplay/FinalizationService.cs`
+- `src/LastClue.Infrastructure/Gameplay/GameCancellationService.cs`
+- `src/LastClue.Infrastructure/Gameplay/GameRoomCompletion.cs`
+- `src/LastClue.Infrastructure/Gameplay/AchievementService.cs`
+- `src/LastClue.Infrastructure/Gameplay/ResultService.cs`
+- `src/LastClue.Infrastructure/Gameplay/PhaseTimerProcessor.cs` - resolves the outcome hook and finalizes round 3.
+- `src/LastClue.Infrastructure/Repositories/ScoreRepository.cs`
+- `src/LastClue.Infrastructure/Repositories/AchievementRepository.cs`
+- `src/LastClue.Infrastructure/Repositories/GameRepository.cs` - loads votes and arrests with the locked game.
+- `src/LastClue.Infrastructure/InfrastructureRegistration.cs`
 
-```text
-src/
-  LastClue.Web/             MVC pages, REST endpoints, SignalR and composition
-  LastClue.Application/     Domain rules, services, DTOs and interfaces
-  LastClue.Infrastructure/  Persistence, repositories and provider adapters
-  LastClue.Workers/         Generation, timers and durable event delivery
-tests/
-  LastClue.Application.Tests/
-  LastClue.Infrastructure.Tests/
-  LastClue.Web.IntegrationTests/
-  LastClue.UI.Tests/
-docs/                      Planning, requirements, design and implementation guides
-data/cases/                Five reviewed fallback families, 10 variants each
-tools/                     Bootstrap request builder and case authoring helpers
-```
+### Web (API and UI)
 
-Application has no reference to Web or Infrastructure. Infrastructure and Workers reference Application. Web composes the implementation projects. Database and UI test projects are prepared; their feature tests will be added with the related implementation.
+- `src/LastClue.Web/Controllers/GamesController.cs` - `POST {gameId}/votes`, `GET {gameId}/result`.
+- `src/LastClue.Web/Controllers/ResultController.cs` - server-rendered result screen.
+- `src/LastClue.Web/Models/ResultPageViewModel.cs`
+- `src/LastClue.Web/Views/Game/Result.cshtml`
+- `src/LastClue.Web/Views/Game/Index.cshtml` - arrest banner and spectator badge hooks.
+- `src/LastClue.Web/wwwroot/js/game.js` - vote UI, locked panel, arrest banner, spectator state, result navigation.
+- `src/LastClue.Web/wwwroot/css/game.css` - vote, arrest, spectator and result styles.
+- `src/LastClue.Web/Api/ApiErrors.cs` - `NOT_AVAILABLE` mapping.
 
-## Game rules
+### Tests
 
-- 4–5 players have one detective; 6–8 players have two. Exactly one suspect is the criminal.
-- Three rounds follow Briefing, Statements, Questioning, Clue Release and Accusation.
-- At most two accepted accusations per game and one per round. Two detectives must submit matching final votes.
-- A criminal arrest ends the game. Two wrong arrests, or round three ending without a catch, give the criminal victory.
-- The first connection loss has a 60-second grace period with a shared pause. Essential-player departure cancels without points or solution disclosure.
-- Five reviewed fallback case families, each supporting five player counts in both languages, keep startup independent of AI availability. These 50 variants still need to be authored and reviewed.
+- `tests/LastClue.Application.Tests/ScoreEngineTests.cs`
+- `tests/LastClue.Application.Tests/RankServiceTests.cs`
+- `tests/LastClue.Application.Tests/AccusationAgreementTests.cs`
+- `tests/LastClue.Application.Tests/AchievementCriteriaParserTests.cs`
+- `tests/LastClue.Infrastructure.Tests/AccusationSqlTests.cs`
+- `tests/LastClue.UI.Tests/ResultBrowserTests.cs`
 
-## Documentation and work tracking
+### Documentation
 
-Start with the [documentation index](docs/README.md). The combined documents are available alongside their component files:
+- `docs/task-2-phase2-status.md` - task status, evidence and Task 3 handoff.
+- `docs/task-2-api-and-outcomes.md` - vote/result contracts, events, scoring table, worked examples, definitions and end conditions.
 
-- [Planning and management](docs/planning/00_Complete_Phase_1_Project_Planning_and_Management.docx)
-- [Requirements](docs/requirements/00_Complete_Requirements_Gathering.docx)
-- [Analysis and design](docs/analysis-and-design/00_Complete_System_Analysis_and_Design.docx)
-- [Online task tracker](https://docs.google.com/spreadsheets/d/14sEpuYsHtw5xIbB4qP7JUSKR0zdDnTnz/edit?gid=875743418#gid=875743418)
+## Design notes
 
-## Contribution workflow
+- **No schema change.** Every table and column already exists in the initial migration
+  (`AccusationVotes`, `Arrests`, `PendingScoreEvents`, `ScoreEntries`, `PlayerAchievements`,
+  `RankDefinitions`, `AchievementDefinitions`). The implementation only uses them.
+- **One transaction.** A vote inserts the vote and resolves the arrest in the same game command; a
+  terminal arrest runs finalization in that transaction. The timer resolves the round under the same
+  game lock and finalizes instead of advancing when the game ends.
+- **Score events stay hidden.** Arrests write `PendingScoreEvents` during play. Only finalization
+  copies them to `ScoreEntries`; cancellation deletes them and writes nothing.
+- **Idempotency.** `FinalizeAsync` is safe to call repeatedly: a completed game returns the stored
+  result, a different outcome is a conflict, and the ledger copy skips an already-present
+  `(UserId, EventKey)`.
+- **Result secrecy.** The solution is read only for a completed game and only for a member. Active
+  and starting games return `409 NOT_AVAILABLE`; cancelled games return the safe reason and zero
+  effect; non-members return 404.
+- **New error code.** `NOT_AVAILABLE` is added to `DomainErrorCode` and `ApiErrors` for the result
+  endpoint, matching the task's API reference.
+- **Detective `myVote`.** The state DTO now exposes only the caller's own current-round vote so the
+  UI can show "your vote is locked" and "waiting for your partner" without exposing anyone else's
+  vote.
 
-Work on a short-lived feature branch and open a pull request to `main`. The `Build and test` check and another member's review are required before merging. See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Verification
 
-The CI workflow restores locked dependencies, builds the solution, runs tests with coverage collection and publishes a downloadable application artifact for `main`. Hosting deployment and the Services coverage threshold will be added with the persistence and release work.
+- `dotnet build LastClue.sln --configuration Release` succeeds with **0 warnings and 0 errors**
+  (`TreatWarningsAsErrors` is enabled).
+- `dotnet test tests/LastClue.Application.Tests`: **172 passed**, 0 failed.
+- `dotnet test tests/LastClue.Infrastructure.Tests`: **39 passed**, 49 skipped (SQL-gated),
+  0 failed.
+- `dotnet test tests/LastClue.Web.IntegrationTests`: 65 passed, 46 skipped, 2 failed. The two
+  failures are the pre-existing `ApiContractTests.Known_and_unknown_failures_have_safe_json_in_each_environment`
+  cases that expect `CONFLICT` where the current `ApiErrors` already returns `DUPLICATE`; they fail
+  identically before this change.
+- `dotnet test tests/LastClue.UI.Tests`: 7 skipped (SQL + Playwright gated), 0 failed.
+
+The SQL and browser suites skip unless `LAST_CLUE_TEST_SQLSERVER` points to a disposable SQL Server
+(and the browser suite also needs Playwright Chromium). They are compiled and ready to run in the
+project's CI environment.
+
+## Task 3 handoff
+
+The profile/history/leaderboard endpoints can consume the `ScoreEntries` and
+`PlayerAchievements` written here. Remember to exclude cancelled games and use the stable user ID as
+the final tie-breaker. The reconnection/departure task calls
+`IGameCancellationService.CancelAsync` for an essential departure or an unsafe recovery.

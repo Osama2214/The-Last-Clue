@@ -47,6 +47,7 @@ internal static class ApiErrors
             DomainErrorCode.AlreadyInRoom => Error(context, "ALREADY_IN_ROOM", "You already belong to a room."),
             DomainErrorCode.ReplayMismatch => Error(context, "REPLAY_MISMATCH", "This request ID was used for a different request."),
             DomainErrorCode.Duplicate => Error(context, "DUPLICATE", "This action was already submitted."),
+            DomainErrorCode.NotAvailable => Error(context, "NOT_AVAILABLE", "The result is not available yet."),
             _ => null
         } : exception is LibraryNotReadyException
             ? Error(context, "SERVICE_UNAVAILABLE", "The case library is not ready. Try again later.")
@@ -59,3 +60,4 @@ internal static class ApiErrors
     private static ApiError Error(HttpContext context, string code, string message, long? version = null)
         => new(code, message, ApiRequest.CorrelationId(context), version);
 }
+

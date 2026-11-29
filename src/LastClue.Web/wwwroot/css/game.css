@@ -316,3 +316,193 @@
         padding: 0.8rem;
     }
 }
+
+
+.game__arrest-banner {
+    margin-block: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--primary) 35%, transparent);
+    border-inline-start: 4px solid var(--primary);
+    border-radius: 0.5rem;
+    padding: 0.6rem 0.75rem;
+    background: color-mix(in srgb, var(--primary) 7%, #fff);
+    font-weight: 600;
+}
+
+.game__arrest-banner--innocent {
+    border-color: #1f6b35;
+    border-inline-start-color: #1f6b35;
+    background: #e6f4ea;
+    color: #14522a;
+}
+
+.game__arrest-banner--criminal {
+    border-color: var(--error);
+    border-inline-start-color: var(--error);
+    background: #fde8e8;
+    color: #8a1c1c;
+}
+
+.game__spectator-badge {
+    border: 1px solid color-mix(in srgb, var(--navy) 30%, transparent);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: #f1f1f1;
+    color: #444;
+}
+
+.game__vote-locked {
+    display: grid;
+    gap: 0.25rem;
+    border: 1px solid color-mix(in srgb, var(--navy) 18%, transparent);
+    border-radius: 0.6rem;
+    padding: 0.75rem;
+    background: #fff;
+}
+
+.game__vote-locked-title {
+    margin: 0;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.result {
+    max-width: 64rem;
+    margin-inline: auto;
+    padding-block: 1.5rem 3rem;
+}
+
+.result__header {
+    margin-block-end: 1.25rem;
+}
+
+.result__kicker {
+    margin: 0;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--primary);
+}
+
+.result__outcome {
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    margin-block: 0.25rem 0.35rem;
+}
+
+.result__completed,
+.result__reason {
+    color: color-mix(in srgb, var(--navy) 75%, #000);
+    margin: 0;
+}
+
+.result__reason {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.result__section {
+    margin-block-start: 1.25rem;
+}
+
+.result__section h2 {
+    font-size: 1.15rem;
+    margin-block-end: 0.5rem;
+}
+
+.result__solution {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border: 1px solid color-mix(in srgb, var(--navy) 16%, transparent);
+    border-radius: 0.6rem;
+    padding: 0.85rem 1rem;
+    background: #fff;
+}
+
+.result__table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid color-mix(in srgb, var(--navy) 14%, transparent);
+}
+
+.result__table th,
+.result__table td {
+    border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+    padding: 0.55rem 0.65rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.result__table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: color-mix(in srgb, var(--navy) 70%, #000);
+    background: color-mix(in srgb, var(--primary) 4%, #fff);
+}
+
+.result__player-name {
+    font-weight: 700;
+    margin-inline-end: 0.35rem;
+}
+
+.result__entry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.result__entry + .result__entry {
+    margin-block-start: 0.25rem;
+}
+
+.result__total {
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.result__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-block-start: 1.5rem;
+}
+
+.result__link {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+@media (max-width: 760px) {
+    .result {
+        padding-inline: 0.75rem;
+    }
+
+    .result__table thead {
+        display: none;
+    }
+
+    .result__table,
+    .result__table tbody,
+    .result__table tr,
+    .result__table td {
+        display: block;
+        width: 100%;
+    }
+
+    .result__table tr {
+        border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
+        padding-block: 0.5rem;
+    }
+
+    .result__table td {
+        border: 0;
+        padding-inline: 0;
+    }
+}

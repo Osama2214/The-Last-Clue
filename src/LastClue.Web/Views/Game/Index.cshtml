@@ -15,6 +15,7 @@
             <span class="game__phase" data-testid="game-phase">Loading…</span>
             <span class="game__timer" data-testid="game-timer">--:--</span>
             <span data-testid="accusations-remaining"></span>
+            <span class="game__spectator-badge" data-testid="spectator-badge" hidden></span>
             <span class="game__hub" data-testid="game-hub-state" data-state="connecting">Connecting…</span>
         </p>
         <p class="game__status" data-testid="game-status" role="status" aria-live="polite">Loading the case…</p>
@@ -40,6 +41,7 @@
             <p class="game__briefing" data-testid="game-briefing">Loading…</p>
             <h3 class="game__sub-title">Players</h3>
             <ul class="game__players" data-testid="public-players"></ul>
+            <p class="game__arrest-banner" data-testid="arrest-banner" role="status" aria-live="polite" hidden></p>
             <h3 class="game__sub-title">Public clues</h3>
             <ul class="game__clues" data-testid="public-clues"></ul>
             <h3 class="game__sub-title">Statements</h3>
@@ -60,3 +62,4 @@
 <script src="~/js/api.js" asp-append-version="true"></script>
 <script src="~/js/game-connection.js" asp-append-version="true"></script>
 <script src="~/js/game.js" asp-append-version="true"></script>
+

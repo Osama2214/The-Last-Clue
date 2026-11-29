@@ -9,15 +9,17 @@ using Microsoft.EntityFrameworkCore;
 namespace LastClue.Infrastructure.Gameplay;
 
 /// <summary>
-/// Loads due Active games and advances each one under the game lock with the version the
-/// scan observed. A stale timer, a paused game or a newer version is skipped. The round-3
-/// Accusation terminal case is left for the Phase 2 outcome task, which owns finalization.
+/// Loads due Active games and advances each one under the game lock with the version the scan
+/// observed. A stale timer, a paused game or a newer version is skipped. Leaving an Accusation
+/// phase resolves the votes first; a terminal arrest finalizes the game instead of advancing, and a
+/// round-three Accusation that expires without a catch finalizes the criminal win.
 /// </summary>
 internal sealed class PhaseTimerProcessor(
     AppDbContext database,
     GameCommandRunner runner,
     IClueReleaseService clueRelease,
     IEnumerable<IAccusationOutcomeService> outcomes,
+    IFinalizationService finalization,
     IClock clock) : IPhaseTimerProcessor
 {
     private const int BatchSize = 100;
@@ -30,8 +32,7 @@ internal sealed class PhaseTimerProcessor(
             .Where(game => game.Status == GameStatus.Active
                 && game.PauseStartedAt == null
                 && game.PhaseEndsAt != null
-                && game.PhaseEndsAt <= now
-                && !(game.Round == GameRules.MaximumRounds && game.Phase == Phase.Accusation))
+                && game.PhaseEndsAt <= now)
             .OrderBy(game => game.PhaseEndsAt)
             .Take(BatchSize)
             .Select(game => new { game.Id, game.StateVersion })
@@ -68,18 +69,38 @@ internal sealed class PhaseTimerProcessor(
     {
         var machine = GameStateMachine.For(game);
         var transition = machine.Next(game, now);
+
+        if (transition.RoundsExhausted)
+        {
+            // Round three Accusation ended without a catch. The criminal wins; the game is
+            // finalized here because the state machine has no next round to move to.
+            var exhausted = await finalization.ApplyAsync(game, Outcome.CriminalWin, now, nextVersion, cancellationToken);
+            return new GameCommandChange(exhausted.Response, exhausted.Events);
+        }
+
         if (!transition.Changed)
         {
-            // Not due any more, paused, or the terminal round-3 signal. The caller skips it.
+            // Not due any more, paused, or already terminal. The caller skips it.
             throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
         }
+
+        var events = new List<OutboxMessage>();
 
         // The outcome hook sees the round that just ended before the round counter moves.
         if (transition.LeftAccusation)
         {
             foreach (var outcome in outcomes)
             {
-                await outcome.ResolveAsync(game, now, nextVersion, cancellationToken);
+                var resolution = await outcome.ResolveAsync(game, now, nextVersion, cancellationToken);
+                events.AddRange(resolution.Events);
+                if (resolution.IsTerminal)
+                {
+                    return new GameCommandChange(
+                        resolution.Response ?? new GameCommandResponse(
+                            200,
+                            JsonSerializer.SerializeToElement(new { advanced = false, stateVersion = nextVersion }, JsonOptions)),
+                        events);
+                }
             }
         }
 
@@ -87,23 +108,20 @@ internal sealed class PhaseTimerProcessor(
         game.Phase = transition.Phase;
         game.PhaseEndsAt = transition.PhaseEndsAt;
 
-        var events = new List<OutboxMessage>
+        events.Add(new OutboxMessage
         {
-            new()
+            Audience = OutboxAudience.Public,
+            EventType = GameEvents.PhaseChanged,
+            PayloadJson = JsonSerializer.Serialize(new
             {
-                Audience = OutboxAudience.Public,
-                EventType = GameEvents.PhaseChanged,
-                PayloadJson = JsonSerializer.Serialize(new
-                {
-                    gameId = game.Id,
-                    round = game.Round,
-                    phase = game.Phase.ToString(),
-                    deadline = game.PhaseEndsAt,
-                    isPaused = false,
-                    stateVersion = nextVersion
-                }, JsonOptions)
-            }
-        };
+                gameId = game.Id,
+                round = game.Round,
+                phase = game.Phase.ToString(),
+                deadline = game.PhaseEndsAt,
+                isPaused = false,
+                stateVersion = nextVersion
+            }, JsonOptions)
+        });
 
         if (transition.EnteredClueRelease)
         {

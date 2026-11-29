@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using LastClue.Application.Commands;
-using LastClue.Application.Gameplay;
 using LastClue.Application.GameState;
+using LastClue.Application.Gameplay;
 using LastClue.Infrastructure.Accounts;
 using LastClue.Web.Api;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +19,9 @@ public sealed class GamesController(
     IGameStateService states,
     IStatementService statements,
     IQuestionService questions,
-    IAnswerService answers) : ApiControllerBase
+    IAnswerService answers,
+    IVoteService votes,
+    IResultService results) : ApiControllerBase
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -51,6 +53,17 @@ public sealed class GamesController(
         Guid gameId, Guid questionId, [FromBody] AnswerInput input, CancellationToken cancellationToken) =>
         CommandResult(await answers.AnswerAsync(
             gameId, UserId, questionId, IdempotencyFilterAttribute.GetRequestId(HttpContext), input, cancellationToken));
+
+    [HttpPost("{gameId:guid}/votes")]
+    [IdempotencyFilter]
+    public async Task<IActionResult> Vote(
+        Guid gameId, [FromBody] VoteInput input, CancellationToken cancellationToken) =>
+        CommandResult(await votes.VoteAsync(
+            gameId, UserId, IdempotencyFilterAttribute.GetRequestId(HttpContext), input, cancellationToken));
+
+    [HttpGet("{gameId:guid}/result")]
+    public async Task<IActionResult> GetResult(Guid gameId, CancellationToken cancellationToken) =>
+        Ok(await results.GetAsync(gameId, UserId, cancellationToken));
 
     private IActionResult CommandResult(GameCommandResponse response) =>
         new JsonResult(response.Body) { StatusCode = response.StatusCode };

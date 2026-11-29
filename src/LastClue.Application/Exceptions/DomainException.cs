@@ -2,7 +2,7 @@ namespace LastClue.Application.Exceptions;
 
 public enum DomainErrorCode
 {
-    InvalidInput, Forbidden, NotFound, PhaseChanged, RoomFull, RoomNotOpen, AlreadyInRoom, ReplayMismatch, RateLimited, ConcurrencyConflict, Duplicate, LibraryNotReady
+    InvalidInput, Forbidden, NotFound, PhaseChanged, RoomFull, RoomNotOpen, AlreadyInRoom, ReplayMismatch, RateLimited, ConcurrencyConflict, Duplicate, LibraryNotReady, NotAvailable
 }
 
 public abstract class DomainException : Exception
@@ -23,7 +23,8 @@ public class ConflictException : DomainException
     {
         if (code is not (DomainErrorCode.PhaseChanged or DomainErrorCode.RoomFull or DomainErrorCode.RoomNotOpen
             or DomainErrorCode.AlreadyInRoom or DomainErrorCode.ReplayMismatch
-            or DomainErrorCode.ConcurrencyConflict or DomainErrorCode.Duplicate))
+            or DomainErrorCode.ConcurrencyConflict or DomainErrorCode.Duplicate
+            or DomainErrorCode.NotAvailable))
             throw new ArgumentOutOfRangeException(nameof(code));
         if (currentStateVersion < 0 || (code == DomainErrorCode.PhaseChanged && currentStateVersion is null))
             throw new ArgumentOutOfRangeException(nameof(currentStateVersion));

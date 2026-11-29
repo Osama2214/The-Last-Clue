@@ -54,7 +54,8 @@ public sealed class StateViewBuilder : IStateViewBuilder
             PublicArrests(game),
             new DetectivePrivateViewDto(
                 GameRole.Detective.ToString(),
-                PrivateClues(data, clue => clue.Audience is ClueAudience.Public or ClueAudience.Detectives)));
+                PrivateClues(data, clue => clue.Audience is ClueAudience.Public or ClueAudience.Detectives)),
+            OwnVote(game, viewer));
     }
 
     public SuspectViewDto BuildSuspect(GameStateData data, GamePlayer viewer, DateTime serverUtc)
@@ -159,6 +160,20 @@ public sealed class StateViewBuilder : IStateViewBuilder
     private static string Briefing(GameStateData data) =>
         data.Case is null ? string.Empty : CasePayloadParser.Parse(data.Case.PayloadJson)?.Briefing ?? string.Empty;
 
+    /// <summary>The caller's own current-round vote. It is never included for another player.</summary>
+    private static PublicVoteDto? OwnVote(Game game, GamePlayer viewer)
+    {
+        var vote = game.Votes
+            .Where(candidate => candidate.Round == game.Round
+                && string.Equals(candidate.DetectiveId, viewer.UserId, StringComparison.Ordinal))
+            .OrderByDescending(candidate => candidate.SubmittedAt)
+            .FirstOrDefault();
+
+        return vote is null
+            ? null
+            : new PublicVoteDto(vote.Round, vote.TargetId, vote.SubmittedAt);
+    }
+
     private static int RemainingAccusations(Game game) =>
         Math.Max(0, GameRules.MaximumAccusations - game.AccusationsUsed);
 
@@ -248,3 +263,5 @@ public sealed class StateViewBuilder : IStateViewBuilder
             || (clue.Audience == ClueAudience.Character
                 && string.Equals(clue.CharacterKey, viewer.CharacterKey, StringComparison.Ordinal)));
 }
+
+
