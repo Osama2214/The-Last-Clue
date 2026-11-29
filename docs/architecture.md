@@ -22,6 +22,12 @@ The implementation splits startup into five application services. `IStartService
 
 `ICaseProvider` receives only the language and player count; account data, player messages and credentials never enter the prompt. `SemanticKernelGeminiProvider` maps timeout, 429, 5xx, invalid output and configuration outages to typed failures. `IFallbackCaseSelector` picks randomly among published validated variants, avoids the room's most recently completed family when alternatives exist, and allows a repeat only when every candidate repeats. The bootstrap endpoint validates all fifty variants before one transaction creates five published families; an empty library is required.
 
+## Round engine and investigation
+
+`GameStateMachine` is pure Application logic: it reads the frozen settings snapshot and the server time and returns the next round, phase and deadline or a `RoundsExhausted` signal. `PhaseTimerProcessor` scans `Active`, unpaused games whose deadline has passed, calls `GameCommandRunner.ExecuteSystemAsync` with the observed `StateVersion`, and applies the transition under the game lock. `PhaseTimerWorker` only supplies the one-second loop and the scope.
+
+Player actions use `GameCommandRunner.ExecuteGameActionAsync`. The `GameActionGuard` runs inside the serialized transaction and checks account, membership, role, active status, pause, round, phase, deadline and expected version. `StatementService`, `QuestionService` and `AnswerService` add their quota checks and write `PublicActionAdded`. `ClueReleaseService` creates `ClueRecipients` only for active eligible players and writes public or per-user `ClueReleased` events. The state builders require a recipient row for every released private clue. The timer calls `IAccusationOutcomeService` when it leaves Accusation; Task 2 supplies the vote, arrest and finalization logic.
+
 ## Existing design assets
 
 The complete architecture, ERD, class, DFD, sequence, activity, state and deployment views are in [analysis and design](analysis-and-design/00_Complete_System_Analysis_and_Design.docx).

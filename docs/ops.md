@@ -81,3 +81,19 @@ exhaustion it loads a reviewed fallback variant. With no candidate it cancels st
 returns the room to the lobby without points. Two timings are stored per job: `AiWaitMs` and
 `LocalLoadMs`. The worker is disabled with `Generation:Worker:Enabled=false` in dedicated test
 hosts.
+
+## Phase timer worker
+
+The phase timer is a hosted `BackgroundService` with a one-second `PeriodicTimer`. It scans
+`Active`, unpaused games whose `PhaseEndsAt` has passed and advances each one under the game
+lock with the `StateVersion` it observed. A stale timer, a pause or a newer version skips the
+transition; two timers firing together advance at most once. The worker writes a public
+`PhaseChanged` event and calls the clue-release service when the new phase is ClueRelease.
+
+```json
+{ "Gameplay": { "PhaseTimer": { "Enabled": true, "PollIntervalMilliseconds": 1000 } } }
+```
+
+`Enabled=false` is used by dedicated test hosts. The interval must be between 100 and 60000
+milliseconds. No database migration is required for the round engine; it uses the existing
+`Games(Status, PhaseEndsAt)` index and the `PauseStartedAt` column.

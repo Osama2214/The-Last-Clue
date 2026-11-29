@@ -39,7 +39,8 @@ public sealed record PublicQuestionDto(
     [property: JsonPropertyName("text")] string Text,
     [property: JsonPropertyName("answerText")] string? AnswerText,
     [property: JsonPropertyName("askedAt")] DateTime AskedAt,
-    [property: JsonPropertyName("answeredAt")] DateTime? AnsweredAt);
+    [property: JsonPropertyName("answeredAt")] DateTime? AnsweredAt,
+    [property: JsonPropertyName("isUnanswered")] bool IsUnanswered);
 
 /// <summary>A public arrest. The arrested player's innocence is public; the criminal answer stays in the result view.</summary>
 public sealed record PublicArrestDto(
@@ -201,7 +202,8 @@ public sealed record GameStateData(
     Game Game,
     GameCase? Case,
     string Language,
-    IReadOnlyList<UserSummary> Users);
+    IReadOnlyList<UserSummary> Users,
+    IReadOnlyList<ClueRecipient> Recipients);
 
 /// <summary>Builds a separate DTO for every audience. No builder shares a "full" model.</summary>
 public interface IStateViewBuilder

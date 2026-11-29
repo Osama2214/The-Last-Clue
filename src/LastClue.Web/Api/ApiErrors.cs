@@ -46,6 +46,7 @@ internal static class ApiErrors
             DomainErrorCode.RoomFull => Error(context, "ROOM_FULL", "This room is full."),
             DomainErrorCode.AlreadyInRoom => Error(context, "ALREADY_IN_ROOM", "You already belong to a room."),
             DomainErrorCode.ReplayMismatch => Error(context, "REPLAY_MISMATCH", "This request ID was used for a different request."),
+            DomainErrorCode.Duplicate => Error(context, "DUPLICATE", "This action was already submitted."),
             _ => null
         } : exception is LibraryNotReadyException
             ? Error(context, "SERVICE_UNAVAILABLE", "The case library is not ready. Try again later.")

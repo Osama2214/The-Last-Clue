@@ -74,10 +74,68 @@ selects a view; the server derives it from membership, role and status.
 | Detective | `DetectiveViewDto` | Detective and public clues only; no suspect script |
 | Innocent suspect | `SuspectViewDto` | Own script and own released clues |
 | Criminal | `CriminalViewDto` | Own script, own truth and own released clues |
-| Arrested or departed member | `SpectatorStateDto` | Public board plus the caller's already-released clues |
+| Arrested or departed member | `SpectatorStateDto` | Public board only; no private clues |
 | Admin who is not a member | `AdminGameStatusDto` | Public monitoring only; no scripts, criminal identity or solution |
 
 A non-member who is not an admin receives 404. Every response carries `serverUtc` and
 `stateVersion`. `publicPlayers` contains `isDetective` and arrest/reveal status but never
 `isCriminal`. No public, detective, innocent, spectator or admin view contains the solution or
 another player's script.
+
+Every game-board DTO (public, detective, suspect, criminal and spectator) also carries `round`,
+`phase`, `phaseEndsAt`, `isPaused`, `accusationsRemaining`, `statements`, `questions` and
+`publicClues`. The admin DTO carries the monitoring summary only. `questions[].isUnanswered`
+is true when a question has no answer and its round's Questioning phase has ended. A released
+private clue is visible only through a matching `ClueRecipients` row; a spectator receives no
+private clues.
+
+## Round actions
+
+All three writes require an authenticated member, an `Idempotency-Key` UUID and a JSON body
+with `round`, `phase` and `expectedStateVersion`. The server derives the actor from the cookie
+and never accepts a role, criminal flag or score from the browser.
+
+| Method and path | Actor | Request | Success |
+| --- | --- | --- | --- |
+| POST /api/v1/games/{gameId}/statements | Active suspect, Statements phase | `text`, `round`, `phase`, `expectedStateVersion` | 201 saved statement |
+| POST /api/v1/games/{gameId}/questions | Detective, Questioning phase | `targetUserId`, `text`, `round`, `phase`, `expectedStateVersion` | 201 saved question with server-assigned `slot` |
+| POST /api/v1/games/{gameId}/questions/{questionId}/answer | Named active target, Questioning phase | `text`, `round`, `phase`, `expectedStateVersion` | 200 saved answer |
+
+Statement text is trimmed, non-empty and at most 1000 characters; one statement is allowed per
+game, round and author. Question text is at most 300 characters, the target must be an active
+suspect, and a detective may ask two questions per round. Answer text is at most 1000
+characters and one answer is allowed per question.
+
+The action guard runs inside the serialized game transaction. A future `expectedStateVersion`,
+a different round or phase, a paused game or an expired deadline returns 409 `PHASE_CHANGED`
+with `currentStateVersion`. An older version is accepted only when the requested round and
+phase still match and every current check passes, so two eligible players can act in the same
+phase. A replayed idempotency key returns the saved authorized response and does not apply the
+action again; a reused key with a different payload returns 409 `REPLAY_MISMATCH`.
+
+Example statement request:
+
+```json
+{
+  "text": "I saw the curator near the case.",
+  "round": 1,
+  "phase": "Statements",
+  "expectedStateVersion": 7
+}
+```
+
+Example response:
+
+```json
+{
+  "id": "8f1c3f0a-4f5e-4c3b-9a2d-6f0e1d2c3b4a",
+  "round": 1,
+  "authorUserId": "as-string-user-id",
+  "text": "I saw the curator near the case.",
+  "createdAt": "2026-11-29T12:00:03.000Z",
+  "stateVersion": 8
+}
+```
+
+The question response adds `detectiveUserId`, `targetUserId`, `slot` and `askedAt`. The answer
+response adds `targetUserId` and `answeredAt`.

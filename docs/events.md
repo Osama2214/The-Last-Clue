@@ -75,12 +75,69 @@ Payload (`LobbyUpdatedDto`):
 Payload `{}` — clients reload the game state. Written by game command handlers through
 `GameCommandRunner`'s apply callback.
 
-### Reserved (defined with the phase-timer / clue tasks)
+### PhaseChanged — game, Public (P2-T1-02)
+
+Sent when the phase timer advances a game. Payload:
+
+```json
+{
+  "gameId": "…",
+  "round": 2,
+  "phase": "Questioning",
+  "deadline": "2026-11-29T12:04:00.000Z",
+  "isPaused": false,
+  "stateVersion": 19
+}
+```
+
+Clients reload the state on this event. The event carries no scripts, private clues or solution.
+
+### PublicActionAdded — game, Public (P2-T1-04/05/06)
+
+Sent for an accepted statement, question or answer. The `action` field selects the shape:
+
+```json
+{
+  "action": "question",
+  "questionId": "…",
+  "round": 2,
+  "detectiveUserId": "…",
+  "targetUserId": "…",
+  "text": "Where were you at 08:30?",
+  "slot": 1,
+  "askedAt": "2026-11-29T12:03:00.000Z",
+  "stateVersion": 18
+}
+```
+
+Statement payloads use `statementId`, `authorUserId`, `text`, `createdAt`. Answer payloads use
+`questionId`, `targetUserId`, `answerText`, `answeredAt`. No payload carries a private script or
+solution.
+
+### ClueReleased — game, Public or Private (P2-T1-07)
+
+A public clue is sent to the game group. A private clue is sent once per eligible recipient.
+
+```json
+{
+  "gameId": "…",
+  "clueKey": "curator-ledger",
+  "round": 1,
+  "audience": "Character",
+  "body": "The ledger page was torn out.",
+  "releasedAt": "2026-11-29T12:04:30.000Z",
+  "stateVersion": 20
+}
+```
+
+Private `ClueReleased` rows target `user:{gameId}:{userId}` and are re-checked at dispatch. A
+spectator never receives a newly released private clue.
+
+### Reserved (defined with the Phase 2 outcome task)
 
 | Type | Target | Audience | Payload |
 | --- | --- | --- | --- |
-| `ClueReleased` | game | Private | clue body, per recipient |
-| `GameStarted` / `PhaseChanged` / `ArrestMade` / `GameEnded` | game | Public | to be defined |
+| `GameEnded` / `GameCompleted` | game | Public | terminal outcome and finalization signal |
 
 ## Client recipes
 
@@ -102,6 +159,16 @@ hub.on("StateChanged", envelope => {
     seen.add(envelope.eventId);
     reloadGameState(envelope.gameId);                  // reload contract
 });
+
+for (const name of ["PhaseChanged", "PublicActionAdded", "ClueReleased", "PrivateViewChanged"]) {
+    hub.on(name, envelope => {
+        if (seen.has(envelope.eventId)) return;        // at-least-once dedup
+        seen.add(envelope.eventId);
+        if (envelope.gameId !== currentGameId) return;
+        if (envelope.stateVersion > lastVersion + 1) reloadGameState(envelope.gameId); // gap
+        else reloadGameState(envelope.gameId);         // summary payload: reload
+    });
+}
 ```
 
 A client joining late fetches the lobby view over HTTP first, seeds

@@ -4,7 +4,7 @@ The Last Clue is a multiplayer mystery investigation game for 4–8 players, bui
 
 ## Current progress
 
-The repository contains the project documentation, editable diagrams, task tracker and the .NET solution foundation. Accounts, live rooms, the five-family fallback case library, startup, role-scoped game state and the game screen shell are implemented. Gameplay actions, phase timers and result finalization are the next implementation workstreams.
+The repository contains the project documentation, editable diagrams, task tracker and the .NET solution foundation. Accounts, live rooms, the five-family fallback case library, startup, role-scoped game state, the round engine, phase timer, statements, questions, answers and clue release are implemented. Vote resolution, scoring and result finalization are the next implementation workstreams.
 
 ## Team
 

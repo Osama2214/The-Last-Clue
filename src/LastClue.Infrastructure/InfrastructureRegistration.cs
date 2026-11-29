@@ -1,9 +1,11 @@
 using LastClue.Application.Cases;
 using LastClue.Application.Commands;
 using LastClue.Application.GameState;
+using LastClue.Application.Gameplay;
 using LastClue.Application.Interfaces;
 using LastClue.Application.Rooms;
 using LastClue.Infrastructure.Cases;
+using LastClue.Infrastructure.Gameplay;
 using LastClue.Infrastructure.Outbox;
 using LastClue.Infrastructure.Rooms;
 using LastClue.Infrastructure.Repositories;
@@ -19,7 +21,9 @@ public static class InfrastructureRegistration
     {
         services.AddScoped<DbSeeder>();
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<GameCommandRunner>();
+        services.AddScoped<GameActionGuard>();
         services.AddScoped<IActionReceiptService, ActionReceiptService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IRoomRepository, RoomRepository>();
@@ -47,6 +51,11 @@ public static class InfrastructureRegistration
         services.AddScoped<IGenerationJobProcessor, GenerationJobProcessor>();
         services.AddScoped<IActivationService, ActivationService>();
         services.AddScoped<IGameStateService, GameStateService>();
+        services.AddScoped<IStatementService, StatementService>();
+        services.AddScoped<IQuestionService, QuestionService>();
+        services.AddScoped<IAnswerService, AnswerService>();
+        services.AddScoped<IClueReleaseService, ClueReleaseService>();
+        services.AddScoped<IPhaseTimerProcessor, PhaseTimerProcessor>();
         return services;
     }
 }
