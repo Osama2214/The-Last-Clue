@@ -9,6 +9,9 @@ public static class GameRules
     public const int MaximumAccusations = 2;
     public const int MaximumAccusationsPerRound = 1;
 
+    /// <summary>The single reconnect window each player receives per game, in seconds.</summary>
+    public const int ReconnectGraceSeconds = 60;
+
     /// <summary>Returns the detective count for a supported lobby size.</summary>
     public static int DetectiveCount(int playerCount)
     {

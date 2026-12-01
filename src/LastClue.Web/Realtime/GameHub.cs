@@ -1,4 +1,5 @@
 using LastClue.Application.Exceptions;
+using LastClue.Application.Gameplay;
 using LastClue.Application.Rooms;
 using LastClue.Application.Security;
 using LastClue.Infrastructure.Persistence;
@@ -9,10 +10,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace LastClue.Web.Realtime;
 
+/// <summary>
+/// The single SignalR hub for rooms and games. Every subscription re-checks membership on the
+/// server; the client never chooses a group or a user. Game subscriptions are tracked per
+/// connection in PlayerConnections, so closing one of several tabs does not change presence.
+/// </summary>
 [Authorize(Policy = "PlayerOnly")]
 public sealed class GameHub(
     IRoomService rooms, LobbyPresence presence, AppDbContext database,
-    IGameAuthorization gameAuthorization, SignInManager<AppUser> signIn, TimeProvider clock) : Hub
+    IGameAuthorization gameAuthorization, IGamePresenceService gamePresence,
+    SignInManager<AppUser> signIn) : Hub
 {
     private static readonly object SubscribedRoom = new();
     private static readonly object SubscribedGame = new();
@@ -70,14 +77,20 @@ public sealed class GameHub(
             throw new HubException("This connection is already subscribed to another game.");
         }
 
-        database.PlayerConnections.Add(new()
+        try
         {
-            ConnectionId = Context.ConnectionId, GameId = gameId, UserId = userId,
-            LastSeenAt = clock.GetUtcNow().UtcDateTime
-        });
-        await database.SaveChangesAsync(Context.ConnectionAborted);
-        Context.Items[SubscribedGame] = gameId;
+            await gamePresence.RegisterAsync(gameId, userId, Context.ConnectionId, Context.ConnectionAborted);
+        }
+        catch (NotFoundException)
+        {
+            throw new HubException("Game not found.");
+        }
+        catch (ForbiddenException)
+        {
+            throw new HubException("Game not found.");
+        }
 
+        Context.Items[SubscribedGame] = gameId;
         await Groups.AddToGroupAsync(Context.ConnectionId, GameGroup(gameId), Context.ConnectionAborted);
         if (player.IsActive && !player.IsArrested)
             await Groups.AddToGroupAsync(Context.ConnectionId, PrivateGroup(gameId, userId), Context.ConnectionAborted);
@@ -85,16 +98,29 @@ public sealed class GameHub(
 
     public override async Task OnDisconnectedAsync(Exception? exception)
     {
-        if (Context.UserIdentifier is { } userId &&
-            Context.Items.TryGetValue(SubscribedRoom, out var current) && current is Guid roomId)
+        var userId = Context.UserIdentifier;
+
+        if (userId is not null &&
+            Context.Items.TryGetValue(SubscribedRoom, out var currentRoom) && currentRoom is Guid roomId)
             presence.Disconnect(roomId, userId, Context.ConnectionId);
 
-        if (Context.Items.ContainsKey(SubscribedGame))
+        if (userId is not null
+            && Context.Items.TryGetValue(SubscribedGame, out var currentGame)
+            && currentGame is Guid gameId)
         {
-            await database.PlayerConnections.Where(connection =>
-                    connection.ConnectionId == Context.ConnectionId && connection.ClosedAt == null)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(connection => connection.ClosedAt,
-                    clock.GetUtcNow().UtcDateTime));
+            await gamePresence.CloseAsync(gameId, userId, Context.ConnectionId, CancellationToken.None);
+        }
+        else
+        {
+            // A connection can be torn down before its hub method completed, and a host restart
+            // clears Context.Items. The stored row is the authoritative fallback.
+            var connection = await database.PlayerConnections.AsNoTracking()
+                .SingleOrDefaultAsync(candidate =>
+                    candidate.ConnectionId == Context.ConnectionId && candidate.ClosedAt == null,
+                    CancellationToken.None);
+            if (connection is not null)
+                await gamePresence.CloseAsync(
+                    connection.GameId, connection.UserId, connection.ConnectionId, CancellationToken.None);
         }
 
         await base.OnDisconnectedAsync(exception);

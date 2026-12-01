@@ -7,7 +7,9 @@ using LastClue.Web.Api;
 using LastClue.Web.Configuration;
 using LastClue.Web.Health;
 using LastClue.Web.Realtime;
+using LastClue.Web.Recovery;
 using LastClue.Workers.Generation;
+using LastClue.Workers.Gameplay;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -49,9 +51,11 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<LastClue.Application.Security.IGameAuthorization, LastClue.Application.Security.GameAuthorization>();
 builder.Services.AddRoomRateLimits(builder.Configuration);
 builder.Services.AddSignalR();
+builder.Services.AddGameRecovery(builder.Configuration);
 builder.Services.AddOutboxDispatcher(builder.Configuration);
 builder.Services.AddLobbyPresenceWatcher(builder.Configuration);
 builder.Services.AddGenerationWorker(builder.Configuration);
+builder.Services.AddPhaseTimerWorker(builder.Configuration);
 var roomCodeLength = builder.Configuration.GetValue("RoomCodeLength", 6);
 if (roomCodeLength is < 1 or > LastClue.Application.Rooms.RoomCodeGenerator.MaxLength)
     throw new InvalidOperationException("RoomCodeLength must be between 1 and 12.");

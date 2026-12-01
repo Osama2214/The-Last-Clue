@@ -16,6 +16,8 @@ internal sealed class GameRepository(AppDbContext database) : IGameRepository
             .FromSql($"SELECT * FROM [dbo].[Games] WITH (UPDLOCK, HOLDLOCK) WHERE [Id] = {gameId}")
             .AsTracking()
             .Include(game => game.Players)
+            .Include(game => game.Votes)
+            .Include(game => game.Arrests)
             .SingleOrDefaultAsync(cancellationToken);
     }
 

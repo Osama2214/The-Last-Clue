@@ -75,12 +75,108 @@ Payload (`LobbyUpdatedDto`):
 Payload `{}` — clients reload the game state. Written by game command handlers through
 `GameCommandRunner`'s apply callback.
 
-### Reserved (defined with the phase-timer / clue tasks)
+### PhaseChanged — game, Public (P2-T1-02)
+
+Sent when the phase timer advances a game. Payload:
+
+```json
+{
+  "gameId": "…",
+  "round": 2,
+  "phase": "Questioning",
+  "deadline": "2026-11-29T12:04:00.000Z",
+  "isPaused": false,
+  "stateVersion": 19
+}
+```
+
+Clients reload the state on this event. The event carries no scripts, private clues or solution.
+
+### PhaseChanged — game, Public (P2-T3-02, pause and resume)
+
+A shared pause writes the same payload with `isPaused: true` and the unchanged deadline. A
+resume writes `isPaused: false` and the deadline moved by the actual pause interval. Only the
+transition writes an event: an overlapping grace does not write a second pause, and a reconnect
+that leaves another grace outstanding writes no resume.
+
+### ConnectionStatusChanged — game, Public (P2-T3-01)
+
+Sent when a game member's presence changes. The payload is uniform for every role and never
+contains a role, script, character or solution.
+
+```json
+{
+  "gameId": "…",
+  "userId": "as-string-user-id",
+  "state": "Reconnecting",
+  "reason": "last-connection-lost",
+  "graceUntil": "2026-11-30T12:01:00.000Z",
+  "isPaused": true,
+  "pauseStartedAt": "2026-11-30T12:00:00.000Z",
+  "phaseEndsAt": "2026-11-30T12:04:00.000Z",
+  "stateVersion": 12
+}
+```
+
+- `state` is `Connected`, `Reconnecting` or `Inactive`.
+- `reason` is `connected`, `reconnected`, `last-connection-lost`, `repeat-loss`,
+  `deliberate-leave`, `grace-expired` or `recovery`.
+- Opening an extra tab writes no event. Closing one of several tabs writes no event. Only the
+  last live connection starts the single 60-second grace and the shared pause.
+- `Connected` with reason `reconnected` is written when a player returns inside the window; the
+  same transaction clears the grace and, when no other grace remains, resumes the shared clock.
+- `Inactive` is written when a player departs: deliberate leave, grace expiry or a repeat loss.
+  A criminal or detective departure also writes `GameCancelled`; an innocent departure keeps the
+  game `Active`.
+- The event is Public and goes to `game:{gameId}`. Private clue events remain separate and are
+  re-checked at dispatch time.
+
+### PublicActionAdded — game, Public (P2-T1-04/05/06)
+
+Sent for an accepted statement, question or answer. The `action` field selects the shape:
+
+```json
+{
+  "action": "question",
+  "questionId": "…",
+  "round": 2,
+  "detectiveUserId": "…",
+  "targetUserId": "…",
+  "text": "Where were you at 08:30?",
+  "slot": 1,
+  "askedAt": "2026-11-29T12:03:00.000Z",
+  "stateVersion": 18
+}
+```
+
+Statement payloads use `statementId`, `authorUserId`, `text`, `createdAt`. Answer payloads use
+`questionId`, `targetUserId`, `answerText`, `answeredAt`. No payload carries a private script or
+solution.
+
+### ClueReleased — game, Public or Private (P2-T1-07)
+
+A public clue is sent to the game group. A private clue is sent once per eligible recipient.
+
+```json
+{
+  "gameId": "…",
+  "clueKey": "curator-ledger",
+  "round": 1,
+  "audience": "Character",
+  "body": "The ledger page was torn out.",
+  "releasedAt": "2026-11-29T12:04:30.000Z",
+  "stateVersion": 20
+}
+```
+
+Private `ClueReleased` rows target `user:{gameId}:{userId}` and are re-checked at dispatch. A
+spectator never receives a newly released private clue.
+
+### Reserved (defined with the Phase 2 outcome task)
 
 | Type | Target | Audience | Payload |
 | --- | --- | --- | --- |
-| `ClueReleased` | game | Private | clue body, per recipient |
-| `GameStarted` / `PhaseChanged` / `ArrestMade` / `GameEnded` | game | Public | to be defined |
+| `GameEnded` / `GameCompleted` | game | Public | terminal outcome and finalization signal |
 
 ## Client recipes
 
@@ -102,6 +198,16 @@ hub.on("StateChanged", envelope => {
     seen.add(envelope.eventId);
     reloadGameState(envelope.gameId);                  // reload contract
 });
+
+for (const name of ["PhaseChanged", "PublicActionAdded", "ClueReleased", "PrivateViewChanged", "ConnectionStatusChanged"]) {
+    hub.on(name, envelope => {
+        if (seen.has(envelope.eventId)) return;        // at-least-once dedup
+        seen.add(envelope.eventId);
+        if (envelope.gameId !== currentGameId) return;
+        if (envelope.stateVersion > lastVersion + 1) reloadGameState(envelope.gameId); // gap
+        else reloadGameState(envelope.gameId);         // summary payload: reload
+    });
+}
 ```
 
 A client joining late fetches the lobby view over HTTP first, seeds

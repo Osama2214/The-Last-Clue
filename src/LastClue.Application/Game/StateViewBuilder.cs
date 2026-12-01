@@ -54,7 +54,8 @@ public sealed class StateViewBuilder : IStateViewBuilder
             PublicArrests(game),
             new DetectivePrivateViewDto(
                 GameRole.Detective.ToString(),
-                PrivateClues(game, clue => clue.Audience is ClueAudience.Public or ClueAudience.Detectives)));
+                PrivateClues(data, clue => clue.Audience is ClueAudience.Public or ClueAudience.Detectives)),
+            OwnVote(game, viewer));
     }
 
     public SuspectViewDto BuildSuspect(GameStateData data, GamePlayer viewer, DateTime serverUtc)
@@ -81,7 +82,7 @@ public sealed class StateViewBuilder : IStateViewBuilder
                 viewer.Role.ToString(),
                 viewer.CharacterKey,
                 viewer.PrivateScript,
-                OwnClues(game, viewer)));
+                OwnClues(data, viewer)));
     }
 
     public CriminalViewDto BuildCriminal(GameStateData data, GamePlayer viewer, DateTime serverUtc)
@@ -109,7 +110,7 @@ public sealed class StateViewBuilder : IStateViewBuilder
                 viewer.CharacterKey ?? string.Empty,
                 viewer.PrivateScript,
                 data.Case is null ? string.Empty : CasePayloadParser.Parse(data.Case.PayloadJson)?.Solution ?? string.Empty,
-                OwnClues(game, viewer)));
+                OwnClues(data, viewer)));
     }
 
     public SpectatorStateDto BuildSpectator(GameStateData data, GamePlayer? viewer, DateTime serverUtc)
@@ -132,11 +133,7 @@ public sealed class StateViewBuilder : IStateViewBuilder
             PublicStatements(game),
             PublicQuestions(game),
             PublicArrests(game),
-            viewer is null ? null : new SuspectPrivateViewDto(
-                viewer.Role.ToString(),
-                viewer.CharacterKey,
-                viewer.PrivateScript,
-                OwnClues(game, viewer)));
+            null);
     }
 
     public AdminGameStatusDto BuildAdmin(GameStateData data, DateTime serverUtc)
@@ -162,6 +159,20 @@ public sealed class StateViewBuilder : IStateViewBuilder
 
     private static string Briefing(GameStateData data) =>
         data.Case is null ? string.Empty : CasePayloadParser.Parse(data.Case.PayloadJson)?.Briefing ?? string.Empty;
+
+    /// <summary>The caller's own current-round vote. It is never included for another player.</summary>
+    private static PublicVoteDto? OwnVote(Game game, GamePlayer viewer)
+    {
+        var vote = game.Votes
+            .Where(candidate => candidate.Round == game.Round
+                && string.Equals(candidate.DetectiveId, viewer.UserId, StringComparison.Ordinal))
+            .OrderByDescending(candidate => candidate.SubmittedAt)
+            .FirstOrDefault();
+
+        return vote is null
+            ? null
+            : new PublicVoteDto(vote.Round, vote.TargetId, vote.SubmittedAt);
+    }
 
     private static int RemainingAccusations(Game game) =>
         Math.Max(0, GameRules.MaximumAccusations - game.AccusationsUsed);
@@ -210,9 +221,16 @@ public sealed class StateViewBuilder : IStateViewBuilder
         game.Questions
             .OrderBy(question => question.Round)
             .ThenBy(question => question.AskedAt)
-            .Select(question => new PublicQuestionDto(
-                question.Id, question.Round, question.DetectiveId, question.TargetId,
-                question.Text, question.AnswerText, question.AskedAt, question.AnsweredAt))
+            .Select(question =>
+            {
+                // A question becomes final when its round's Questioning phase has ended.
+                var questioningEnded = question.Round < game.Round
+                    || (question.Round == game.Round && game.Phase > Phase.Questioning);
+                return new PublicQuestionDto(
+                    question.Id, question.Round, question.DetectiveId, question.TargetId,
+                    question.Text, question.AnswerText, question.AskedAt, question.AnsweredAt,
+                    question.AnswerText is null && questioningEnded);
+            })
             .ToArray();
 
     private static IReadOnlyList<PublicArrestDto> PublicArrests(Game game) =>
@@ -223,18 +241,27 @@ public sealed class StateViewBuilder : IStateViewBuilder
             .ToArray();
 
     private static IReadOnlyList<PrivateClueDto> PrivateClues(
-        Game game, Func<GameClue, bool> audience) =>
-        game.Clues
+        GameStateData data, Func<GameClue, bool> audience)
+    {
+        var recipientClueIds = data.Recipients
+            .Select(recipient => recipient.ClueId)
+            .ToHashSet();
+
+        return data.Game.Clues
             .Where(clue => clue.ReleasedAt is not null && audience(clue))
+            .Where(clue => clue.Audience == ClueAudience.Public || recipientClueIds.Contains(clue.Id))
             .OrderBy(clue => clue.Round)
             .ThenBy(clue => clue.ClueKey, StringComparer.Ordinal)
             .Select(clue => new PrivateClueDto(
                 clue.ClueKey, clue.Round, clue.Audience.ToString(), clue.Body, clue.ReleasedAt))
             .ToArray();
+    }
 
-    private static IReadOnlyList<PrivateClueDto> OwnClues(Game game, GamePlayer viewer) =>
-        PrivateClues(game, clue =>
+    private static IReadOnlyList<PrivateClueDto> OwnClues(GameStateData data, GamePlayer viewer) =>
+        PrivateClues(data, clue =>
             clue.Audience == ClueAudience.Public
             || (clue.Audience == ClueAudience.Character
                 && string.Equals(clue.CharacterKey, viewer.CharacterKey, StringComparison.Ordinal)));
 }
+
+
