@@ -25,7 +25,8 @@ public static class ReconnectGrace
 
         player.GraceUsed = true;
         player.GraceUntil = now.AddSeconds(GameRules.ReconnectGraceSeconds);
-        if (game.PauseStartedAt is null)
+        // A game without a running deadline has no clock to pause.
+        if (game.PauseStartedAt is null && game.PhaseEndsAt is not null)
             GameStateMachine.ApplyPause(game, now);
 
         return true;

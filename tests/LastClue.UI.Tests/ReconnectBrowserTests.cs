@@ -78,7 +78,7 @@ public sealed class ReconnectBrowserTests : IClassFixture<BrowserApplication>, I
         if (suspect is null)
             throw new InvalidOperationException("The game did not assign a suspect.");
 
-        await suspect.ReloadAsync();
+        suspect = await RefreshAsync(suspect);
         await Expect(suspect.Locator("[data-testid='statement-form']")).ToBeVisibleAsync(
             new() { Timeout = ExpectTimeoutMs });
 
@@ -157,11 +157,25 @@ public sealed class ReconnectBrowserTests : IClassFixture<BrowserApplication>, I
     {
         await using var scope = _app.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var game = await db.Games.SingleAsync(item => item.Id == gameId);
-        game.Round = 1;
-        game.Phase = phase;
-        game.PhaseEndsAt = deadline;
-        await db.SaveChangesAsync();
+        // The running app may update the game at the same time, so write directly instead of
+        // through a tracked entity that would fail its concurrency check.
+        await db.Games.Where(item => item.Id == gameId).ExecuteUpdateAsync(set => set
+            .SetProperty(item => item.Round, (byte)1)
+            .SetProperty(item => item.Phase, phase)
+            .SetProperty(item => item.PhaseEndsAt, deadline));
+    }
+
+    // A reload drops the page's only game connection, and each player has one reconnect grace
+    // per game. Open a fresh tab first, wait until it is live, then close the old one, so the
+    // player never loses their last connection.
+    private static async Task<IPage> RefreshAsync(IPage page)
+    {
+        var fresh = await page.Context.NewPageAsync();
+        await fresh.GotoAsync(page.Url);
+        await Expect(fresh.Locator("[data-testid='game-hub-state']")).ToHaveTextAsync("Live",
+            new() { Timeout = ExpectTimeoutMs });
+        await page.CloseAsync();
+        return fresh;
     }
 
     private async Task<IPage> NewAuthenticatedPageAsync(string displayName)
@@ -175,7 +189,7 @@ public sealed class ReconnectBrowserTests : IClassFixture<BrowserApplication>, I
         var headers = new Dictionary<string, string>();
         var token = ExtractAntiforgeryToken(html);
         if (token is not null)
-            headers["RequestVerificationToken"] = token;
+            headers["X-CSRF-TOKEN"] = token;
 
         var register = await context.APIRequest.PostAsync(BaseUrl + "/api/v1/auth/register",
             new() { DataObject = new { email, password = Password, displayName }, Headers = headers });

@@ -144,7 +144,7 @@ public sealed class ResultBrowserTests : IClassFixture<BrowserApplication>, IAsy
         var headers = new Dictionary<string, string>();
         var token = ExtractAntiforgeryToken(html);
         if (token is not null)
-            headers["RequestVerificationToken"] = token;
+            headers["X-CSRF-TOKEN"] = token;
 
         var register = await context.APIRequest.PostAsync(BaseUrl + "/api/v1/auth/register",
             new() { DataObject = new { email, password = BrowserApplication.Password, displayName }, Headers = headers });
