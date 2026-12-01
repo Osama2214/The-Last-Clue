@@ -21,8 +21,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "tab-1", CancellationToken.None);
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "tab-2", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-2", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -38,7 +38,7 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "tab-1", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-1", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -55,7 +55,7 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "tab-2", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-2", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -70,7 +70,7 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
             Assert.Equal(1, await db.OutboxMessages.CountAsync(message =>
                 message.GameId == game.GameId
                 && message.EventType == GameEvents.ConnectionStatusChanged
-                && message.PayloadJson.Contains("\"state\":\"Reconnecting\"", StringComparison.Ordinal)));
+                && message.PayloadJson.Contains("\"state\":\"Reconnecting\"")));
             Assert.Equal(1, await db.OutboxMessages.CountAsync(message =>
                 message.GameId == game.GameId && message.EventType == GameEvents.PhaseChanged));
         }
@@ -85,8 +85,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "tab-1", CancellationToken.None);
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "tab-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-1", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-1", CancellationToken.None);
         }
 
         fixture.Clock.UtcNow = fixture.Clock.UtcNow.AddSeconds(20);
@@ -94,7 +94,7 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "tab-2", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-tab-2", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -121,10 +121,10 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "a-1", CancellationToken.None);
-            await presence.RegisterAsync(game.GameId, game.Innocent2Id, "b-1", CancellationToken.None);
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "a-1", CancellationToken.None);
-            await presence.CloseAsync(game.GameId, game.Innocent2Id, "b-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent2Id, $"{game.GameId:N}-b-1", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent2Id, $"{game.GameId:N}-b-1", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -141,7 +141,7 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "a-2", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-2", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -156,7 +156,7 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent2Id, "b-2", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent2Id, $"{game.GameId:N}-b-2", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -178,10 +178,10 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "a-1", CancellationToken.None);
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "a-1", CancellationToken.None);
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "a-2", CancellationToken.None);
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "a-2", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-2", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-2", CancellationToken.None);
         }
 
         await using (var scope = fixture.CreateScope())
@@ -194,8 +194,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
             Assert.Equal(1, await db.OutboxMessages.CountAsync(message =>
                 message.GameId == game.GameId
                 && message.EventType == GameEvents.ConnectionStatusChanged
-                && message.PayloadJson.Contains("\"state\":\"Inactive\"", StringComparison.Ordinal)
-                && message.PayloadJson.Contains("\"reason\":\"repeat-loss\"", StringComparison.Ordinal)));
+                && message.PayloadJson.Contains("\"state\":\"Inactive\"")
+                && message.PayloadJson.Contains("\"reason\":\"repeat-loss\"")));
         }
     }
 
@@ -301,8 +301,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "a-1", CancellationToken.None);
-            await presence.CloseAsync(game.GameId, game.Innocent1Id, "a-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
+            await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
         }
 
         fixture.Clock.UtcNow = fixture.Clock.UtcNow.AddSeconds(GameRules.ReconnectGraceSeconds + 1);
@@ -314,7 +314,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
                 .ProcessDueAsync();
         }
 
-        Assert.Equal(1, processed);
+        // Other tests share this database, so count at least this game; the checks below verify it.
+        Assert.True(processed >= 1);
 
         await using (var scope = fixture.CreateScope())
         {
@@ -331,17 +332,25 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
             await Assert.ThrowsAsync<ForbiddenException>(() =>
-                presence.RegisterAsync(game.GameId, game.Innocent1Id, "late", CancellationToken.None));
+                presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-late", CancellationToken.None));
         }
 
-        int second;
+        long versionBefore;
         await using (var scope = fixture.CreateScope())
         {
-            second = await scope.ServiceProvider.GetRequiredService<IPhaseTimerProcessor>()
-                .ProcessDueAsync();
+            versionBefore = (await scope.ServiceProvider.GetRequiredService<AppDbContext>().Games.AsNoTracking()
+                .SingleAsync(item => item.Id == game.GameId)).StateVersion;
+            await scope.ServiceProvider.GetRequiredService<IPhaseTimerProcessor>().ProcessDueAsync();
         }
 
-        Assert.Equal(0, second);
+        // A second pass must not depart the player again. Other tests share this database,
+        // so check this game's version instead of the processed count.
+        await using (var scope = fixture.CreateScope())
+        {
+            var after = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Games.AsNoTracking()
+                .SingleAsync(item => item.Id == game.GameId);
+            Assert.Equal(versionBefore, after.StateVersion);
+        }
     }
 
     [SqlServerFact]
@@ -351,8 +360,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
         await using (var scope = fixture.CreateScope())
         {
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
-            await presence.RegisterAsync(game.GameId, game.Innocent1Id, "old-1", CancellationToken.None);
-            await presence.RegisterAsync(game.GameId, game.CriminalId, "old-2", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-old-1", CancellationToken.None);
+            await presence.RegisterAsync(game.GameId, game.CriminalId, $"{game.GameId:N}-old-2", CancellationToken.None);
         }
 
         RecoveryReport report;

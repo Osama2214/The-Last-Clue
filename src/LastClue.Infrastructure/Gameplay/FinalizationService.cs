@@ -49,7 +49,8 @@ internal sealed class FinalizationService(
 
         game.Outcome = outcome;
         game.Status = GameStatus.Completed;
-        game.CompletedAt = now;
+        // SQL keeps milliseconds; store the same value the response returns.
+        game.CompletedAt = now.AddTicks(-(now.Ticks % TimeSpan.TicksPerMillisecond));
         game.PhaseEndsAt = null;
         game.PauseStartedAt = null;
 
@@ -202,7 +203,7 @@ internal sealed class FinalizationService(
                     game.Id,
                     GameStatus.Completed.ToString(),
                     outcome.ToString(),
-                    game.CompletedAt ?? DateTime.UnixEpoch,
+                    DateTime.SpecifyKind(game.CompletedAt ?? DateTime.UnixEpoch, DateTimeKind.Utc),
                     stateVersion),
                 JsonOptions));
 }

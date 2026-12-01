@@ -73,7 +73,8 @@ internal sealed class VoteService(
                     SubmittedAt = now
                 };
                 database.AccusationVotes.Add(vote);
-                game.Votes.Add(vote);
+                if (!game.Votes.Contains(vote))
+                    game.Votes.Add(vote);
 
                 var result = await resolution.ResolveAsync(game, now, nextVersion, token);
                 var response = new VoteResponseDto(

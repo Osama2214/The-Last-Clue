@@ -48,7 +48,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("PlayerOnly", policy => policy.RequireRole(AccountIdentity.Player));
     options.AddPolicy("AdminOnly", policy => policy.RequireRole(AccountIdentity.Admin));
 });
-builder.Services.AddScoped<LastClue.Application.Security.IGameAuthorization, LastClue.Application.Security.GameAuthorization>();
 builder.Services.AddRoomRateLimits(builder.Configuration);
 builder.Services.AddSignalR();
 builder.Services.AddGameRecovery(builder.Configuration);

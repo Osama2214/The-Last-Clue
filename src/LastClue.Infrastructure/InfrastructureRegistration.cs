@@ -38,6 +38,7 @@ public static class InfrastructureRegistration
         services.AddScoped<IAchievementRepository, AchievementRepository>();
         services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<LastClue.Application.Security.IGameAuthorization, LastClue.Application.Security.GameAuthorization>();
         services.AddScoped<IOutboxWriter, OutboxWriter>();
 
         services.AddSingleton<CaseValidator>();

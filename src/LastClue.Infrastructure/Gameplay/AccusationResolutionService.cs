@@ -65,7 +65,8 @@ internal sealed class AccusationResolutionService(
             ArrestedAt = now
         };
         database.Arrests.Add(arrest);
-        game.Arrests.Add(arrest);
+        if (!game.Arrests.Contains(arrest))
+            game.Arrests.Add(arrest);
         game.AccusationsUsed++;
 
         var events = new List<OutboxMessage>

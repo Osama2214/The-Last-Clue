@@ -37,6 +37,7 @@ public sealed class SqlServerRepositoryFixture : IAsyncLifetime
         };
         var services = new ServiceCollection();
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connection.ConnectionString));
+        services.AddLogging();
         services.AddInfrastructure();
         services.AddSingleton<IClock>(Clock);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
