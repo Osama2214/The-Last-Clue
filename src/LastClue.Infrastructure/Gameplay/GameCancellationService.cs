@@ -50,44 +50,74 @@ internal sealed class GameCancellationService(
 
             var now = clock.UtcNow;
             var nextVersion = checked(game.StateVersion + 1);
-
-            game.Status = GameStatus.Cancelled;
-            game.CancellationReason = safeReason;
-            game.CompletedAt = now;
-            game.PhaseEndsAt = null;
-            game.PauseStartedAt = null;
+            var result = await CancelCoreAsync(game, safeReason, now, nextVersion, cancellationToken);
             game.StateVersion = nextVersion;
 
-            var pending = await scores.GetPendingScoreEventsAsync(game.Id, cancellationToken);
-            if (pending.Count > 0)
-                scores.RemovePendingScoreEvents(pending);
-
-            var cancelled = new OutboxMessage
-            {
-                Audience = OutboxAudience.Public,
-                EventType = GameEvents.GameCancelled,
-                PayloadJson = JsonSerializer.Serialize(new
-                {
-                    gameId = game.Id,
-                    reason = safeReason,
-                    stateVersion = nextVersion
-                }, JsonOptions),
-                GameId = game.Id,
-                StateVersion = nextVersion,
-                CreatedAt = now
-            };
-            games.AddOutboxMessage(cancelled);
-
-            await rooms.ReturnToLobbyAsync(game.RoomId, cancellationToken);
             await unitOfWork.SaveChangesAsync(cancellationToken);
             await unitOfWork.CommitAsync(cancellationToken);
-            return new CancellationResult(true, game.Id, safeReason);
+            return result;
         }
         catch
         {
             await unitOfWork.RollbackAsync(CancellationToken.None);
             throw;
         }
+    }
+
+    public async Task<CancellationResult> CancelAsync(
+        Game game,
+        string reason,
+        DateTime now,
+        long nextVersion,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        var safeReason = RequireReason(reason);
+
+        if (game.Status == GameStatus.Cancelled)
+            return new CancellationResult(false, game.Id, game.CancellationReason);
+
+        if (game.Status == GameStatus.Completed)
+            return new CancellationResult(false, game.Id, null);
+
+        return await CancelCoreAsync(game, safeReason, now, nextVersion, cancellationToken);
+    }
+
+    private async Task<CancellationResult> CancelCoreAsync(
+        Game game,
+        string safeReason,
+        DateTime now,
+        long nextVersion,
+        CancellationToken cancellationToken)
+    {
+        game.Status = GameStatus.Cancelled;
+        game.CancellationReason = safeReason;
+        game.CompletedAt = now;
+        game.PhaseEndsAt = null;
+        game.PauseStartedAt = null;
+
+        var pending = await scores.GetPendingScoreEventsAsync(game.Id, cancellationToken);
+        if (pending.Count > 0)
+            scores.RemovePendingScoreEvents(pending);
+
+        var cancelled = new OutboxMessage
+        {
+            Audience = OutboxAudience.Public,
+            EventType = GameEvents.GameCancelled,
+            PayloadJson = JsonSerializer.Serialize(new
+            {
+                gameId = game.Id,
+                reason = safeReason,
+                stateVersion = nextVersion
+            }, JsonOptions),
+            GameId = game.Id,
+            StateVersion = nextVersion,
+            CreatedAt = now
+        };
+        games.AddOutboxMessage(cancelled);
+
+        await rooms.ReturnToLobbyAsync(game.RoomId, cancellationToken);
+        return new CancellationResult(true, game.Id, safeReason);
     }
 
     private static string RequireReason(string? reason)

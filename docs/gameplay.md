@@ -79,6 +79,61 @@ The full shared-pause grace rules (one 60-second grace per player, only the last
 connection starts grace) belong to the reconnection task. Task 1 supplies the pause
 substate and the deadline arithmetic those rules need.
 
+## Reconnect grace and departure
+
+`GamePresenceService` records one `PlayerConnections` row per live game connection. The member
+loses presence only when the last open row closes. Opening an extra tab writes no event; closing
+one of several tabs writes no event.
+
+| Event | Rule |
+| --- | --- |
+| Last connection lost, grace unused | `GraceUsed = true`, `GraceUntil = now + 60 s`; if the game is not paused set `PauseStartedAt = now`; publish `ConnectionStatusChanged` with `Reconnecting` and `last-connection-lost`, plus `PhaseChanged` with `isPaused: true`. |
+| Last connection lost, grace already used | Departure with `repeat-loss`; the game resumes when no other grace remains. |
+| Reconnect inside the window | Clear `GraceUntil`; if no other grace remains, `PhaseEndsAt += now - PauseStartedAt`, clear `PauseStartedAt`; publish `ConnectionStatusChanged` with `Connected` and `reconnected`, plus `PhaseChanged` with `isPaused: false`. |
+| Grace deadline passes | The phase timer departs the player once with `grace-expired`, under the state-version guard. |
+| Deliberate leave | `POST /api/v1/games/{id}/leave` departs with `deliberate-leave`. |
+
+`ReconnectGrace.TryBegin` and `ReconnectGrace.End` are the pure rules shared by the hub, the
+grace-expiry timer and startup recovery. They never inspect a role, so every role sees the same
+pause. Overlapping windows keep the first `PauseStartedAt`; the resume adds the actual pause
+interval once.
+
+### Departure by role
+
+| Role | Effect |
+| --- | --- |
+| Innocent suspect | `DepartedAt` set, `IsActive = false`; the same case continues with the remaining actors. No actions and no new private clues. |
+| Criminal or detective | Game cancelled without points, achievements or a solution reveal. |
+| Spectator (arrested or already departed) | No effect. |
+| Host after startup | Follows the host's game role; there is no separate host rule. |
+
+A departure is idempotent: a second leave for the same player returns 204 and writes nothing.
+
+## Restart recovery
+
+`RecoveryService` runs once at host start, before the outbox dispatcher and the generation or
+phase workers poll.
+
+1. Requeue `Running` generation jobs whose lease is missing or expired; leave valid leases alone.
+2. Load every `Starting` and `Active` game. A `Starting` game without a live job is cancelled.
+3. For an `Active` game, verify the role assignment, private scripts, case snapshot, clue rows,
+   settings and pause/grace consistency. Unsafe state is cancelled without points.
+4. Close stale `PlayerConnections`, start grace for disconnected players who still have it, and
+   depart players who already used it. Existing grace deadlines are preserved, not extended.
+5. Run the phase timer once. Expired phases advance at most once under the state-version guard;
+   a crash during finalization leaves one result and one set of score entries.
+6. The outbox dispatcher replays every unsent message. Recovery never reassigns roles, repeats a
+   clue release or awards scores twice.
+
+Configuration:
+
+```json
+{ "Recovery": { "Enabled": true } }
+```
+
+`Enabled: false` is used only by hosts without a database. Database-less hosts are detected by
+the same core-configuration check as the dispatcher and stay idle.
+
 ## Phase timer worker
 
 `PhaseTimerWorker` is a `BackgroundService` with a one-second `PeriodicTimer`. It creates a
@@ -86,14 +141,16 @@ scope per tick and calls `IPhaseTimerProcessor.ProcessDueAsync`.
 
 `PhaseTimerProcessor`:
 
-1. Reads `Active` games with `PauseStartedAt IS NULL` and `PhaseEndsAt <= now`, ordered by
+1. Expires reconnect graces whose `GraceUntil <= now`, one player at a time under the state
+   version the scan observed. A cleared, extended or already-departed player is skipped.
+2. Reads `Active` games with `PauseStartedAt IS NULL` and `PhaseEndsAt <= now`, ordered by
    deadline, in batches of 100. The query uses the `Games(Status, PhaseEndsAt)` index.
-2. Calls `GameCommandRunner.ExecuteSystemAsync` with the `StateVersion` it observed.
-3. Inside the game lock, re-checks the version. A newer version, a pause, a missing game or a
+3. Calls `GameCommandRunner.ExecuteSystemAsync` with the `StateVersion` it observed.
+4. Inside the game lock, re-checks the version. A newer version, a pause, a missing game or a
    deadline that is no longer due skips the transition.
-4. Applies `GameStateMachine.Next`, writes a public `PhaseChanged` event, and calls
+5. Applies `GameStateMachine.Next`, writes a public `PhaseChanged` event, and calls
    `IClueReleaseService` when the new phase is ClueRelease.
-5. Calls every registered `IAccusationOutcomeService` when leaving Accusation. Task 2
+6. Calls every registered `IAccusationOutcomeService` when leaving Accusation. Task 2
    implements vote and arrest resolution; Task 1 supplies the hook.
 
 A stale timer therefore cannot advance a newer phase. Two timers firing together advance at
@@ -260,9 +317,17 @@ deduplicate by `eventId` and reload on a version gap.
   submitted.
 - Events are deduplicated by `eventId`; a version gap triggers a state reload. The board
   also polls every five seconds and reloads on `PhaseChanged`, `PublicActionAdded`,
-  `ClueReleased`, `PrivateViewChanged` and `StateChanged`.
+  `ClueReleased`, `PrivateViewChanged`, `ConnectionStatusChanged` and `StateChanged`.
 - Unanswered questions show an `Unanswered` badge after their Questioning phase ends.
   Spectators keep the public board and see no action form or private clues.
+- A reconnect banner is driven by `ConnectionStatusChanged`, `isPaused` and the hub's own
+  reconnecting state. While the game is paused every gameplay control is disabled and the
+  timer shows `Paused`; the leave control stays available because leaving is allowed in pause.
+- The leave button opens a Bootstrap confirmation that explains the effect without naming any
+  role. Confirming posts `POST /api/v1/games/{id}/leave`; the caller then sees the inactive
+  badge and the public board.
+- On automatic reconnect the client re-invokes `JoinGame` and reloads the authorized state, so
+  the same account regains the same role and already-released clues.
 
 ## Tests
 
@@ -273,7 +338,11 @@ deduplicate by `eventId` and reload on a version gap.
 | `GameActionRulesTests` | Trimming, empty and over-limit text, phase parsing. |
 | `GameStateDtoTests` | Per-audience leak checks, recipient-gated private clues, spectator private view, unanswered flag. |
 | `GameplaySqlTests` | Statement replay and duplicate, two question slots, one answer, late action, wrong role, clue recipients, timer stale/double/paused behavior. SQL-gated. |
+| `ReconnectGraceTests` | One grace per player, overlapping pause once, resume interval once, every role identical. |
+| `ReconnectDepartureSqlTests` | Two tabs, reconnect/resume, overlapping graces, repeat loss, every departure role, grace expiry, recovery, requeued leases and finalization recovery. SQL-gated. |
+| `ReconnectTests` | Hub two-tab presence, reconnect, non-member rejection, leave endpoint role rule and idempotency. SQL-gated. |
 | `GameBoardBrowserTests` | Role forms, statement submission, a full round through Accusation, and server-phase control after a browser clock shift. Playwright and SQL-gated. |
+| `ReconnectBrowserTests` | Reconnect banner, disabled actions, restored play, and the leave confirmation modal. Playwright and SQL-gated. |
 
 Run the unit suites with:
 

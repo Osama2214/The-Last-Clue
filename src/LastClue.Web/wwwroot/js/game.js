@@ -26,6 +26,11 @@ const actionsPlaceholder = document.querySelector("[data-testid='actions-placeho
 const actionsHost = document.querySelector("[data-testid='actions-host']");
 const arrestBanner = document.querySelector("[data-testid='arrest-banner']");
 const spectatorBadge = document.querySelector("[data-testid='spectator-badge']");
+const reconnectBanner = document.querySelector("[data-testid='reconnect-banner']");
+const leaveButton = document.querySelector("[data-testid='leave-button']");
+const leaveModal = document.getElementById("leave-modal");
+const cancelLeaveButton = document.querySelector("[data-testid='cancel-leave']");
+const confirmLeaveButton = document.querySelector("[data-testid='confirm-leave']");
 
 let state = null;
 let lastVersion = 0;
@@ -38,6 +43,7 @@ let loading = false;
 let pendingReload = false;
 let forceActionRender = false;
 let hub = null;
+let hubReconnecting = false;
 let lastStatus = "";
 let statusMessage = "";
 let lastActionsKey = "";
@@ -58,6 +64,26 @@ function showError(message) {
 
 function clearError() {
     if (errorLabel) errorLabel.hidden = true;
+}
+
+function updateReconnectBanner(nextState) {
+    if (!reconnectBanner) return;
+    const paused = Boolean(nextState?.isPaused) || hubReconnecting;
+    reconnectBanner.hidden = !paused;
+    reconnectBanner.textContent = paused ? "Reconnecting… phase time paused." : "";
+    reconnectBanner.dataset.state = paused ? "paused" : "live";
+}
+
+function setGameplayDisabled(disabled) {
+    const scope = actionsHost || document;
+    scope.querySelectorAll("button, input, select, textarea").forEach(control => {
+        control.disabled = disabled;
+    });
+    if (publicQuestions) {
+        publicQuestions.querySelectorAll("button, input, select, textarea").forEach(control => {
+            control.disabled = disabled;
+        });
+    }
 }
 
 function textElement(tag, className, text) {
@@ -232,7 +258,7 @@ function answerForm(question) {
 
 function renderQuestions(questions) {
     if (!publicQuestions) return;
-    const json = JSON.stringify([questions || [], state?.phase, viewerIsActive()]);
+    const json = JSON.stringify([questions || [], state?.phase, viewerIsActive(), Boolean(state?.isPaused), hubReconnecting]);
     if (json === lastQuestionsJson) return;
     lastQuestionsJson = json;
 
@@ -258,7 +284,7 @@ function renderQuestions(questions) {
             const answer = textElement("p", "game__answer", "Answer: " + question.answerText);
             answer.dir = "auto";
             item.appendChild(answer);
-        } else if (state?.phase === "Questioning" && question.targetUserId === currentUserId && viewerIsActive()) {
+        } else if (state?.phase === "Questioning" && question.targetUserId === currentUserId && viewerIsActive() && !state?.isPaused && !hubReconnecting) {
             item.appendChild(answerForm(question));
         }
 
@@ -475,6 +501,8 @@ function renderActions(nextState, force) {
         nextState.round,
         role,
         active ? "active" : "inactive",
+        nextState.isPaused ? "paused" : "live",
+        hubReconnecting ? "reconnecting" : "connected",
         (nextState.questions || []).filter(question => question.targetUserId === currentUserId).length,
         JSON.stringify(nextState.myVote || null)
     ].join("|");
@@ -483,13 +511,18 @@ function renderActions(nextState, force) {
     lastActionsKey = key;
     actionsHost.replaceChildren();
 
-    if (nextState.status !== "Active" || nextState.isPaused) {
+    if (nextState.status !== "Active" || nextState.isPaused || hubReconnecting) {
         if (actionsPlaceholder && nextState.status === "Active") {
             actionsPlaceholder.hidden = false;
-            actionsPlaceholder.textContent = "Paused. Actions are closed while the phase time is frozen.";
+            actionsPlaceholder.textContent = hubReconnecting && !nextState.isPaused
+                ? "Reconnecting. Actions are closed until the connection returns."
+                : "Paused. Actions are closed while the phase time is frozen.";
         }
+        setGameplayDisabled(true);
         return;
     }
+
+    setGameplayDisabled(false);
 
     if (actionsPlaceholder) {
         actionsPlaceholder.hidden = false;
@@ -644,6 +677,7 @@ function render(nextState) {
             : "";
     }
     updateSpectatorBadge(state);
+    updateReconnectBanner(state);
     renderArrests(state.arrests || []);
 
     if (state.status === "Starting") {
@@ -744,14 +778,22 @@ async function connectHub() {
     if (hubLabel) hubLabel.textContent = "Connecting…";
 
     hub.onReconnecting(() => {
+        hubReconnecting = true;
         if (hubLabel) hubLabel.textContent = "Reconnecting…";
+        setGameplayDisabled(true);
+        updateReconnectBanner(state);
     });
     hub.onReconnected(async () => {
+        hubReconnecting = false;
         if (hubLabel) hubLabel.textContent = "Live";
         await loadState();
+        updateReconnectBanner(state);
     });
     hub.onClose(() => {
+        hubReconnecting = true;
         if (hubLabel) hubLabel.textContent = "Offline";
+        setGameplayDisabled(true);
+        updateReconnectBanner(state);
     });
 
     hub.on("StateChanged", handleEvent);
@@ -759,6 +801,7 @@ async function connectHub() {
     hub.on("PublicActionAdded", handleEvent);
     hub.on("ClueReleased", handleEvent);
     hub.on("PrivateViewChanged", handleEvent);
+    hub.on("ConnectionStatusChanged", handleEvent);
     hub.on("GameStarted", handleEvent);
     hub.on("GameEnded", handleEvent);
     hub.on("GameCompleted", envelope => {
@@ -779,9 +822,49 @@ async function connectHub() {
     }
 }
 
+function closeLeaveModal() {
+    if (leaveModal && window.bootstrap) {
+        bootstrap.Modal.getOrCreateInstance(leaveModal).hide();
+    }
+}
+
+async function leaveGame() {
+    if (!leaveButton || leaveButton.disabled) return;
+    leaveButton.disabled = true;
+    clearError();
+    try {
+        const response = await apiWrite("/api/v1/games/" + gameId + "/leave", "POST", {});
+        closeLeaveModal();
+        if (response.ok) {
+            setStatus("You left the game.");
+            await loadState();
+            return;
+        }
+
+        leaveButton.disabled = false;
+        if (response.status === 409) {
+            showError("The game has already ended. Reloading the current state.");
+            await loadState();
+        } else {
+            showError(await readApiError(response));
+        }
+    } catch {
+        leaveButton.disabled = false;
+        showError("Could not leave the game. Try again.");
+    }
+}
+
+if (leaveButton) {
+    leaveButton.addEventListener("click", () => {
+        if (leaveModal && window.bootstrap) {
+            bootstrap.Modal.getOrCreateInstance(leaveModal).show();
+        }
+    });
+}
+if (cancelLeaveButton) cancelLeaveButton.addEventListener("click", closeLeaveModal);
+if (confirmLeaveButton) confirmLeaveButton.addEventListener("click", leaveGame);
+
 if (gameId) {
     loadState();
     connectHub();
 }
-
-

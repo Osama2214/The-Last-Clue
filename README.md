@@ -110,22 +110,20 @@ dotnet test LastClue.sln --configuration Release --no-build
 
 - `dotnet build LastClue.sln --configuration Release` succeeds with **0 warnings and 0 errors**
   (`TreatWarningsAsErrors` is enabled).
-- `dotnet test tests/LastClue.Application.Tests`: **172 passed**, 0 failed.
-- `dotnet test tests/LastClue.Infrastructure.Tests`: **39 passed**, 49 skipped (SQL-gated),
+- `dotnet test tests/LastClue.Application.Tests`: **180 passed**, 0 failed.
+- `dotnet test tests/LastClue.Infrastructure.Tests`: **39 passed**, 61 skipped (SQL-gated),
   0 failed.
-- `dotnet test tests/LastClue.Web.IntegrationTests`: 65 passed, 46 skipped, 2 failed. The two
-  failures are the pre-existing `ApiContractTests.Known_and_unknown_failures_have_safe_json_in_each_environment`
-  cases that expect `CONFLICT` where the current `ApiErrors` already returns `DUPLICATE`; they fail
-  identically before this change.
-- `dotnet test tests/LastClue.UI.Tests`: 7 skipped (SQL + Playwright gated), 0 failed.
+- `dotnet test tests/LastClue.Web.IntegrationTests`: 67 passed, 50 skipped, 0 failed.
+- `dotnet test tests/LastClue.UI.Tests`: 8 skipped (SQL + Playwright gated), 0 failed.
 
 The SQL and browser suites skip unless `LAST_CLUE_TEST_SQLSERVER` points to a disposable SQL Server
 (and the browser suite also needs Playwright Chromium). They are compiled and ready to run in the
 project's CI environment.
 
-## Task 3 handoff
+## Task 3 status
 
-The profile/history/leaderboard endpoints can consume the `ScoreEntries` and
-`PlayerAchievements` written here. Remember to exclude cancelled games and use the stable user ID as
-the final tie-breaker. The reconnection/departure task calls
-`IGameCancellationService.CancelAsync` for an essential departure or an unsafe recovery.
+Phase 2 Task 3 (reconnect, departure and recovery) is implemented. See
+[docs/task-3-phase2-status.md](docs/task-3-phase2-status.md) for the task table, evidence and design
+notes. The profile/history/leaderboard endpoints can consume the `ScoreEntries` and
+`PlayerAchievements` written here; remember to exclude cancelled games and use the stable user ID as
+the final tie-breaker.

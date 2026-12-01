@@ -169,4 +169,5 @@ public static class GameEvents
     public const string GameEnded = "GameEnded";
     public const string GameCompleted = "GameCompleted";
     public const string GameCancelled = "GameCancelled";
+    public const string ConnectionStatusChanged = "ConnectionStatusChanged";
 }

@@ -6,6 +6,8 @@ namespace LastClue.Application.Gameplay;
 public static class CancellationReasons
 {
     public const string EssentialPlayerDeparted = "An essential player left the game.";
+    public const string EssentialPlayerGraceExpired = "An essential player did not reconnect in time.";
+    public const string EssentialPlayerConnectionLost = "An essential player lost connection again.";
     public const string UnsafeRecovery = "The game could not be recovered safely.";
 }
 
@@ -18,8 +20,20 @@ public sealed record CancellationResult(bool Cancelled, Guid GameId, string? Rea
 /// </summary>
 public interface IGameCancellationService
 {
+    /// <summary>Runs the cancellation as its own serialized game command.</summary>
     Task<CancellationResult> CancelAsync(
         Guid gameId,
         string reason,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Applies the cancellation to an already locked game inside the caller's transaction. The
+    /// caller owns <paramref name="nextVersion"/>, the save and the commit.
+    /// </summary>
+    Task<CancellationResult> CancelAsync(
+        Game game,
+        string reason,
+        DateTime now,
+        long nextVersion,
         CancellationToken cancellationToken = default);
 }

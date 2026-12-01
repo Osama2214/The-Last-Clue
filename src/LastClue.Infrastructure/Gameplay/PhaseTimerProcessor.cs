@@ -13,6 +13,10 @@ namespace LastClue.Infrastructure.Gameplay;
 /// observed. A stale timer, a paused game or a newer version is skipped. Leaving an Accusation
 /// phase resolves the votes first; a terminal arrest finalizes the game instead of advancing, and a
 /// round-three Accusation that expires without a catch finalizes the criminal win.
+///
+/// The same scan expires reconnect grace deadlines: a player whose <c>GraceUntil</c> passed is
+/// departed exactly once under the same version guard, and the shared clock resumes when no other
+/// grace remains.
 /// </summary>
 internal sealed class PhaseTimerProcessor(
     AppDbContext database,
@@ -20,6 +24,7 @@ internal sealed class PhaseTimerProcessor(
     IClueReleaseService clueRelease,
     IEnumerable<IAccusationOutcomeService> outcomes,
     IFinalizationService finalization,
+    IDepartureService departure,
     IClock clock) : IPhaseTimerProcessor
 {
     private const int BatchSize = 100;
@@ -28,6 +33,8 @@ internal sealed class PhaseTimerProcessor(
     public async Task<int> ProcessDueAsync(CancellationToken cancellationToken = default)
     {
         var now = clock.UtcNow;
+        var graceExpiries = await ExpireGracesAsync(now, cancellationToken);
+
         var due = await database.Games.AsNoTracking()
             .Where(game => game.Status == GameStatus.Active
                 && game.PauseStartedAt == null
@@ -61,8 +68,101 @@ internal sealed class PhaseTimerProcessor(
             }
         }
 
+        return processed + graceExpiries;
+    }
+
+    private async Task<int> ExpireGracesAsync(DateTime now, CancellationToken cancellationToken)
+    {
+        var candidates = await (
+            from player in database.GamePlayers.AsNoTracking()
+            join game in database.Games.AsNoTracking() on player.GameId equals game.Id
+            where player.GraceUntil != null
+                && player.GraceUntil <= now
+                && game.Status == GameStatus.Active
+            orderby player.GraceUntil, player.GameId, player.UserId
+            select new { player.GameId, player.UserId, game.StateVersion })
+            .Take(BatchSize)
+            .ToListAsync(cancellationToken);
+
+        var processed = 0;
+        foreach (var candidate in candidates)
+        {
+            try
+            {
+                await runner.ExecuteSystemAsync(
+                    candidate.GameId,
+                    candidate.StateVersion,
+                    "grace-expiry",
+                    (game, nowUtc, nextVersion, token) =>
+                        ExpireGraceAsync(game, candidate.UserId, nowUtc, nextVersion, token),
+                    cancellationToken);
+                processed++;
+            }
+            catch (ConflictException)
+            {
+                // The grace was cleared, extended, or the game changed after the scan.
+            }
+            catch (NotFoundException)
+            {
+                // The player or game disappeared between the scan and the lock.
+            }
+        }
+
         return processed;
     }
+
+    private async Task<GameCommandChange> ExpireGraceAsync(
+        Game game, string userId, DateTime now, long nextVersion, CancellationToken cancellationToken)
+    {
+        var player = game.Players.SingleOrDefault(candidate => candidate.UserId == userId)
+            ?? throw new NotFoundException();
+
+        if (game.Status != GameStatus.Active)
+            throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
+
+        if (player.GraceUntil is not { } deadline || deadline > now)
+            throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
+
+        var result = await departure.DepartAsync(
+            game, userId, DepartureReason.GraceExpired, now, nextVersion, cancellationToken);
+
+        var events = new List<OutboxMessage>();
+        var response = new GameCommandResponse(200, JsonSerializer.SerializeToElement(new
+        {
+            departed = result.Departed,
+            cancelled = result.Cancelled,
+            stateVersion = nextVersion
+        }, JsonOptions));
+
+        if (!result.Departed)
+        {
+            // A spectator cannot depart. Clear the stale grace so the scan does not retry it
+            // forever, and resume when this was the last outstanding window.
+            player.GraceUntil = null;
+            if (game.PauseStartedAt is not null && !ReconnectGrace.HasOutstandingGrace(game))
+            {
+                GameStateMachine.Resume(game, now);
+                events.Add(PhaseChanged(game, nextVersion));
+            }
+        }
+
+        return new GameCommandChange(response, events);
+    }
+
+    private static OutboxMessage PhaseChanged(Game game, long nextVersion) => new()
+    {
+        Audience = OutboxAudience.Public,
+        EventType = GameEvents.PhaseChanged,
+        PayloadJson = JsonSerializer.Serialize(new
+        {
+            gameId = game.Id,
+            round = game.Round,
+            phase = game.Phase.ToString(),
+            deadline = game.PhaseEndsAt,
+            isPaused = game.PauseStartedAt is not null,
+            stateVersion = nextVersion
+        }, JsonOptions)
+    };
 
     private async Task<GameCommandChange> AdvanceAsync(
         Game game, DateTime now, long nextVersion, CancellationToken cancellationToken)

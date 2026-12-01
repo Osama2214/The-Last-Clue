@@ -92,6 +92,45 @@ Sent when the phase timer advances a game. Payload:
 
 Clients reload the state on this event. The event carries no scripts, private clues or solution.
 
+### PhaseChanged — game, Public (P2-T3-02, pause and resume)
+
+A shared pause writes the same payload with `isPaused: true` and the unchanged deadline. A
+resume writes `isPaused: false` and the deadline moved by the actual pause interval. Only the
+transition writes an event: an overlapping grace does not write a second pause, and a reconnect
+that leaves another grace outstanding writes no resume.
+
+### ConnectionStatusChanged — game, Public (P2-T3-01)
+
+Sent when a game member's presence changes. The payload is uniform for every role and never
+contains a role, script, character or solution.
+
+```json
+{
+  "gameId": "…",
+  "userId": "as-string-user-id",
+  "state": "Reconnecting",
+  "reason": "last-connection-lost",
+  "graceUntil": "2026-11-30T12:01:00.000Z",
+  "isPaused": true,
+  "pauseStartedAt": "2026-11-30T12:00:00.000Z",
+  "phaseEndsAt": "2026-11-30T12:04:00.000Z",
+  "stateVersion": 12
+}
+```
+
+- `state` is `Connected`, `Reconnecting` or `Inactive`.
+- `reason` is `connected`, `reconnected`, `last-connection-lost`, `repeat-loss`,
+  `deliberate-leave`, `grace-expired` or `recovery`.
+- Opening an extra tab writes no event. Closing one of several tabs writes no event. Only the
+  last live connection starts the single 60-second grace and the shared pause.
+- `Connected` with reason `reconnected` is written when a player returns inside the window; the
+  same transaction clears the grace and, when no other grace remains, resumes the shared clock.
+- `Inactive` is written when a player departs: deliberate leave, grace expiry or a repeat loss.
+  A criminal or detective departure also writes `GameCancelled`; an innocent departure keeps the
+  game `Active`.
+- The event is Public and goes to `game:{gameId}`. Private clue events remain separate and are
+  re-checked at dispatch time.
+
 ### PublicActionAdded — game, Public (P2-T1-04/05/06)
 
 Sent for an accepted statement, question or answer. The `action` field selects the shape:
@@ -160,7 +199,7 @@ hub.on("StateChanged", envelope => {
     reloadGameState(envelope.gameId);                  // reload contract
 });
 
-for (const name of ["PhaseChanged", "PublicActionAdded", "ClueReleased", "PrivateViewChanged"]) {
+for (const name of ["PhaseChanged", "PublicActionAdded", "ClueReleased", "PrivateViewChanged", "ConnectionStatusChanged"]) {
     hub.on(name, envelope => {
         if (seen.has(envelope.eventId)) return;        // at-least-once dedup
         seen.add(envelope.eventId);

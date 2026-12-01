@@ -65,10 +65,12 @@ public static class InfrastructureRegistration
             services.GetRequiredService<AccusationResolutionService>());
         services.AddScoped<IFinalizationService, FinalizationService>();
         services.AddScoped<IGameCancellationService, GameCancellationService>();
+        services.AddScoped<IDepartureService, DepartureService>();
+        services.AddScoped<IGamePresenceService, GamePresenceService>();
+        services.AddScoped<IRecoveryService, RecoveryService>();
         services.AddScoped<IAchievementService, AchievementService>();
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<IPhaseTimerProcessor, PhaseTimerProcessor>();
         return services;
     }
 }
-

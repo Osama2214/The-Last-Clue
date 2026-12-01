@@ -21,7 +21,8 @@ public sealed class GamesController(
     IQuestionService questions,
     IAnswerService answers,
     IVoteService votes,
-    IResultService results) : ApiControllerBase
+    IResultService results,
+    IDepartureService departures) : ApiControllerBase
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -32,6 +33,17 @@ public sealed class GamesController(
             UserId,
             User.IsInRole(AccountIdentity.Admin),
             cancellationToken));
+
+    /// <summary>
+    /// Deliberate leave. Allowed in any non-terminal phase, including a shared pause. The
+    /// server applies the caller's game role; a host has no separate rule.
+    /// </summary>
+    [HttpPost("{gameId:guid}/leave")]
+    public async Task<IActionResult> Leave(Guid gameId, CancellationToken cancellationToken)
+    {
+        await departures.DepartAsync(gameId, UserId, DepartureReason.Deliberate, cancellationToken);
+        return NoContent();
+    }
 
     [HttpPost("{gameId:guid}/statements")]
     [IdempotencyFilter]

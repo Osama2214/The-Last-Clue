@@ -36,6 +36,8 @@ The trainer approved the project idea and asked the team to continue. The owner 
 - [Operational checks](ops.md)
 - [API implementation status](api.md)
 - [Phase 2 Task 1 status](task-1-phase2-status.md)
+- [Phase 2 Task 2 status](task-2-phase2-status.md)
+- [Phase 2 Task 3 status](task-3-phase2-status.md)
 - [Case payload, variant rule and review checklist](case-schema.md)
 - [Solution and clue map for reviewers](cases/clue-map.md)
 - [Project instructions](reference/project-instructions.pdf)

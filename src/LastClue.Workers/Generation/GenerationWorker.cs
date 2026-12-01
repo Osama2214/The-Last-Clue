@@ -1,3 +1,4 @@
+using LastClue.Application.Gameplay;
 using LastClue.Application.GameState;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,11 +11,13 @@ namespace LastClue.Workers.Generation;
 /// <summary>
 /// Polls for due generation jobs and hands each cycle to the application processor. The
 /// worker owns no game rule; it only supplies the loop, the scope and the shutdown token.
+/// It waits for the startup recovery attempt before its first cycle.
 /// </summary>
 internal sealed class GenerationWorker(
     IServiceScopeFactory scopeFactory,
     IOptions<GenerationWorkerOptions> options,
     IConfiguration configuration,
+    IRecoveryGate recoveryGate,
     ILogger<GenerationWorker> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -35,6 +38,15 @@ internal sealed class GenerationWorker(
         {
             throw new InvalidOperationException(
                 "Generation:Worker:PollIntervalMilliseconds must be between 50 and 60000.");
+        }
+
+        try
+        {
+            await recoveryGate.WaitAsync(stoppingToken);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            return;
         }
 
         var pollInterval = TimeSpan.FromMilliseconds(settings.PollIntervalMilliseconds);

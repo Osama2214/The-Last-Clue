@@ -139,3 +139,27 @@ Example response:
 
 The question response adds `detectiveUserId`, `targetUserId`, `slot` and `askedAt`. The answer
 response adds `targetUserId` and `answeredAt`.
+
+## Reconnect and departure
+
+Game presence is tracked per SignalR connection in `PlayerConnections`. Opening a second tab
+adds a connection; closing one of several tabs changes nothing. Losing the last live connection
+starts that player's single 60-second reconnect window and pauses the shared phase clock for
+every role. A reconnect with the same account clears the window and resumes the clock when no
+other window remains. The server publishes `ConnectionStatusChanged` and `PhaseChanged` through
+the outbox, and clients reload `GET /api/v1/games/{gameId}/state` on reconnect.
+
+| Method and path | Actor | Request | Success |
+| --- | --- | --- | --- |
+| POST /api/v1/games/{gameId}/leave | Member of a non-terminal game | No body | 204 |
+
+`leave` is allowed in any non-terminal phase, including a shared pause. The server applies the
+caller's game role: an innocent becomes inactive and the same case continues; a criminal or
+detective cancels the game without points or a solution. A spectator departure has no effect.
+A host has no separate rule after startup. A repeated leave for the same player returns 204 and
+changes nothing; a non-member receives 404 and a completed or cancelled game receives 409
+`PHASE_CHANGED`.
+
+Deliberate leave, grace expiry and a repeat connection loss are recorded as separate public
+presence reasons in the `ConnectionStatusChanged` event. A departed player cannot submit actions
+or receive new private clues, but may keep watching the public board.

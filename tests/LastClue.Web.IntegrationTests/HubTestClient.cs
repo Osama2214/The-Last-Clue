@@ -104,21 +104,7 @@ internal sealed class HubTestSession : IDisposable
                 $"Register failed ({register.StatusCode}): {await register.Content.ReadAsStringAsync()}");
             session.StoreCookies(register);
 
-            using var login = await session.SendAsync(
-                HttpMethod.Post, "/api/v1/auth/login",
-                new { email, password = AccountTestDatabase.Password },
-                session._antiforgeryToken);
-            Assert.True(login.IsSuccessStatusCode,
-                $"Login failed ({login.StatusCode}): {await login.Content.ReadAsStringAsync()}");
-            session.StoreCookies(login);
-
-            // Refresh the token now that the request is authenticated.
-            using var refreshed = await session.SendAsync(HttpMethod.Get, "/");
-            Assert.True(refreshed.IsSuccessStatusCode, $"GET / after login failed: {refreshed.StatusCode}");
-            session.StoreCookies(refreshed);
-            session._antiforgeryToken =
-                ExtractAntiforgeryToken(await refreshed.Content.ReadAsStringAsync())
-                ?? session._antiforgeryToken;
+            await session.SignInAsync(email, AccountTestDatabase.Password);
             return session;
         }
         catch
@@ -126,6 +112,46 @@ internal sealed class HubTestSession : IDisposable
             session.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Signs in an account that already exists (for example one created by a test fixture).</summary>
+    public static async Task<HubTestSession> SignInAsync(TestServer server, string email, string password)
+    {
+        var session = new HubTestSession(server);
+        try
+        {
+            await session.SignInAsync(email, password);
+            return session;
+        }
+        catch
+        {
+            session.Dispose();
+            throw;
+        }
+    }
+
+    private async Task SignInAsync(string email, string password)
+    {
+        using var home = await SendAsync(HttpMethod.Get, "/");
+        Assert.True(home.IsSuccessStatusCode, $"GET / failed: {home.StatusCode}");
+        StoreCookies(home);
+        _antiforgeryToken = ExtractAntiforgeryToken(await home.Content.ReadAsStringAsync());
+
+        using var login = await SendAsync(
+            HttpMethod.Post, "/api/v1/auth/login",
+            new { email, password },
+            _antiforgeryToken);
+        Assert.True(login.IsSuccessStatusCode,
+            $"Login failed ({login.StatusCode}): {await login.Content.ReadAsStringAsync()}");
+        StoreCookies(login);
+
+        // Refresh the token now that the request is authenticated.
+        using var refreshed = await SendAsync(HttpMethod.Get, "/");
+        Assert.True(refreshed.IsSuccessStatusCode, $"GET / after login failed: {refreshed.StatusCode}");
+        StoreCookies(refreshed);
+        _antiforgeryToken =
+            ExtractAntiforgeryToken(await refreshed.Content.ReadAsStringAsync())
+            ?? _antiforgeryToken;
     }
 
     public void Dispose() => _http.Dispose();

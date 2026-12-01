@@ -97,3 +97,23 @@ transition; two timers firing together advance at most once. The worker writes a
 `Enabled=false` is used by dedicated test hosts. The interval must be between 100 and 60000
 milliseconds. No database migration is required for the round engine; it uses the existing
 `Games(Status, PhaseEndsAt)` index and the `PauseStartedAt` column.
+
+## Startup recovery
+
+`RecoveryService` runs once before the outbox dispatcher and the generation or phase workers
+start. It requeues only expired job leases, reloads `Starting` and `Active` games, closes stale
+`PlayerConnections`, applies the reconnect grace rules, and runs the phase timer once. An
+`Active` game with missing roles, a missing case snapshot, invalid settings or inconsistent
+pause state is cancelled without points or a solution. Existing grace deadlines are preserved.
+
+Unsent outbox messages are replayed by the dispatcher after recovery; recovery does not delete
+or rewrite them. A stale worker is rejected by the game state version. A restart during
+finalization leaves one result and one set of score entries because finalization is one
+transaction and idempotent.
+
+```json
+{ "Recovery": { "Enabled": true } }
+```
+
+`Enabled: false` is only for hosts without a database. A database-less host is detected by the
+same core-configuration check as the dispatcher and logs one warning instead of failing.

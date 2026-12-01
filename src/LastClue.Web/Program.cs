@@ -7,6 +7,7 @@ using LastClue.Web.Api;
 using LastClue.Web.Configuration;
 using LastClue.Web.Health;
 using LastClue.Web.Realtime;
+using LastClue.Web.Recovery;
 using LastClue.Workers.Generation;
 using LastClue.Workers.Gameplay;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
@@ -50,6 +51,7 @@ builder.Services.AddAuthorization(options =>
 builder.Services.AddScoped<LastClue.Application.Security.IGameAuthorization, LastClue.Application.Security.GameAuthorization>();
 builder.Services.AddRoomRateLimits(builder.Configuration);
 builder.Services.AddSignalR();
+builder.Services.AddGameRecovery(builder.Configuration);
 builder.Services.AddOutboxDispatcher(builder.Configuration);
 builder.Services.AddLobbyPresenceWatcher(builder.Configuration);
 builder.Services.AddGenerationWorker(builder.Configuration);
