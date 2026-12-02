@@ -76,7 +76,7 @@ deploying this task. Both scripts are idempotent and record their migration IDs.
 
 The worker polls pending jobs and leases each one for 30 seconds. It runs the provider call
 outside any database transaction and uses the durable `DeadlineAt` value, so queue delay does
-not extend the 20-second budget. On timeout, quota, invalid output, known outage or budget
+not extend the 30-second budget. On timeout, quota, invalid output, known outage or budget
 exhaustion it loads a reviewed fallback variant. With no candidate it cancels startup and
 returns the room to the lobby without points. Two timings are stored per job: `AiWaitMs` and
 `LocalLoadMs`. The worker is disabled with `Generation:Worker:Enabled=false` in dedicated test

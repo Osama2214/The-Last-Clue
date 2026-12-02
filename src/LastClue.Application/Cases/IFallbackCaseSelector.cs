@@ -42,10 +42,10 @@ public sealed record CaseSnapshot(
 public static class GenerationBudget
 {
     /// <summary>The total AI budget accepted at start, including queue delay and retries.</summary>
-    public static readonly TimeSpan AiBudget = TimeSpan.FromSeconds(20);
+    public static readonly TimeSpan AiBudget = TimeSpan.FromSeconds(30);
 
-    /// <summary>How long a worker lease is held before another worker may reclaim the job.</summary>
-    public static readonly TimeSpan LeaseDuration = TimeSpan.FromSeconds(30);
+    /// <summary>How long a worker lease is held before another worker may reclaim the job; longer than <see cref="AiBudget"/>.</summary>
+    public static readonly TimeSpan LeaseDuration = TimeSpan.FromSeconds(45);
 
     /// <summary>Short backoff between provider attempts while budget remains.</summary>
     public static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(500);
