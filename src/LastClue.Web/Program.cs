@@ -10,7 +10,13 @@ using LastClue.Web.Realtime;
 using LastClue.Web.Recovery;
 using LastClue.Workers.Generation;
 using LastClue.Workers.Gameplay;
+using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Microsoft.Extensions.WebEncoders;
+using LastClue.Web.Localization;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
@@ -39,6 +45,19 @@ builder.Services.AddAntiforgery(options =>
     options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
         ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 });
+builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
+builder.Services.Configure<RequestLocalizationOptions>(options =>
+{
+    // English is the default. Arabic changes only the interface text and direction; dates and
+    // numbers keep the English format so codes, times and scores read the same in both languages.
+    options.SetDefaultCulture(SiteLanguages.English);
+    options.SupportedCultures = [new CultureInfo(SiteLanguages.English)];
+    options.SupportedUICultures = SiteLanguages.All.Select(code => new CultureInfo(code)).ToList();
+    options.RequestCultureProviders = [new CookieRequestCultureProvider()];
+});
+// Arabic text is written as characters rather than numeric entities; markup characters are still encoded.
+builder.Services.Configure<WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddAccountIdentity(builder.Configuration["DataProtection:KeysPath"]);
@@ -97,6 +116,7 @@ app.UseWhen(context => context.Request.Path.StartsWithSegments("/hubs/game"), hu
 
         await next(context);
     }));
+app.UseRequestLocalization();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();

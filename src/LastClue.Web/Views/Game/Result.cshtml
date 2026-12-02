@@ -1,6 +1,6 @@
 @model LastClue.Web.Models.ResultPageViewModel
 @{
-    ViewData["Title"] = Model.IsCompleted ? "Result" : "Game cancelled";
+    ViewData["Title"] = Model.IsCompleted ? T["Result"] : T["Game cancelled"];
     var completedAt = Model.CompletedAt?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "";
 }
 <link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
@@ -9,27 +9,27 @@
     @if (Model.IsCompleted)
     {
         <header class="result__header">
-            <p class="result__kicker">Case closed</p>
-            <h1 class="result__outcome" data-testid="result-outcome">@Model.OutcomeText</h1>
+            <p class="result__kicker">@T["Case closed"]</p>
+            <h1 class="result__outcome" data-testid="result-outcome">@T[ResultPageViewModel.DescribeOutcome(Model.Outcome)]</h1>
             @if (!string.IsNullOrEmpty(completedAt))
             {
-                <p class="result__completed">Completed @completedAt</p>
+                <p class="result__completed">@T["Completed"] <bdi dir="ltr">@completedAt</bdi></p>
             }
         </header>
 
         <section class="result__section" aria-labelledby="solution-title">
-            <h2 id="solution-title">Solution</h2>
+            <h2 id="solution-title">@T["Solution"]</h2>
             <p class="result__solution" data-testid="result-solution" dir="auto">@Model.Solution</p>
         </section>
 
         <section class="result__section" aria-labelledby="scores-title">
-            <h2 id="scores-title">Scores</h2>
+            <h2 id="scores-title">@T["Scores"]</h2>
             <table class="result__table" data-testid="result-scores">
                 <thead>
                     <tr>
-                        <th scope="col">Player</th>
-                        <th scope="col">Breakdown</th>
-                        <th scope="col">Total</th>
+                        <th scope="col">@T["Player"]</th>
+                        <th scope="col">@T["Breakdown"]</th>
+                        <th scope="col">@T["Total"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -38,34 +38,34 @@
                         <tr data-testid="result-player" data-user-id="@player.UserId">
                             <td>
                                 <span class="result__player-name" dir="auto">@player.Name</span>
-                                <span class="game__badge">@player.Role</span>
+                                <span class="game__badge">@T[player.Role]</span>
                                 @if (!string.IsNullOrEmpty(player.CharacterKey))
                                 {
-                                    <span class="game__badge">@player.CharacterKey</span>
+                                    <span class="game__badge" dir="auto">@player.CharacterKey</span>
                                 }
                                 @if (player.IsMe)
                                 {
-                                    <span class="game__badge game__badge--detective">You</span>
+                                    <span class="game__badge game__badge--detective">@T["You"]</span>
                                 }
                             </td>
                             <td>
                                 @if (player.Entries.Count == 0)
                                 {
-                                    <span class="result__entry">No score events</span>
+                                    <span class="result__entry">@T["No score events"]</span>
                                 }
                                 else
                                 {
                                     @foreach (var entry in player.Entries)
                                     {
                                         <span class="result__entry" data-testid="result-score-entry">
-                                            <span>@entry.Description</span>
-                                            <strong>@ResultPageViewModel.FormatDelta(entry.Delta)</strong>
+                                            <span>@ResultPageViewModel.DescribeEvent(entry.EventKey, (format, args) => T[format, args])</span>
+                                            <strong><bdi dir="ltr">@ResultPageViewModel.FormatDelta(entry.Delta)</bdi></strong>
                                         </span>
                                     }
                                 }
                             </td>
                             <td class="result__total" data-testid="result-total">
-                                @ResultPageViewModel.FormatDelta(player.Total)
+                                <bdi dir="ltr">@ResultPageViewModel.FormatDelta(player.Total)</bdi>
                             </td>
                         </tr>
                     }
@@ -76,19 +76,19 @@
     else if (Model.IsCancelled)
     {
         <header class="result__header">
-            <p class="result__kicker">Game cancelled</p>
-            <h1 class="result__outcome" data-testid="result-outcome">Game cancelled</h1>
-            <p class="result__reason" data-testid="result-reason">@Model.CancellationReason</p>
-            <p class="result__completed">No points were awarded.</p>
+            <p class="result__kicker">@T["Game cancelled"]</p>
+            <h1 class="result__outcome" data-testid="result-outcome">@T["Game cancelled"]</h1>
+            <p class="result__reason" data-testid="result-reason">@T[Model.CancellationReason ?? "The game was cancelled."]</p>
+            <p class="result__completed">@T["No points were awarded."]</p>
         </header>
 
         <section class="result__section" aria-labelledby="scores-title">
-            <h2 id="scores-title">Players</h2>
+            <h2 id="scores-title">@T["Players"]</h2>
             <table class="result__table" data-testid="result-scores">
                 <thead>
                     <tr>
-                        <th scope="col">Player</th>
-                        <th scope="col">Total</th>
+                        <th scope="col">@T["Player"]</th>
+                        <th scope="col">@T["Total"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -99,11 +99,11 @@
                                 <span class="result__player-name" dir="auto">@player.Name</span>
                                 @if (player.IsMe)
                                 {
-                                    <span class="game__badge game__badge--detective">You</span>
+                                    <span class="game__badge game__badge--detective">@T["You"]</span>
                                 }
                             </td>
                             <td class="result__total" data-testid="result-total">
-                                @ResultPageViewModel.FormatDelta(player.Total)
+                                <bdi dir="ltr">@ResultPageViewModel.FormatDelta(player.Total)</bdi>
                             </td>
                         </tr>
                     }
@@ -112,8 +112,8 @@
         </section>
     }
 
-    <nav class="result__actions" aria-label="Result navigation">
-        <a class="game__button" data-testid="result-back-lobby" href="/rooms/@Model.RoomId/lobby">Back to lobby</a>
-        <a class="result__link" data-testid="result-home" href="/">Home</a>
+    <nav class="result__actions" aria-label="@T["Result navigation"]">
+        <a class="game__button" data-testid="result-back-lobby" href="/rooms/@Model.RoomId/lobby">@T["Back to lobby"]</a>
+        <a class="result__link" data-testid="result-home" href="/">@T["Home"]</a>
     </nav>
 </section>

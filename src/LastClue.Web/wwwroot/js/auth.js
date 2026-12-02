@@ -34,17 +34,17 @@ for (const form of document.querySelectorAll("[data-auth-form]")) {
             }
 
             const problem = await response.json();
-            error.textContent = problem.message || "The request could not be completed.";
+            error.textContent = apiMessage(problem, "The request could not be completed.");
             error.hidden = false;
             for (const field of fields) {
                 const message = problem.fields?.[field.dataset.fieldError];
                 if (message) {
-                    field.textContent = message;
+                    field.textContent = t(message);
                     form.elements.namedItem(field.dataset.fieldError)?.setAttribute("aria-invalid", "true");
                 }
             }
         } catch {
-            error.textContent = "Could not reach the server. Try again.";
+            error.textContent = t("Could not reach the server. Try again.");
             error.hidden = false;
         } finally {
             form.removeAttribute("aria-busy");

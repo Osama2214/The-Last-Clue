@@ -1,40 +1,56 @@
 @using Microsoft.AspNetCore.Antiforgery
 @inject IAntiforgery Antiforgery
+@{
+    var language = SiteLanguages.Current;
+    var otherLanguage = language == SiteLanguages.Arabic ? SiteLanguages.English : SiteLanguages.Arabic;
+    var returnUrl = Context.Request.Path + Context.Request.QueryString;
+    var englishOnly = ViewData["EnglishOnly"] is true;
+}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="@language" dir="@SiteLanguages.Direction">
 <head>
     <meta charset="utf-8" />
     <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - The Last Clue</title>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <title>@ViewData["Title"] - @T["The Last Clue"]</title>
+    @if (SiteLanguages.IsRightToLeft)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <script type="application/json" id="site-text">@Json.Serialize(SiteLanguages.ClientText(T))</script>
 </head>
 <body>
     <header class="border-bottom mb-4">
-        <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="Main navigation">
-            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">The Last Clue</a>
-            <a asp-controller="Home" asp-action="Index">Home</a>
+        <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="@T["Main navigation"]">
+            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">@T["The Last Clue"]</a>
+            <a asp-controller="Home" asp-action="Index">@T["Home"]</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a href="/profile" data-testid="nav-profile">Profile</a>
-                <a href="/leaderboard" data-testid="nav-leaderboard">Leaderboard</a>
+                <a href="/profile" data-testid="nav-profile">@T["Profile"]</a>
+                <a href="/leaderboard" data-testid="nav-leaderboard">@T["Leaderboard"]</a>
                 @if (User.IsInRole("Admin"))
                 {
-                    <a href="/admin" data-testid="nav-admin">Admin</a>
+                    <a href="/admin" data-testid="nav-admin">@T["Admin"]</a>
                 }
                 <form data-auth-form="logout" method="post">
-                    <button class="btn btn-outline-primary btn-sm" type="submit">Sign out</button>
+                    <button class="btn btn-outline-primary btn-sm" type="submit">@T["Sign out"]</button>
                 </form>
             }
-            <button class="btn btn-outline-secondary btn-sm ms-auto" type="button" disabled>English</button>
+            <a class="btn btn-outline-secondary btn-sm ms-auto" data-testid="language-switch"
+               href="/language/@otherLanguage?returnUrl=@Uri.EscapeDataString(returnUrl)"
+               lang="@otherLanguage" hreflang="@otherLanguage">@(otherLanguage == SiteLanguages.Arabic ? "العربية" : "English")</a>
         </nav>
     </header>
-    <main class="container pb-5">
+    <main class="container pb-5" lang="@(englishOnly ? "en" : null)" dir="@(englishOnly ? "ltr" : null)">
         <p class="field-error" role="alert" data-global-error hidden></p>
         @RenderBody()
     </main>
-    <footer class="container border-top py-3 text-secondary">The Last Clue Project Team</footer>
+    <footer class="container border-top py-3 text-secondary">@T["The Last Clue Project Team"]</footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/api.js" asp-append-version="true"></script>
     <script src="~/js/auth.js" asp-append-version="true"></script>

@@ -79,7 +79,7 @@ function renderMember(member, hostUserId) {
     name.className = "lobby-member__name";
     name.dir = "auto";
     name.textContent = member.userId === currentUserId
-        ? member.name + " (you)"
+        ? t("{0} (you)", member.name)
         : member.name;
 
     const badges = document.createElement("span");
@@ -88,18 +88,18 @@ function renderMember(member, hostUserId) {
     if (member.userId === hostUserId) {
         const host = document.createElement("span");
         host.className = "lobby-badge lobby-badge--host";
-        host.textContent = "Host";
+        host.textContent = t("Host");
         badges.appendChild(host);
     }
 
     const ready = document.createElement("span");
     ready.className = "lobby-badge " + (member.isReady ? "lobby-badge--ready" : "lobby-badge--muted");
-    ready.textContent = member.isReady ? "Ready" : "Not ready";
+    ready.textContent = member.isReady ? t("Ready") : t("Not ready");
     badges.appendChild(ready);
 
     const connection = document.createElement("span");
     connection.className = "lobby-member__connection " + (member.isConnected ? "is-online" : "is-offline");
-    connection.textContent = member.isConnected ? "Connected" : "Offline";
+    connection.textContent = member.isConnected ? t("Connected") : t("Offline");
     badges.appendChild(connection);
 
     body.appendChild(name);
@@ -110,12 +110,12 @@ function renderMember(member, hostUserId) {
 }
 
 function startMessage(value, isHost) {
-    if (!isHost) return "Waiting for the host to start.";
-    if (value.members.length < 4) return value.members.length + " of at least 4 players are in the room.";
-    if (value.members.length > 8) return "The room has more than 8 players.";
-    if (value.members.some(member => !member.isConnected)) return "Waiting for every player to reconnect.";
-    if (value.members.some(member => !member.isReady)) return "Waiting for every player to mark ready.";
-    return "Everyone is ready. Start when you are.";
+    if (!isHost) return t("Waiting for the host to start.");
+    if (value.members.length < 4) return t("{0} of at least 4 players are in the room.", value.members.length);
+    if (value.members.length > 8) return t("The room has more than 8 players.");
+    if (value.members.some(member => !member.isConnected)) return t("Waiting for every player to reconnect.");
+    if (value.members.some(member => !member.isReady)) return t("Waiting for every player to mark ready.");
+    return t("Everyone is ready. Start when you are.");
 }
 
 function renderRoom(value) {
@@ -123,7 +123,7 @@ function renderRoom(value) {
     lastVersion = Math.max(lastVersion, room.stateVersion);
 
     if (roomCode) roomCode.textContent = room.code;
-    if (roomLanguage) roomLanguage.textContent = room.language === "ar" ? "Arabic" : "English";
+    if (roomLanguage) roomLanguage.textContent = room.language === "ar" ? t("Arabic") : t("English");
     if (memberList) memberList.replaceChildren(...room.members.map(member => renderMember(member, room.hostUserId)));
 
     const me = room.members.find(member => member.userId === currentUserId);
@@ -134,7 +134,7 @@ function renderRoom(value) {
     const locked = inFlight || Boolean(pendingGameId);
     if (readyButton) {
         readyButton.disabled = locked || !me;
-        readyButton.textContent = me?.isReady ? "Not ready" : "Ready";
+        readyButton.textContent = me?.isReady ? t("Not ready") : t("Ready");
         readyButton.setAttribute("aria-pressed", me?.isReady ? "true" : "false");
     }
     if (leaveButton) leaveButton.disabled = locked;
@@ -143,7 +143,7 @@ function renderRoom(value) {
         startButton.disabled = locked || !canStart;
     }
     if (startStatus) startStatus.textContent = pendingGameId
-        ? "Preparing the case…"
+        ? t("Preparing the case…")
         : startMessage(room, isHost);
 }
 
@@ -184,7 +184,7 @@ async function reloadRoom() {
             location.assign("/");
             return;
         }
-        showError("Could not load the room. Try again.");
+        showError(t("Could not load the room. Try again."));
     }
 }
 
@@ -200,11 +200,11 @@ async function toggleReady() {
             renderRoom(await response.json());
         } else {
             const problem = await response.json().catch(() => null);
-            showError(problem?.message || "Could not change readiness.");
+            showError(apiMessage(problem, "Could not change readiness."));
             await reloadRoom();
         }
     } catch {
-        showError("Could not reach the server. Try again.");
+        showError(t("Could not reach the server. Try again."));
     } finally {
         setBusy(false);
     }
@@ -222,9 +222,9 @@ async function leaveRoom() {
             return;
         }
         const problem = await response.json().catch(() => null);
-        showError(problem?.message || "Could not leave the room.");
+        showError(apiMessage(problem, "Could not leave the room."));
     } catch {
-        showError("Could not reach the server. Try again.");
+        showError(t("Could not reach the server. Try again."));
     } finally {
         setBusy(false);
     }
@@ -240,7 +240,7 @@ async function pollGame() {
         }
         if (state.status === "Cancelled") {
             pendingGameId = null;
-            showNotice("The case could not be loaded. The room is back in the lobby.");
+            showNotice(t("The case could not be loaded. The room is back in the lobby."));
             await reloadRoom();
             return;
         }
@@ -259,7 +259,7 @@ async function startGame() {
     const me = room.members.find(member => member.userId === currentUserId);
     if (!me || room.hostUserId !== currentUserId) return;
     setBusy(true);
-    if (startStatus) startStatus.textContent = "Preparing the case…";
+    if (startStatus) startStatus.textContent = t("Preparing the case…");
     clearError();
     try {
         const response = await apiWrite("/api/v1/rooms/" + roomId + "/start", "POST", undefined, {
@@ -269,16 +269,16 @@ async function startGame() {
             const result = await response.json();
             pendingGameId = result.gameId;
             startedAt = Date.now();
-            if (startStatus) startStatus.textContent = "Preparing the case…";
+            if (startStatus) startStatus.textContent = t("Preparing the case…");
             pollGame();
             return;
         }
 
         const problem = await response.json().catch(() => null);
-        showError(problem?.message || "Could not start the game.");
+        showError(apiMessage(problem, "Could not start the game."));
         await reloadRoom();
     } catch {
-        showError("Could not reach the server. Try again.");
+        showError(t("Could not reach the server. Try again."));
     } finally {
         setBusy(false);
     }
@@ -287,17 +287,17 @@ async function startGame() {
 async function connectHub() {
     if (!roomId || typeof createGameConnection !== "function") return;
     hub = createGameConnection();
-    if (hubState) hubState.textContent = "Connecting…";
+    if (hubState) hubState.textContent = t("Connecting…");
 
     hub.onReconnecting(() => {
-        if (hubState) hubState.textContent = "Reconnecting…";
+        if (hubState) hubState.textContent = t("Reconnecting…");
     });
     hub.onReconnected(async () => {
-        if (hubState) hubState.textContent = "Live";
+        if (hubState) hubState.textContent = t("Live");
         await reloadRoom();
     });
     hub.onClose(() => {
-        if (hubState) hubState.textContent = "Offline";
+        if (hubState) hubState.textContent = t("Offline");
     });
 
     hub.on("LobbyUpdated", envelope => {
@@ -313,7 +313,7 @@ async function connectHub() {
         seenEvents.add(envelope.eventId);
         pendingGameId = envelope.payload?.gameId ?? pendingGameId;
         startedAt = startedAt || Date.now();
-        if (startStatus) startStatus.textContent = "Preparing the case…";
+        if (startStatus) startStatus.textContent = t("Preparing the case…");
         setBusy(true);
         pollGame();
     });
@@ -330,16 +330,16 @@ async function connectHub() {
         pendingGameId = null;
         startedAt = 0;
         setBusy(false);
-        showNotice("The case could not be loaded. The room is back in the lobby.");
+        showNotice(t("The case could not be loaded. The room is back in the lobby."));
         reloadRoom();
     });
 
     try {
         await hub.start();
         await hub.joinRoom(roomId);
-        if (hubState) hubState.textContent = "Live";
+        if (hubState) hubState.textContent = t("Live");
     } catch {
-        if (hubState) hubState.textContent = "Offline";
+        if (hubState) hubState.textContent = t("Offline");
     }
 }
 

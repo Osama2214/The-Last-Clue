@@ -70,7 +70,7 @@ function updateReconnectBanner(nextState) {
     if (!reconnectBanner) return;
     const paused = Boolean(nextState?.isPaused) || hubReconnecting;
     reconnectBanner.hidden = !paused;
-    reconnectBanner.textContent = paused ? "Reconnecting… phase time paused." : "";
+    reconnectBanner.textContent = paused ? t("Reconnecting… phase time paused.") : "";
     reconnectBanner.dataset.state = paused ? "paused" : "live";
 }
 
@@ -118,7 +118,7 @@ function viewerIsActive() {
 
 function playerName(userId) {
     const player = (state?.publicPlayers || []).find(candidate => candidate.userId === userId);
-    return player ? (player.name || player.characterKey || player.userId) : (userId || "a player");
+    return player ? (player.name || player.characterKey || player.userId) : (userId || t("a player"));
 }
 
 function detectiveCount() {
@@ -130,7 +130,7 @@ function renderClueList(target, clues) {
     target.replaceChildren(...(clues || []).map(clue => {
         const item = document.createElement("li");
         item.className = "game__clue";
-        const round = textElement("span", "game__clue-round", "Round " + clue.round);
+        const round = textElement("span", "game__clue-round", t("Round {0}", clue.round));
         const body = textElement("span", "game__clue-body", clue.body);
         item.appendChild(round);
         item.appendChild(body);
@@ -150,10 +150,10 @@ function renderPlayers(players) {
 
         const badges = document.createElement("span");
         badges.className = "game__player-badges";
-        if (player.isDetective) badges.appendChild(textElement("span", "game__badge game__badge--detective", "Detective"));
-        if (player.isArrested) badges.appendChild(textElement("span", "game__badge game__badge--arrested", "Arrested"));
-        if (player.isRevealedInnocent) badges.appendChild(textElement("span", "game__badge game__badge--innocent", "Revealed innocent"));
-        if (!player.isActive) badges.appendChild(textElement("span", "game__badge game__badge--inactive", "Inactive"));
+        if (player.isDetective) badges.appendChild(textElement("span", "game__badge game__badge--detective", t("Detective")));
+        if (player.isArrested) badges.appendChild(textElement("span", "game__badge game__badge--arrested", t("Arrested")));
+        if (player.isRevealedInnocent) badges.appendChild(textElement("span", "game__badge game__badge--innocent", t("Revealed innocent")));
+        if (!player.isActive) badges.appendChild(textElement("span", "game__badge game__badge--inactive", t("Inactive")));
         if (player.characterKey) badges.appendChild(textElement("span", "game__badge", player.characterKey));
 
         item.appendChild(name);
@@ -175,8 +175,8 @@ function renderArrests(arrests) {
     arrestBanner.className = "game__arrest-banner"
         + (latest.isInnocentRevealed ? " game__arrest-banner--innocent" : " game__arrest-banner--criminal");
     arrestBanner.textContent = latest.isInnocentRevealed
-        ? playerName(latest.targetUserId) + " was arrested and revealed innocent."
-        : playerName(latest.targetUserId) + " was arrested.";
+        ? t("{0} was arrested and revealed innocent.", playerName(latest.targetUserId))
+        : t("{0} was arrested.", playerName(latest.targetUserId));
 }
 
 function updateSpectatorBadge(nextState) {
@@ -185,8 +185,8 @@ function updateSpectatorBadge(nextState) {
     const spectator = Boolean(player && (!player.isActive || player.isArrested));
     spectatorBadge.hidden = !spectator;
     spectatorBadge.textContent = !spectator ? ""
-        : player.isArrested ? "Arrested: you can watch, your actions are closed"
-        : "Spectator: public board only";
+        : player.isArrested ? t("Arrested: you can watch, your actions are closed")
+        : t("Spectator: public board only");
     if (nextState && nextState.status !== "Active") spectatorBadge.hidden = true;
 }
 
@@ -200,13 +200,13 @@ function renderStatements(statements) {
         const item = document.createElement("li");
         item.className = "game__entry";
         const author = textElement("strong", null, statement.authorUserId === currentUserId
-            ? "You"
+            ? t("You")
             : (state?.publicPlayers || []).find(player => player.userId === statement.authorUserId)?.name || statement.authorUserId);
         author.dir = "auto";
         const text = textElement("span", "game__entry-text", statement.text);
         text.dir = "auto";
         item.appendChild(author);
-        item.appendChild(textElement("span", "game__entry-round", "Round " + statement.round));
+        item.appendChild(textElement("span", "game__entry-round", t("Round {0}", statement.round)));
         item.appendChild(text);
         return item;
     }));
@@ -217,7 +217,7 @@ function answerForm(question) {
     form.className = "game__form game__form--answer";
     form.dataset.testid = "answer-form-" + question.id;
 
-    const label = textElement("label", "game__label", "Your answer");
+    const label = textElement("label", "game__label", t("Your answer"));
     label.htmlFor = "answer-" + question.id;
 
     const textarea = document.createElement("textarea");
@@ -231,7 +231,7 @@ function answerForm(question) {
     button.type = "submit";
     button.className = "game__button";
     button.dataset.testid = "answer-submit-" + question.id;
-    button.textContent = "Submit answer";
+    button.textContent = t("Submit answer");
 
     form.appendChild(label);
     form.appendChild(textarea);
@@ -240,7 +240,7 @@ function answerForm(question) {
         event.preventDefault();
         const text = textarea.value.trim();
         if (!text) {
-            showError("Write an answer before submitting.");
+            showError(t("Write an answer before submitting."));
             return;
         }
         await submitAction(
@@ -252,7 +252,7 @@ function answerForm(question) {
                 expectedStateVersion: state.stateVersion
             },
             button,
-            "Answer submitted.");
+            t("Answer submitted."));
     });
 
     return form;
@@ -269,21 +269,21 @@ function renderQuestions(questions) {
         item.className = "game__entry";
         const detective = textElement("strong", null, (state?.publicPlayers || []).find(player => player.userId === question.detectiveUserId)?.name || question.detectiveUserId);
         detective.dir = "auto";
-        const target = textElement("span", "game__entry-target", " asked " + ((state?.publicPlayers || []).find(player => player.userId === question.targetUserId)?.name || question.targetUserId) + ": ");
+        const target = textElement("span", "game__entry-target", " " + t("asked {0}:", (state?.publicPlayers || []).find(player => player.userId === question.targetUserId)?.name || question.targetUserId) + " ");
         target.dir = "auto";
         const text = textElement("span", "game__entry-text", question.text);
         text.dir = "auto";
         item.appendChild(detective);
         item.appendChild(target);
-        item.appendChild(textElement("span", "game__entry-round", "Round " + question.round));
+        item.appendChild(textElement("span", "game__entry-round", t("Round {0}", question.round)));
         item.appendChild(text);
 
         if (question.isUnanswered) {
-            item.appendChild(textElement("span", "game__badge game__badge--unanswered", "Unanswered"));
+            item.appendChild(textElement("span", "game__badge game__badge--unanswered", t("Unanswered")));
         }
 
         if (question.answerText) {
-            const answer = textElement("p", "game__answer", "Answer: " + question.answerText);
+            const answer = textElement("p", "game__answer", t("Answer: {0}", question.answerText));
             answer.dir = "auto";
             item.appendChild(answer);
         } else if (state?.phase === "Questioning" && question.targetUserId === currentUserId && viewerIsActive() && !state?.isPaused && !hubReconnecting) {
@@ -299,7 +299,7 @@ function statementForm() {
     form.className = "game__form";
     form.dataset.testid = "statement-form";
 
-    const label = textElement("label", "game__label", "Your statement");
+    const label = textElement("label", "game__label", t("Your statement"));
     label.htmlFor = "statement-text";
 
     const textarea = document.createElement("textarea");
@@ -318,7 +318,7 @@ function statementForm() {
     button.type = "submit";
     button.className = "game__button";
     button.dataset.testid = "statement-submit";
-    button.textContent = "Submit statement";
+    button.textContent = t("Submit statement");
 
     form.appendChild(label);
     form.appendChild(textarea);
@@ -328,7 +328,7 @@ function statementForm() {
         event.preventDefault();
         const text = textarea.value.trim();
         if (!text) {
-            showError("Write a statement before submitting.");
+            showError(t("Write a statement before submitting."));
             return;
         }
         await submitAction(
@@ -340,7 +340,7 @@ function statementForm() {
                 expectedStateVersion: state.stateVersion
             },
             button,
-            "Statement submitted.");
+            t("Statement submitted."));
     });
 
     return form;
@@ -351,28 +351,28 @@ function questionForm() {
         question.round === state.round && question.detectiveUserId === currentUserId).length;
     const remaining = Math.max(0, 2 - asked);
     if (remaining === 0) {
-        return textElement("p", "game__placeholder", "No questions left this round.");
+        return textElement("p", "game__placeholder", t("No questions left this round."));
     }
 
     const form = document.createElement("form");
     form.className = "game__form";
     form.dataset.testid = "question-form";
 
-    const targetLabel = textElement("label", "game__label", "Ask a suspect");
+    const targetLabel = textElement("label", "game__label", t("Ask a suspect"));
     targetLabel.htmlFor = "question-target";
     const select = document.createElement("select");
     select.id = "question-target";
     select.className = "game__select";
     select.required = true;
     select.dataset.testid = "question-target";
-    select.appendChild(new Option("Choose a suspect", ""));
+    select.appendChild(new Option(t("Choose a suspect"), ""));
     (state.publicPlayers || [])
         .filter(player => player.isActive && !player.isArrested && !player.isDetective)
         .forEach(player => {
             select.appendChild(new Option(player.name || player.characterKey || player.userId, player.userId));
         });
 
-    const textLabel = textElement("label", "game__label", "Question");
+    const textLabel = textElement("label", "game__label", t("Question"));
     textLabel.htmlFor = "question-text";
     const textarea = document.createElement("textarea");
     textarea.id = "question-text";
@@ -386,7 +386,7 @@ function questionForm() {
     button.type = "submit";
     button.className = "game__button";
     button.dataset.testid = "question-submit";
-    button.textContent = "Ask question";
+    button.textContent = t("Ask question");
 
     form.appendChild(targetLabel);
     form.appendChild(select);
@@ -398,11 +398,11 @@ function questionForm() {
         event.preventDefault();
         const text = textarea.value.trim();
         if (!select.value) {
-            showError("Choose a suspect for the question.");
+            showError(t("Choose a suspect for the question."));
             return;
         }
         if (!text) {
-            showError("Write a question before submitting.");
+            showError(t("Write a question before submitting."));
             return;
         }
         await submitAction(
@@ -415,7 +415,7 @@ function questionForm() {
                 expectedStateVersion: state.stateVersion
             },
             button,
-            "Question asked.");
+            t("Question asked."));
     });
 
     return form;
@@ -426,26 +426,26 @@ function voteForm() {
     form.className = "game__form game__form--vote";
     form.dataset.testid = "vote-form";
 
-    const label = textElement("label", "game__label", "Accuse a suspect");
+    const label = textElement("label", "game__label", t("Accuse a suspect"));
     label.htmlFor = "vote-target";
     const select = document.createElement("select");
     select.id = "vote-target";
     select.className = "game__select";
     select.required = true;
     select.dataset.testid = "vote-target";
-    select.appendChild(new Option("Choose a suspect", ""));
+    select.appendChild(new Option(t("Choose a suspect"), ""));
     (state.publicPlayers || [])
         .filter(player => player.isActive && !player.isArrested && !player.isDetective)
         .forEach(player => {
             select.appendChild(new Option(player.name || player.characterKey || player.userId, player.userId));
         });
 
-    const warning = textElement("p", "game__hint", "Your vote is final and cannot be changed.");
+    const warning = textElement("p", "game__hint", t("Your vote is final and cannot be changed."));
     const button = document.createElement("button");
     button.type = "submit";
     button.className = "game__button";
     button.dataset.testid = "vote-submit";
-    button.textContent = "Confirm accusation";
+    button.textContent = t("Confirm accusation");
 
     form.appendChild(label);
     form.appendChild(select);
@@ -454,7 +454,7 @@ function voteForm() {
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (!select.value) {
-            showError("Choose a suspect to accuse.");
+            showError(t("Choose a suspect to accuse."));
             return;
         }
         await submitAction(
@@ -466,7 +466,7 @@ function voteForm() {
                 expectedStateVersion: state.stateVersion
             },
             button,
-            "Your vote is locked.");
+            t("Your vote is locked."));
     });
 
     return form;
@@ -480,14 +480,14 @@ function voteLockedPanel(nextState) {
     const vote = nextState.myVote;
     const target = vote ? playerName(vote.targetUserId) : "";
     panel.appendChild(textElement("p", "game__vote-locked-title",
-        vote ? "Your vote is locked on " + target + "." : "Your vote is locked."));
+        vote ? t("Your vote is locked on {0}.", target) : t("Your vote is locked.")));
     if (detectiveCount() > 1) {
-        panel.appendChild(textElement("p", "game__hint", "Waiting for your partner's vote."));
+        panel.appendChild(textElement("p", "game__hint", t("Waiting for your partner's vote.")));
     } else {
-        panel.appendChild(textElement("p", "game__hint", "The arrest resolves when the phase ends."));
+        panel.appendChild(textElement("p", "game__hint", t("The arrest resolves when the phase ends.")));
     }
     panel.appendChild(textElement("p", "game__hint",
-        (nextState.accusationsRemaining || 0) + " accusations left."));
+        t("{0} accusations left.", nextState.accusationsRemaining || 0)));
     return panel;
 }
 
@@ -517,8 +517,8 @@ function renderActions(nextState, force) {
         if (actionsPlaceholder && nextState.status === "Active") {
             actionsPlaceholder.hidden = false;
             actionsPlaceholder.textContent = hubReconnecting && !nextState.isPaused
-                ? "Reconnecting. Actions are closed until the connection returns."
-                : "Paused. Actions are closed while the phase time is frozen.";
+                ? t("Reconnecting. Actions are closed until the connection returns.")
+                : t("Paused. Actions are closed while the phase time is frozen.");
         }
         setGameplayDisabled(true);
         return;
@@ -528,7 +528,7 @@ function renderActions(nextState, force) {
 
     if (actionsPlaceholder) {
         actionsPlaceholder.hidden = false;
-        actionsPlaceholder.textContent = "No action for your role in this phase.";
+        actionsPlaceholder.textContent = t("No action for your role in this phase.");
     }
 
     if (nextState.phase === "Statements" && active && (role === "Innocent" || role === "Criminal")) {
@@ -551,29 +551,29 @@ function renderActions(nextState, force) {
             actionsHost.appendChild(voteForm());
         } else if (actionsPlaceholder) {
             actionsPlaceholder.hidden = false;
-            actionsPlaceholder.textContent = "No accusations left this game.";
+            actionsPlaceholder.textContent = t("No accusations left this game.");
         }
         return;
     }
 
     if (nextState.phase === "Accusation" && !active && actionsPlaceholder) {
         actionsPlaceholder.hidden = false;
-        actionsPlaceholder.textContent = "Spectator: the public board stays visible, but actions are closed.";
+        actionsPlaceholder.textContent = t("Spectator: the public board stays visible, but actions are closed.");
         return;
     }
 
     if (actionsPlaceholder) {
         actionsPlaceholder.hidden = false;
-        actionsPlaceholder.textContent = "No action for your role in this phase.";
+        actionsPlaceholder.textContent = t("No action for your role in this phase.");
     }
 }
 
 async function readApiError(response) {
     try {
         const body = await response.json();
-        return body?.message || "The action was rejected.";
+        return apiMessage(body, "The action was rejected.");
     } catch {
-        return "The action was rejected.";
+        return t("The action was rejected.");
     }
 }
 
@@ -595,13 +595,13 @@ async function submitAction(path, body, button, successMessage) {
 
         const message = await readApiError(response);
         if (response.status === 409) {
-            showError("The phase changed or the action was already submitted. Reloading the current state.");
+            showError(t("The phase changed or the action was already submitted. Reloading the current state."));
             await loadState();
         } else {
             showError(message);
         }
     } catch {
-        showError("Could not submit the action. Try again.");
+        showError(t("Could not submit the action. Try again."));
     } finally {
         button.disabled = false;
     }
@@ -623,7 +623,7 @@ function formatRemaining() {
 function updateTimer() {
     if (!timerLabel) return;
     if (state?.isPaused) {
-        timerLabel.textContent = "Paused";
+        timerLabel.textContent = t("Paused");
         return;
     }
     timerLabel.textContent = formatRemaining();
@@ -642,15 +642,15 @@ function renderPrivate(view) {
         if (privateCharacter) privateCharacter.textContent = "";
         if (privateScript) {
             privateScript.textContent = state?.status === "Active"
-                ? "Spectator view: public board only."
-                : "Your private panel opens when the case is ready.";
+                ? t("Spectator view: public board only.")
+                : t("Your private panel opens when the case is ready.");
         }
         renderClueList(privateClues, []);
         return;
     }
 
-    if (privateRole) privateRole.textContent = view.role || "";
-    if (privateCharacter) privateCharacter.textContent = view.characterKey ? "as " + view.characterKey : "";
+    if (privateRole) privateRole.textContent = t(view.role || "");
+    if (privateCharacter) privateCharacter.textContent = view.characterKey ? t("as {0}", view.characterKey) : "";
     if (privateScript) privateScript.textContent = view.script || "";
     renderClueList(privateClues, view.clues || []);
 }
@@ -670,12 +670,12 @@ function render(nextState) {
     const parsedDeadline = Date.parse(nextState.phaseEndsAt);
     deadlineAt = Number.isFinite(parsedDeadline) ? parsedDeadline : 0;
 
-    if (roundLabel) roundLabel.textContent = "Round " + (state.round || 1);
-    if (phaseLabel) phaseLabel.textContent = state.phase || "";
+    if (roundLabel) roundLabel.textContent = t("Round {0}", state.round || 1);
+    if (phaseLabel) phaseLabel.textContent = t(state.phase || "");
     if (briefingLabel) briefingLabel.textContent = state.briefing || "";
     if (accusationsLabel) {
         accusationsLabel.textContent = state.status === "Active"
-            ? (state.accusationsRemaining + " accusations left")
+            ? t("{0} accusations left", state.accusationsRemaining)
             : "";
     }
     updateSpectatorBadge(state);
@@ -683,20 +683,20 @@ function render(nextState) {
     renderArrests(state.arrests || []);
 
     if (state.status === "Starting") {
-        setStatus("Preparing the case…");
+        setStatus(t("Preparing the case…"));
         renderPrivate(null);
         renderPlayers([]);
         renderClueList(publicClues, []);
         renderStatements([]);
         renderQuestions([]);
-        if (actionsPlaceholder) actionsPlaceholder.textContent = "Actions open when the case is ready.";
+        if (actionsPlaceholder) actionsPlaceholder.textContent = t("Actions open when the case is ready.");
         schedulePoll(1000);
         return;
     }
 
     if (state.status === "Cancelled") {
-        setStatus("The game was cancelled. No points were awarded.");
-        if (actionsPlaceholder) actionsPlaceholder.textContent = "This game did not start.";
+        setStatus(t("The game was cancelled. No points were awarded."));
+        if (actionsPlaceholder) actionsPlaceholder.textContent = t("This game did not start.");
         renderPrivate(null);
         renderPlayers(state.publicPlayers || []);
         renderClueList(publicClues, state.publicClues || []);
@@ -710,8 +710,8 @@ function render(nextState) {
     }
 
     if (state.status === "Completed") {
-        setStatus("The game has ended.");
-        if (actionsPlaceholder) actionsPlaceholder.textContent = "The result is being prepared.";
+        setStatus(t("The game has ended."));
+        if (actionsPlaceholder) actionsPlaceholder.textContent = t("The result is being prepared.");
     }
 
     renderPrivate(state.myPrivateView || null);
@@ -743,12 +743,12 @@ async function loadState() {
         render(nextState);
     } catch (error) {
         if (error?.status === 404) {
-            setStatus("This game is not available.");
-            showError("This game is not available, or you are no longer a member.");
-            if (actionsPlaceholder) actionsPlaceholder.textContent = "Return to the home page to find your next room.";
+            setStatus(t("This game is not available."));
+            showError(t("This game is not available, or you are no longer a member."));
+            if (actionsPlaceholder) actionsPlaceholder.textContent = t("Return to the home page to find your next room.");
             return;
         }
-        showError("Could not load the game state. Retrying…");
+        showError(t("Could not load the game state. Retrying…"));
         schedulePoll(2000);
     } finally {
         loading = false;
@@ -777,23 +777,23 @@ function handleEvent(envelope) {
 async function connectHub() {
     if (!gameId || typeof createGameConnection !== "function") return;
     hub = createGameConnection();
-    if (hubLabel) hubLabel.textContent = "Connecting…";
+    if (hubLabel) hubLabel.textContent = t("Connecting…");
 
     hub.onReconnecting(() => {
         hubReconnecting = true;
-        if (hubLabel) hubLabel.textContent = "Reconnecting…";
+        if (hubLabel) hubLabel.textContent = t("Reconnecting…");
         setGameplayDisabled(true);
         updateReconnectBanner(state);
     });
     hub.onReconnected(async () => {
         hubReconnecting = false;
-        if (hubLabel) hubLabel.textContent = "Live";
+        if (hubLabel) hubLabel.textContent = t("Live");
         await loadState();
         updateReconnectBanner(state);
     });
     hub.onClose(() => {
         hubReconnecting = true;
-        if (hubLabel) hubLabel.textContent = "Offline";
+        if (hubLabel) hubLabel.textContent = t("Offline");
         setGameplayDisabled(true);
         updateReconnectBanner(state);
     });
@@ -818,9 +818,9 @@ async function connectHub() {
     try {
         await hub.start();
         await hub.joinGame(gameId);
-        if (hubLabel) hubLabel.textContent = "Live";
+        if (hubLabel) hubLabel.textContent = t("Live");
     } catch {
-        if (hubLabel) hubLabel.textContent = "Offline";
+        if (hubLabel) hubLabel.textContent = t("Offline");
     }
 }
 
@@ -838,21 +838,21 @@ async function leaveGame() {
         const response = await apiWrite("/api/v1/games/" + gameId + "/leave", "POST", {});
         closeLeaveModal();
         if (response.ok) {
-            setStatus("You left the game.");
+            setStatus(t("You left the game."));
             await loadState();
             return;
         }
 
         leaveButton.disabled = false;
         if (response.status === 409) {
-            showError("The game has already ended. Reloading the current state.");
+            showError(t("The game has already ended. Reloading the current state."));
             await loadState();
         } else {
             showError(await readApiError(response));
         }
     } catch {
         leaveButton.disabled = false;
-        showError("Could not leave the game. Try again.");
+        showError(t("Could not leave the game. Try again."));
     }
 }
 

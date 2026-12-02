@@ -18,6 +18,10 @@ Add tests for meaningful behavior and update the related documentation. Check ro
 
 Use a short description of the change, for example `Add room capacity validation` or `Fix duplicate vote handling`. Configure your own identity on your machine. Pull request authors and reviewers remain responsible for their changes.
 
+## Interface text
+
+Player-facing text is written in English and used as the key: `@T["Join room"]` in views and `t("Join room")` in scripts, with `{0}` for values (`t("Round {0}", round)`). Add the Arabic for every new key to `src/LastClue.Web/Resources/SharedResource.ar.resx`; a test fails when one is missing. Admin pages stay English-only.
+
 ## Dependencies
 
 Pin package versions in `Directory.Packages.props`. Commit each affected `packages.lock.json` after a dependency change. Update the actual SDK version in `global.json` deliberately and validate a clean restore before merging.

@@ -1,6 +1,6 @@
 @model LastClue.Web.Models.LobbyPageViewModel
 @{
-    ViewData["Title"] = "Lobby";
+    ViewData["Title"] = T["Lobby"];
 }
 
 @* P1-T4-08 — lobby page shell. lobby.js loads the room state via
@@ -13,23 +13,23 @@
          data-room-id="@Model.RoomId"
          data-user-id="@Model.CurrentUserId">
     <header class="lobby__header">
-        <h1 class="lobby__title">Room lobby</h1>
+        <h1 class="lobby__title">@T["Room lobby"]</h1>
         <p class="lobby__meta">
-            <span class="lobby__meta-item">Code:</span>
-            <code class="lobby__code" data-testid="room-code" dir="auto">&hellip;</code>
+            <span class="lobby__meta-item">@T["Code:"]</span>
+            <code class="lobby__code" data-testid="room-code" dir="ltr">&hellip;</code>
             <span class="lobby__language" data-testid="room-language"></span>
-            <span class="lobby__hub" data-testid="hub-state" data-state="connecting">Connecting&hellip;</span>
+            <span class="lobby__hub" data-testid="hub-state" data-state="connecting">@T["Connecting…"]</span>
         </p>
     </header>
 
-    <p class="lobby__status" data-testid="start-status" aria-live="polite">Loading the room&hellip;</p>
+    <p class="lobby__status" data-testid="start-status" aria-live="polite">@T["Loading the room…"]</p>
 
-    <ul class="lobby__members" data-testid="member-list" role="list" aria-label="Room members"></ul>
+    <ul class="lobby__members" data-testid="member-list" role="list" aria-label="@T["Room members"]"></ul>
 
     <div class="lobby__actions">
-        <button type="button" class="lobby__btn" data-testid="ready-btn" aria-pressed="false" disabled>Ready</button>
-        <button type="button" class="lobby__btn lobby__btn--danger" data-testid="leave-btn" disabled>Leave</button>
-        <button type="button" class="lobby__btn lobby__btn--primary" data-testid="start-btn" hidden disabled>Start</button>
+        <button type="button" class="lobby__btn" data-testid="ready-btn" aria-pressed="false" disabled>@T["Ready"]</button>
+        <button type="button" class="lobby__btn lobby__btn--danger" data-testid="leave-btn" disabled>@T["Leave"]</button>
+        <button type="button" class="lobby__btn lobby__btn--primary" data-testid="start-btn" hidden disabled>@T["Start"]</button>
     </div>
 
     <p class="lobby__notice" data-testid="lobby-notice" role="status" hidden></p>
