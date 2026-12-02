@@ -312,6 +312,13 @@
     color: var(--primary);
 }
 
+.game__list > *,
+.game__entry > * {
+    /* Flex and grid items keep their longest word by default; a name with no spaces must wrap. */
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 .game__entry-text,
 .game__entry-target,
 .game__answer {
