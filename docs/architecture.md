@@ -2,13 +2,13 @@
 
 ## Layers
 
-Application owns domain rules, service contracts and DTOs. It does not depend on Web, Infrastructure or Workers. Infrastructure implements persistence and external adapters. Workers contains hosted generation, timer and outbox services. Web is the composition root and owns transport and views. Both HTTP requests and workers will call the same application rules.
+Application owns domain rules, service contracts and DTOs. It does not depend on Web, Infrastructure or Workers. Infrastructure implements persistence and external adapters. Workers contains hosted generation, timer and outbox services. Web is the composition root and owns transport and views. HTTP requests and workers call the same application rules.
 
-The current implementation includes the web shell, health probes, API foundation, domain entities and EF Core mappings for the SQL Server schema. The initial migration creates the schema. Scoped repositories share AppDbContext and the unit of work. Account flows, SignalR and background workers are tracked as separate tasks.
+Scoped repositories share AppDbContext and the unit of work. SignalR hubs push room and game events from the outbox; the views and scripts read text through the shared localizer (English and Arabic).
 
 ## Consistency and visibility
 
-SQL will own room and game state. Serialize mutations with database transactions and game/room write locks, increment the appropriate state version and persist outbox rows in the same transaction. An in-process semaphore may reduce contention but cannot replace the database lock.
+SQL owns room and game state. Serialize mutations with database transactions and game/room write locks, increment the appropriate state version and persist outbox rows in the same transaction. An in-process semaphore may reduce contention but cannot replace the database lock.
 
 Room events exist before a game exists. OutboxMessages therefore supports nullable RoomId and GameId, with exactly one target populated. Room events use Rooms.StateVersion; game events use Games.StateVersion. The [entity glossary](entity-glossary.md#event-delivery-fields) records these fields and their constraints.
 
@@ -26,7 +26,7 @@ The implementation splits startup into five application services. `IStartService
 
 `GameStateMachine` is pure Application logic: it reads the frozen settings snapshot and the server time and returns the next round, phase and deadline or a `RoundsExhausted` signal. `PhaseTimerProcessor` scans `Active`, unpaused games whose deadline has passed, calls `GameCommandRunner.ExecuteSystemAsync` with the observed `StateVersion`, and applies the transition under the game lock. `PhaseTimerWorker` only supplies the one-second loop and the scope.
 
-Player actions use `GameCommandRunner.ExecuteGameActionAsync`. The `GameActionGuard` runs inside the serialized transaction and checks account, membership, role, active status, pause, round, phase, deadline and expected version. `StatementService`, `QuestionService` and `AnswerService` add their quota checks and write `PublicActionAdded`. `ClueReleaseService` creates `ClueRecipients` only for active eligible players and writes public or per-user `ClueReleased` events. The state builders require a recipient row for every released private clue. The timer calls `IAccusationOutcomeService` when it leaves Accusation; Task 2 supplies the vote, arrest and finalization logic.
+Player actions use `GameCommandRunner.ExecuteGameActionAsync`. The `GameActionGuard` runs inside the serialized transaction and checks account, membership, role, active status, pause, round, phase, deadline and expected version. `StatementService`, `QuestionService` and `AnswerService` add their quota checks and write `PublicActionAdded`. `ClueReleaseService` creates `ClueRecipients` only for active eligible players and writes public or per-user `ClueReleased` events. The state builders require a recipient row for every released private clue. The timer calls `IAccusationOutcomeService` when it leaves Accusation; `IAccusationOutcomeService` resolves the vote, the arrest and the final scores.
 
 ## Existing design assets
 

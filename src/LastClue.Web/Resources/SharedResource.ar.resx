@@ -436,6 +436,9 @@
   <data name="Round {0} wrong arrest" xml:space="preserve">
     <value>قبض خاطئ في الجولة {0}</value>
   </data>
+  <data name="Round {0}: {1}" xml:space="preserve">
+    <value>الجولة {0}: {1}</value>
+  </data>
   <data name="Scores" xml:space="preserve">
     <value>النقاط</value>
   </data>

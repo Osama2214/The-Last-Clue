@@ -40,6 +40,7 @@ public sealed record LeaderboardDto(
     DateTime? WeekEnd,
     IReadOnlyList<LeaderboardRowDto> Rows);
 
+/// <summary>A player's own profile and completed-game history.</summary>
 public interface IProfileService
 {
     /// <summary>The caller's own progress: points from completed games, rank and achievements.</summary>
@@ -50,6 +51,7 @@ public interface IProfileService
         string userId, int page, int pageSize, CancellationToken cancellationToken = default);
 }
 
+/// <summary>The weekly and overall leaderboards built from completed games.</summary>
 public interface ILeaderboardService
 {
     Task<LeaderboardDto> GetAsync(string period, CancellationToken cancellationToken = default);

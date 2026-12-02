@@ -24,6 +24,13 @@ let hub = null;
 let pollTimer = null;
 const seenEvents = new Set();
 
+// The connection label carries the state as text and as data-state, so tests and styles do not depend on the language.
+function showHubState(state) {
+    if (!hubState) return;
+    hubState.textContent = t({ connecting: "Connecting…", reconnecting: "Reconnecting…", live: "Live", offline: "Offline" }[state]);
+    hubState.dataset.state = state;
+}
+
 function normalizeLobby(value) {
     const members = (value.members || []).map(member => ({
         userId: member.userId,
@@ -287,17 +294,17 @@ async function startGame() {
 async function connectHub() {
     if (!roomId || typeof createGameConnection !== "function") return;
     hub = createGameConnection();
-    if (hubState) hubState.textContent = t("Connecting…");
+    showHubState("connecting");
 
     hub.onReconnecting(() => {
-        if (hubState) hubState.textContent = t("Reconnecting…");
+        showHubState("reconnecting");
     });
     hub.onReconnected(async () => {
-        if (hubState) hubState.textContent = t("Live");
+        showHubState("live");
         await reloadRoom();
     });
     hub.onClose(() => {
-        if (hubState) hubState.textContent = t("Offline");
+        showHubState("offline");
     });
 
     hub.on("LobbyUpdated", envelope => {
@@ -337,9 +344,9 @@ async function connectHub() {
     try {
         await hub.start();
         await hub.joinRoom(roomId);
-        if (hubState) hubState.textContent = t("Live");
+        showHubState("live");
     } catch {
-        if (hubState) hubState.textContent = t("Offline");
+        showHubState("offline");
     }
 }
 

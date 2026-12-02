@@ -51,6 +51,13 @@ let lastStatementsJson = "";
 let lastQuestionsJson = "";
 const seenEvents = new Set();
 
+// The connection label carries the state as text and as data-state, so tests and styles do not depend on the language.
+function showHubState(state) {
+    if (!hubLabel) return;
+    hubLabel.textContent = t({ connecting: "Connecting…", reconnecting: "Reconnecting…", live: "Live", offline: "Offline" }[state]);
+    hubLabel.dataset.state = state;
+}
+
 function setStatus(message) {
     statusMessage = message;
     if (statusLabel) statusLabel.textContent = message;
@@ -84,6 +91,17 @@ function setGameplayDisabled(disabled) {
             control.disabled = disabled;
         });
     }
+}
+
+// Screen readers hear each new phase once, without focus moving away from what the player is doing.
+let announcedPhase = "";
+function announcePhase(nextState) {
+    const announcer = document.querySelector("[data-testid='game-announcer']");
+    if (!announcer || nextState.status !== "Active" || !nextState.phase) return;
+    const key = (nextState.round || 1) + ":" + nextState.phase;
+    if (key === announcedPhase) return;
+    announcedPhase = key;
+    announcer.textContent = t("Round {0}: {1}", nextState.round || 1, t(nextState.phase));
 }
 
 function textElement(tag, className, text) {
@@ -671,6 +689,7 @@ function render(nextState) {
     deadlineAt = Number.isFinite(parsedDeadline) ? parsedDeadline : 0;
 
     if (roundLabel) roundLabel.textContent = t("Round {0}", state.round || 1);
+    announcePhase(state);
     if (phaseLabel) phaseLabel.textContent = t(state.phase || "");
     if (briefingLabel) briefingLabel.textContent = state.briefing || "";
     if (accusationsLabel) {
@@ -777,23 +796,23 @@ function handleEvent(envelope) {
 async function connectHub() {
     if (!gameId || typeof createGameConnection !== "function") return;
     hub = createGameConnection();
-    if (hubLabel) hubLabel.textContent = t("Connecting…");
+    showHubState("connecting");
 
     hub.onReconnecting(() => {
         hubReconnecting = true;
-        if (hubLabel) hubLabel.textContent = t("Reconnecting…");
+        showHubState("reconnecting");
         setGameplayDisabled(true);
         updateReconnectBanner(state);
     });
     hub.onReconnected(async () => {
         hubReconnecting = false;
-        if (hubLabel) hubLabel.textContent = t("Live");
+        showHubState("live");
         await loadState();
         updateReconnectBanner(state);
     });
     hub.onClose(() => {
         hubReconnecting = true;
-        if (hubLabel) hubLabel.textContent = t("Offline");
+        showHubState("offline");
         setGameplayDisabled(true);
         updateReconnectBanner(state);
     });
@@ -818,9 +837,9 @@ async function connectHub() {
     try {
         await hub.start();
         await hub.joinGame(gameId);
-        if (hubLabel) hubLabel.textContent = t("Live");
+        showHubState("live");
     } catch {
-        if (hubLabel) hubLabel.textContent = t("Offline");
+        showHubState("offline");
     }
 }
 
