@@ -16,7 +16,7 @@
             <span class="game__timer" data-testid="game-timer" dir="ltr">--:--</span>
             <span data-testid="accusations-remaining"></span>
             <span class="game__spectator-badge" data-testid="spectator-badge" hidden></span>
-            <span class="game__hub" data-testid="game-hub-state" data-state="connecting">@T["Connecting…"]</span>
+            <span class="game__hub" data-testid="game-hub-state" data-state="connecting" role="status" aria-live="polite">@T["Connecting…"]</span>
             <button type="button" class="game__button game__button--leave" data-testid="leave-button"
                     data-bs-toggle="modal" data-bs-target="#leave-modal">@T["Leave game"]</button>
         </p>
@@ -25,6 +25,7 @@
             @T["Reconnecting… phase time paused."]
         </p>
         <p class="game__error" data-testid="game-error" role="alert" hidden></p>
+        <p class="visually-hidden" data-testid="game-announcer" role="status" aria-live="polite"></p>
     </header>
 
     <div class="game__layout">

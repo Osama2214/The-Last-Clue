@@ -3,6 +3,7 @@ using LastClue.Application.Domain;
 
 namespace LastClue.Application.Interfaces;
 
+/// <summary>Persists case families, versions, variants and the case snapshot a game is played with.</summary>
 public interface ICaseRepository
 {
     /// <summary>Loads validated variants from active templates and published versions for internal game startup.</summary>

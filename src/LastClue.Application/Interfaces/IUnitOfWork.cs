@@ -1,5 +1,6 @@
 namespace LastClue.Application.Interfaces;
 
+/// <summary>Saves the tracked changes of one command and controls its database transaction.</summary>
 public interface IUnitOfWork
 {
     /// <summary>Starts a transaction shared by the repositories in this scope.</summary>

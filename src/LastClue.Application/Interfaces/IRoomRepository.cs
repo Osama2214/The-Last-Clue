@@ -2,6 +2,7 @@ using LastClue.Application.Domain;
 
 namespace LastClue.Application.Interfaces;
 
+/// <summary>Persists rooms and their members.</summary>
 public interface IRoomRepository
 {
     /// <summary>Loads a tracked room and its memberships by its join code.</summary>

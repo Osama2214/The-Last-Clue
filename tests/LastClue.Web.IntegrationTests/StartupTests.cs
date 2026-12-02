@@ -306,6 +306,89 @@ public sealed class StartupTests(StartupTestDatabase database) : IClassFixture<S
         await db.AdminAudit.Where(entry => entry.Action == "case-library-bootstrap").ExecuteDeleteAsync();
     }
 
+    /// <summary>
+    /// P2-T5-06 (T03) — compares every response and stored event with the real secret texts:
+    /// other players' scripts, unreleased clues and the solution never reach the wrong audience.
+    /// </summary>
+    [SqlServerFact]
+    public async Task No_audience_receives_another_players_secrets_over_rest_or_events()
+    {
+        await EnsureBootstrappedAsync();
+        var room = await CreateReadyRoomAsync(5, "ar");
+        var start = await StartAndProcessAsync(room);
+        var (game, gameCase, players) = await LoadGameAsync(start.GameId);
+        Assert.NotNull(gameCase);
+        var solution = JsonDocument.Parse(gameCase.PayloadJson).RootElement.GetProperty("solution").GetString()!;
+        var hiddenClues = game.Clues.Where(clue => clue.ReleasedAt is null).Select(clue => clue.Body).ToArray();
+        Assert.NotEmpty(hiddenClues);
+
+        foreach (var player in players)
+        {
+            var client = room.ClientByUserId[player.UserId];
+            var state = Text(await client.GetStringAsync($"/api/v1/games/{start.GameId}/state"));
+            foreach (var other in players.Where(other => other.UserId != player.UserId && other.PrivateScript.Length > 0))
+                Assert.DoesNotContain(other.PrivateScript, state, StringComparison.Ordinal);
+            // The criminal may read the solution, which quotes the evidence, so look past it.
+            var withoutSolution = player.Role == GameRole.Criminal ? state.Replace(solution, "", StringComparison.Ordinal) : state;
+            foreach (var clue in hiddenClues)
+                Assert.DoesNotContain(clue, withoutSolution, StringComparison.Ordinal);
+            if (player.Role != GameRole.Criminal)
+                Assert.DoesNotContain(solution, state, StringComparison.Ordinal);
+
+            // The result, with the solution, opens only after the game ends.
+            using var result = await client.GetAsync($"/api/v1/games/{start.GameId}/result");
+            Assert.NotEqual(HttpStatusCode.OK, result.StatusCode);
+        }
+
+        // A player from another room and a signed-in stranger see nothing of this game.
+        var otherRoom = await CreateReadyRoomAsync(4, "en", ready: false);
+        foreach (var client in new[] { otherRoom.HostClient, await StrangerAsync() })
+        {
+            foreach (var path in new[] { "state", "result" })
+            {
+                using var response = await client.GetAsync($"/api/v1/games/{start.GameId}/{path}");
+                Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            }
+        }
+
+        // Public events go to every member, so they may carry no private text at all.
+        await using var scope = database.CreateScope();
+        var events = await scope.ServiceProvider.GetRequiredService<AppDbContext>().OutboxMessages.AsNoTracking()
+            .Where(message => message.GameId == start.GameId || message.RoomId == room.RoomId).ToListAsync();
+        Assert.NotEmpty(events);
+        foreach (var message in events.Where(message => message.Audience == OutboxAudience.Public))
+        {
+            foreach (var secret in players.Select(player => player.PrivateScript).Where(text => text.Length > 0).Concat(hiddenClues).Append(solution))
+                Assert.DoesNotContain(secret, Text(message.PayloadJson), StringComparison.Ordinal);
+        }
+
+        // JSON escapes non-ASCII text, so compare against the decoded string values.
+        static string Text(string json)
+        {
+            var values = new List<string>();
+            Collect(JsonDocument.Parse(json).RootElement);
+            return string.Join(Environment.NewLine, values);
+
+            void Collect(JsonElement element)
+            {
+                switch (element.ValueKind)
+                {
+                    case JsonValueKind.String: values.Add(element.GetString()!); break;
+                    case JsonValueKind.Object: foreach (var property in element.EnumerateObject()) Collect(property.Value); break;
+                    case JsonValueKind.Array: foreach (var item in element.EnumerateArray()) Collect(item); break;
+                }
+            }
+        }
+
+        async Task<HttpClient> StrangerAsync()
+        {
+            var stranger = await database.CreateUserAsync("Stranger");
+            var client = database.CreateClient();
+            await database.SignInAsync(client, stranger.Email!);
+            return client;
+        }
+    }
+
     private async Task<ReadyRoom> CreateReadyRoomAsync(int players, string language, bool ready = true)
     {
         var clients = new List<HttpClient>();

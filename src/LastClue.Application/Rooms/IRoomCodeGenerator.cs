@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 
 namespace LastClue.Application.Rooms;
 
+/// <summary>Generates the short code players type to join a room.</summary>
 public interface IRoomCodeGenerator
 {
     string Generate(int length);

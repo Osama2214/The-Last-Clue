@@ -2,6 +2,7 @@ using LastClue.Application.Domain;
 
 namespace LastClue.Application.Interfaces;
 
+/// <summary>Persists final score entries and the score events held until a game is finalized.</summary>
 public interface IScoreRepository
 {
     /// <summary>Reads a player's stored finalized score total.</summary>

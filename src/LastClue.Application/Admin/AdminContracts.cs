@@ -23,6 +23,7 @@ public sealed record AdminAuditDto(
     DateTime OccurredAt,
     string SafeDetailsJson);
 
+/// <summary>Lists accounts for the admin pages and blocks or unblocks them.</summary>
 public interface IAdminUserService
 {
     Task<PagedResult<AdminUserDto>> ListAsync(int page, int pageSize, CancellationToken cancellationToken = default);
@@ -47,6 +48,7 @@ public interface IAdminGameMonitor
         string? status, int page, int pageSize, CancellationToken cancellationToken = default);
 }
 
+/// <summary>Reads the current game settings and publishes new versions.</summary>
 public interface IAdminSettingsService
 {
     Task<AdminSettingsDto> GetCurrentAsync(CancellationToken cancellationToken = default);

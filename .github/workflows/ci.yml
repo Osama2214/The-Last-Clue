@@ -56,7 +56,13 @@ jobs:
         if: ${{ !cancelled() && hashFiles('TestResults/**/coverage.cobertura.xml') != '' }}
         run: |
           dotnet tool restore
-          dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-targetdir:Coverage" "-assemblyfilters:+LastClue.Application" "-reporttypes:Html"
+          dotnet reportgenerator "-reports:TestResults/**/coverage.cobertura.xml" "-targetdir:Coverage" "-assemblyfilters:+LastClue.Application" "-reporttypes:Html;JsonSummary;MarkdownSummary"
+          cat Coverage/Summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Application coverage gate
+        # P2-T5-05: the Application assembly must keep at least 70% line coverage.
+        if: ${{ !cancelled() && hashFiles('Coverage/Summary.json') != '' }}
+        run: |
+          python3 -c 'import json, sys; c = json.load(open("Coverage/Summary.json"))["summary"]["linecoverage"]; print(f"Application line coverage: {c}%"); sys.exit(0 if c >= 70 else f"Application line coverage {c}% is below 70%")'
       - name: Stop test database
         if: always()
         run: docker stop last-clue-ci-sql || true

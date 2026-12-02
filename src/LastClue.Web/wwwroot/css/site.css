@@ -2,7 +2,7 @@
 html { font-size: 16px; }
 body { color: var(--navy); background: #fff; }
 a { color: var(--primary); }
-a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
 .btn-primary { --bs-btn-bg: var(--primary); --bs-btn-border-color: var(--primary); }
 .btn-outline-primary { --bs-btn-color: var(--primary); --bs-btn-border-color: var(--primary); }
 .game-introduction { max-width: 48rem; padding-block: 2rem; }
@@ -21,3 +21,6 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .coverage-valid { background: #e3f4e8; }
 .coverage-invalid { background: #fbe3e3; color: var(--error); }
 .coverage-unchecked { background: #fff6dd; }
+/* Long player names and messages wrap instead of widening the page. */
+.progress-page h1, .progress-page td, .field-error, .account-panel { overflow-wrap: anywhere; }
+.progress-page .d-flex > * { min-width: 0; }

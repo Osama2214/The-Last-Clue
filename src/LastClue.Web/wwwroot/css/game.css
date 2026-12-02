@@ -227,6 +227,8 @@
 
 .game__form {
     display: grid;
+    /* minmax(0, ...) lets a select holding a long player name shrink to the panel width. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
     border: 1px solid color-mix(in srgb, var(--navy) 14%, transparent);
     border-radius: 0.6rem;
@@ -249,6 +251,7 @@
 .game__textarea,
 .game__select {
     width: 100%;
+    min-inline-size: 0;
     box-sizing: border-box;
     border: 1px solid color-mix(in srgb, var(--navy) 35%, transparent);
     border-radius: 0.45rem;
@@ -283,7 +286,7 @@
 .game__button:focus-visible,
 .game__textarea:focus-visible,
 .game__select:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--primary) 45%, transparent);
+    outline: 3px solid var(--primary);
     outline-offset: 2px;
 }
 
@@ -456,6 +459,7 @@
 
 .result__table th,
 .result__table td {
+    overflow-wrap: anywhere;
     border-bottom: 1px solid color-mix(in srgb, var(--navy) 12%, transparent);
     padding: 0.55rem 0.65rem;
     text-align: start;
