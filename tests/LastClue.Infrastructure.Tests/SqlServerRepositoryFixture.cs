@@ -1,3 +1,4 @@
+using LastClue.Application.Gameplay;
 using LastClue.Infrastructure.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,8 @@ public sealed class SqlServerRepositoryFixture : IAsyncLifetime
     public const string ConnectionVariable = "LAST_CLUE_TEST_SQLSERVER";
     private ServiceProvider? _services;
 
+    public FakeClock Clock { get; } = new();
+
     public AsyncServiceScope CreateScope() =>
         (_services ?? throw new InvalidOperationException("SQL Server fixture is unavailable.")).CreateAsyncScope();
 
@@ -34,7 +37,9 @@ public sealed class SqlServerRepositoryFixture : IAsyncLifetime
         };
         var services = new ServiceCollection();
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connection.ConnectionString));
+        services.AddLogging();
         services.AddInfrastructure();
+        services.AddSingleton<IClock>(Clock);
         _services = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
 
         await using var scope = CreateScope();

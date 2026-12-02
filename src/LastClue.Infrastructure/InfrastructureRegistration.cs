@@ -1,11 +1,12 @@
 using LastClue.Application.Cases;
 using LastClue.Application.Commands;
 using LastClue.Application.GameState;
+using LastClue.Application.Gameplay;
 using LastClue.Application.Interfaces;
 using LastClue.Application.Rooms;
 using LastClue.Infrastructure.Cases;
+using LastClue.Infrastructure.Gameplay;
 using LastClue.Infrastructure.Outbox;
-using LastClue.Infrastructure.Progression;
 using LastClue.Infrastructure.Rooms;
 using LastClue.Infrastructure.Repositories;
 using LastClue.Infrastructure.Persistence;
@@ -20,7 +21,9 @@ public static class InfrastructureRegistration
     {
         services.AddScoped<DbSeeder>();
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<GameCommandRunner>();
+        services.AddScoped<GameActionGuard>();
         services.AddScoped<IActionReceiptService, ActionReceiptService>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IRoomRepository, RoomRepository>();
@@ -32,9 +35,10 @@ public static class InfrastructureRegistration
         services.AddScoped<IGameRepository, GameRepository>();
         services.AddScoped<ICaseRepository, CaseRepository>();
         services.AddScoped<IScoreRepository, ScoreRepository>();
-        services.AddScoped<IAchievementService, AchievementService>();
+        services.AddScoped<IAchievementRepository, AchievementRepository>();
         services.AddScoped<IAdminRepository, AdminRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<LastClue.Application.Security.IGameAuthorization, LastClue.Application.Security.GameAuthorization>();
         services.AddScoped<IOutboxWriter, OutboxWriter>();
 
         services.AddSingleton<CaseValidator>();
@@ -49,6 +53,25 @@ public static class InfrastructureRegistration
         services.AddScoped<IGenerationJobProcessor, GenerationJobProcessor>();
         services.AddScoped<IActivationService, ActivationService>();
         services.AddScoped<IGameStateService, GameStateService>();
+        services.AddScoped<IStatementService, StatementService>();
+        services.AddScoped<IQuestionService, QuestionService>();
+        services.AddScoped<IAnswerService, AnswerService>();
+        services.AddScoped<IClueReleaseService, ClueReleaseService>();
+        services.AddScoped<GameRoomCompletion>();
+        services.AddScoped<IVoteService, VoteService>();
+        services.AddScoped<AccusationResolutionService>();
+        services.AddScoped<IAccusationResolutionService>(services =>
+            services.GetRequiredService<AccusationResolutionService>());
+        services.AddScoped<IAccusationOutcomeService>(services =>
+            services.GetRequiredService<AccusationResolutionService>());
+        services.AddScoped<IFinalizationService, FinalizationService>();
+        services.AddScoped<IGameCancellationService, GameCancellationService>();
+        services.AddScoped<IDepartureService, DepartureService>();
+        services.AddScoped<IGamePresenceService, GamePresenceService>();
+        services.AddScoped<IRecoveryService, RecoveryService>();
+        services.AddScoped<IAchievementService, AchievementService>();
+        services.AddScoped<IResultService, ResultService>();
+        services.AddScoped<IPhaseTimerProcessor, PhaseTimerProcessor>();
         return services;
     }
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using LastClue.Application.Domain;
 using LastClue.Application.Exceptions;
+using LastClue.Application.Gameplay;
 using LastClue.Application.Interfaces;
 
 namespace LastClue.Application.Commands;
@@ -12,44 +13,90 @@ public sealed record GameCommandChange(GameCommandResponse Response, IReadOnlyLi
 public sealed record GameStartChange(Guid GameId, GameCommandResponse Response);
 
 public sealed class GameCommandRunner(
-    IUnitOfWork unitOfWork, IGameRepository games, IActionReceiptService receipts, TimeProvider clock)
+    IUnitOfWork unitOfWork, IGameRepository games, IActionReceiptService receipts, IClock clock)
 {
     private const int MaxRetries = 2;
 
-    /// <summary>Runs one game change. Authorize must check current access on both new and replayed requests.</summary>
+    /// <summary>
+    /// Runs one idempotent game change with the strict version rule. Use this for commands
+    /// whose caller observed an exact version, including timer-driven transitions.
+    /// </summary>
     public Task<GameCommandResponse> ExecuteGameAsync(
         GameCommandRequest request,
         Func<Game, CancellationToken, Task> authorize,
         Func<Game, DateTime, long, CancellationToken, Task<GameCommandChange>> apply,
+        CancellationToken cancellationToken = default) =>
+        ExecuteCoreAsync(request, authorize, null, requireExactVersion: true, apply, cancellationToken);
+
+    /// <summary>
+    /// Runs one player action. The guard runs inside the same serialized transaction after
+    /// the replay check and may accept an older version when the requested round and phase
+    /// still match. A replayed idempotency key returns the saved authorized response and
+    /// never applies the action again.
+    /// </summary>
+    public Task<GameCommandResponse> ExecuteGameActionAsync(
+        GameCommandRequest request,
+        Func<Game, CancellationToken, Task> authorize,
+        Func<Game, DateTime, CancellationToken, Task> guard,
+        Func<Game, DateTime, long, CancellationToken, Task<GameCommandChange>> apply,
+        CancellationToken cancellationToken = default) =>
+        ExecuteCoreAsync(request, authorize, guard ?? throw new ArgumentNullException(nameof(guard)),
+            requireExactVersion: false, apply, cancellationToken);
+
+    /// <summary>
+    /// Runs one system transition (the phase timer) without an idempotency receipt. The
+    /// caller supplies the exact version it observed; a newer version is a conflict and the
+    /// transition is skipped.
+    /// </summary>
+    public async Task<GameCommandResponse> ExecuteSystemAsync(
+        Guid gameId,
+        long expectedVersion,
+        string operation,
+        Func<Game, DateTime, long, CancellationToken, Task<GameCommandChange>> apply,
         CancellationToken cancellationToken = default)
     {
-        var gameId = request.GameId ?? throw new ArgumentException("A game command requires a game ID.", nameof(request));
+        ArgumentException.ThrowIfNullOrWhiteSpace(operation);
+        ArgumentNullException.ThrowIfNull(apply);
 
-        return ExecuteAsync(request, async (saved, token) =>
+        for (var attempt = 0; ; attempt++)
         {
-            var game = await games.GetGameForUpdateAsync(gameId, token) ?? throw new NotFoundException();
-            await authorize(game, token);
-            if (saved is not null)
-                return (gameId, ReadResponse(saved));
-
-            if (game.StateVersion != request.ExpectedVersion)
-                throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
-
-            var nextVersion = checked(game.StateVersion + 1);
-            var now = clock.GetUtcNow().UtcDateTime;
-            var change = await apply(game, now, nextVersion, token);
-            game.StateVersion = nextVersion;
-            foreach (var message in change.Events)
+            await unitOfWork.BeginTransactionAsync(cancellationToken);
+            try
             {
-                message.RoomId = null;
-                message.GameId = game.Id;
-                message.StateVersion = nextVersion;
-                message.CreatedAt = now;
-                games.AddOutboxMessage(message);
-            }
+                var game = await games.GetGameForUpdateAsync(gameId, cancellationToken)
+                    ?? throw new NotFoundException();
+                if (game.StateVersion != expectedVersion)
+                {
+                    throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
+                }
 
-            return (gameId, change.Response);
-        }, cancellationToken);
+                var now = clock.UtcNow;
+                var nextVersion = checked(game.StateVersion + 1);
+                var change = await apply(game, now, nextVersion, cancellationToken);
+                game.StateVersion = nextVersion;
+                foreach (var message in change.Events)
+                {
+                    message.RoomId = null;
+                    message.GameId = game.Id;
+                    message.StateVersion = nextVersion;
+                    message.CreatedAt = now;
+                    games.AddOutboxMessage(message);
+                }
+
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+                await unitOfWork.CommitAsync(cancellationToken);
+                return change.Response;
+            }
+            catch (ConcurrencyConflictException) when (attempt < MaxRetries)
+            {
+                await unitOfWork.RollbackAsync(CancellationToken.None);
+            }
+            catch
+            {
+                await unitOfWork.RollbackAsync(CancellationToken.None);
+                throw;
+            }
+        }
     }
 
     /// <summary>Runs room startup writes. The handler locks the room, rechecks start rules and stages the game and events.</summary>
@@ -68,11 +115,51 @@ public sealed class GameCommandRunner(
             if (saved is not null)
                 return (saved.GameId, ReadResponse(saved));
 
-            var change = await start(clock.GetUtcNow().UtcDateTime, token);
+            var change = await start(clock.UtcNow, token);
             if (change.GameId == Guid.Empty)
                 throw new InvalidOperationException("A start command must return its new game ID.");
 
             return (change.GameId, change.Response);
+        }, cancellationToken);
+    }
+
+    private Task<GameCommandResponse> ExecuteCoreAsync(
+        GameCommandRequest request,
+        Func<Game, CancellationToken, Task> authorize,
+        Func<Game, DateTime, CancellationToken, Task>? guard,
+        bool requireExactVersion,
+        Func<Game, DateTime, long, CancellationToken, Task<GameCommandChange>> apply,
+        CancellationToken cancellationToken)
+    {
+        var gameId = request.GameId ?? throw new ArgumentException("A game command requires a game ID.", nameof(request));
+
+        return ExecuteAsync(request, async (saved, token) =>
+        {
+            var game = await games.GetGameForUpdateAsync(gameId, token) ?? throw new NotFoundException();
+            await authorize(game, token);
+            if (saved is not null)
+                return (gameId, ReadResponse(saved));
+
+            var now = clock.UtcNow;
+            if (requireExactVersion && game.StateVersion != request.ExpectedVersion)
+                throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
+
+            if (guard is not null)
+                await guard(game, now, token);
+
+            var nextVersion = checked(game.StateVersion + 1);
+            var change = await apply(game, now, nextVersion, token);
+            game.StateVersion = nextVersion;
+            foreach (var message in change.Events)
+            {
+                message.RoomId = null;
+                message.GameId = game.Id;
+                message.StateVersion = nextVersion;
+                message.CreatedAt = now;
+                games.AddOutboxMessage(message);
+            }
+
+            return (gameId, change.Response);
         }, cancellationToken);
     }
 
@@ -101,7 +188,7 @@ public sealed class GameCommandRunner(
                         GameId = result.GameId,
                         PayloadHash = request.PayloadHash,
                         ResponseJson = JsonSerializer.Serialize(result.Response),
-                        CreatedAt = clock.GetUtcNow().UtcDateTime
+                        CreatedAt = clock.UtcNow
                     });
                     await unitOfWork.SaveChangesAsync(cancellationToken);
                 }

@@ -95,6 +95,87 @@ public sealed class GameStateDtoTests
         Assert.DoesNotContain("\"isCriminal\"", json, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public void Arrested_player_keeps_only_their_own_script_and_clues()
+    {
+        var data = Data();
+        var viewer = data.Game.Players.First(p => p.IsArrested);
+        var ownClue = new GameClue
+        {
+            Id = Guid.NewGuid(), GameId = data.Game.Id, ClueKey = "technician-clue", Round = 1,
+            Audience = ClueAudience.Character, CharacterKey = "technician", Body = "technician body", ReleasedAt = Now
+        };
+        data.Game.Clues.Add(ownClue);
+        data = data with
+        {
+            Recipients = data.Recipients
+                .Append(new ClueRecipient { GameId = data.Game.Id, ClueId = ownClue.Id, UserId = viewer.UserId, AvailableAt = Now })
+                .ToArray()
+        };
+
+        var json = Serialize(new StateViewBuilder().BuildSpectator(data, viewer, Now));
+
+        Assert.Contains("\"script\":\"tech script\"", json);
+        Assert.Contains("\"key\":\"technician-clue\"", json);
+        Assert.Contains("\"key\":\"public-clue\"", json);
+        Assert.DoesNotContain("\"key\":\"detective-clue\"", json);
+        Assert.DoesNotContain("\"key\":\"curator-clue\"", json);
+        Assert.DoesNotContain("\"key\":\"criminal-clue\"", json);
+        Assert.DoesNotContain("innocent script", json);
+        Assert.DoesNotContain("criminal script", json);
+        Assert.DoesNotContain("\"solution\"", json, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Inactive_spectator_has_no_private_view()
+    {
+        var data = Data();
+        var viewer = data.Game.Players.First(p => p.UserId == "user-3");
+        viewer.IsActive = false;
+
+        var json = Serialize(new StateViewBuilder().BuildSpectator(data, viewer, Now));
+
+        Assert.Contains("\"myPrivateView\":null", json);
+        Assert.DoesNotContain("\"key\":\"curator-clue\"", json);
+        Assert.DoesNotContain("innocent script", json);
+    }
+
+    [Fact]
+    public void A_released_private_clue_without_a_recipient_row_is_hidden()
+    {
+        var data = Data();
+        var withoutRecipients = data with { Recipients = Array.Empty<ClueRecipient>() };
+        var viewer = data.Game.Players.First(p => p.CharacterKey == "curator");
+        var json = Serialize(new StateViewBuilder().BuildSuspect(withoutRecipients, viewer, Now));
+
+        Assert.DoesNotContain("\"key\":\"curator-clue\"", json);
+        Assert.Contains("\"key\":\"public-clue\"", json);
+    }
+
+    [Fact]
+    public void A_question_is_marked_unanswered_after_its_questioning_phase_ends()
+    {
+        var data = Data();
+        data.Game.Round = 2;
+        data.Game.Phase = Phase.ClueRelease;
+        data.Game.Questions.Add(new Question
+        {
+            Id = Guid.NewGuid(),
+            GameId = data.Game.Id,
+            Round = 2,
+            DetectiveId = "user-1",
+            TargetId = "user-3",
+            Slot = 1,
+            Text = "Where were you?",
+            AnswerText = null,
+            AskedAt = Now
+        });
+
+        var json = Serialize(new StateViewBuilder().BuildPublic(data, Now));
+
+        Assert.Contains("\"isUnanswered\":true", json);
+    }
+
     private static GameStateData Data()
     {
         var game = new Game
@@ -138,26 +219,30 @@ public sealed class GameStateDtoTests
             GameId = game.Id, Round = 1, TargetId = "user-4", IsCriminal = false, ArrestedAt = Now
         });
 
-        game.Clues.Add(new GameClue
+        var publicClue = new GameClue
         {
             Id = Guid.NewGuid(), GameId = game.Id, ClueKey = "public-clue", Round = 1,
             Audience = ClueAudience.Public, CharacterKey = null, Body = "public body", ReleasedAt = Now
-        });
-        game.Clues.Add(new GameClue
+        };
+        var detectiveClue = new GameClue
         {
             Id = Guid.NewGuid(), GameId = game.Id, ClueKey = "detective-clue", Round = 2,
             Audience = ClueAudience.Detectives, CharacterKey = null, Body = "detective body", ReleasedAt = Now
-        });
-        game.Clues.Add(new GameClue
+        };
+        var curatorClue = new GameClue
         {
             Id = Guid.NewGuid(), GameId = game.Id, ClueKey = "curator-clue", Round = 2,
             Audience = ClueAudience.Character, CharacterKey = "curator", Body = "curator body", ReleasedAt = Now
-        });
-        game.Clues.Add(new GameClue
+        };
+        var criminalClue = new GameClue
         {
             Id = Guid.NewGuid(), GameId = game.Id, ClueKey = "criminal-clue", Round = 1,
             Audience = ClueAudience.Character, CharacterKey = "archivist", Body = "criminal body", ReleasedAt = Now
-        });
+        };
+        game.Clues.Add(publicClue);
+        game.Clues.Add(detectiveClue);
+        game.Clues.Add(curatorClue);
+        game.Clues.Add(criminalClue);
         game.Clues.Add(new GameClue
         {
             Id = Guid.NewGuid(), GameId = game.Id, ClueKey = "future-clue", Round = 3,
@@ -181,7 +266,14 @@ public sealed class GameStateDtoTests
             new UserSummary("user-4", "Technician Four", "seed-4", false)
         };
 
-        return new GameStateData(game, gameCase, "en", users);
+        var recipients = new[]
+        {
+            new ClueRecipient { GameId = game.Id, ClueId = detectiveClue.Id, UserId = "user-1", AvailableAt = Now },
+            new ClueRecipient { GameId = game.Id, ClueId = curatorClue.Id, UserId = "user-3", AvailableAt = Now },
+            new ClueRecipient { GameId = game.Id, ClueId = criminalClue.Id, UserId = "user-2", AvailableAt = Now }
+        };
+
+        return new GameStateData(game, gameCase, "en", users, recipients);
     }
 
     private static string Serialize<T>(T value) => JsonSerializer.Serialize(value, JsonOptions);

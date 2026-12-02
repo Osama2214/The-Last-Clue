@@ -50,7 +50,11 @@ internal sealed class GameStateService(
             .Select(user => new UserSummary(user.Id, user.DisplayName, user.AvatarSeed, user.IsBlocked))
             .ToListAsync(cancellationToken);
 
-        var data = new GameStateData(game, gameCase, language, users);
+        var recipients = await database.ClueRecipients.AsNoTracking()
+            .Where(recipient => recipient.GameId == gameId)
+            .ToListAsync(cancellationToken);
+
+        var data = new GameStateData(game, gameCase, language, users, recipients);
         var now = clock.GetUtcNow().UtcDateTime;
         var player = game.Players.SingleOrDefault(candidate => candidate.UserId == userId);
 

@@ -1,3 +1,4 @@
+using LastClue.Application.Gameplay;
 using LastClue.Web.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -18,7 +19,8 @@ namespace LastClue.Web.Realtime;
 internal sealed class OutboxDispatcher(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxDispatcher> logger,
-    IOptions<OutboxDispatcherOptions> options) : BackgroundService
+    IOptions<OutboxDispatcherOptions> options,
+    IRecoveryGate recoveryGate) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -50,6 +52,15 @@ internal sealed class OutboxDispatcher(
 
         var pollInterval = TimeSpan.FromMilliseconds(settings.PollIntervalMilliseconds);
         var retryDelay = pollInterval;
+        try
+        {
+            await recoveryGate.WaitAsync(stoppingToken);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            return;
+        }
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try

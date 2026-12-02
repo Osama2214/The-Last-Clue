@@ -525,6 +525,9 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
 
+                    b.Property<bool>("GraceFromRecovery")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime?>("GraceUntil")
                         .HasPrecision(3)
                         .HasColumnType("datetime2(3)");
@@ -541,6 +544,9 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                     b.Property<string>("PrivateScript")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("QuickReconnects")
+                        .HasColumnType("int");
 
                     b.Property<string>("Role")
                         .IsRequired()

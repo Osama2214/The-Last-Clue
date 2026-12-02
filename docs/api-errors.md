@@ -27,6 +27,7 @@ Failures under the `/api` path segment return JSON with `code`, a public `messag
 | ROOM_FULL | 409 | The room has reached capacity |
 | ALREADY_IN_ROOM | 409 | The account already belongs to a room |
 | REPLAY_MISMATCH | 409 | A request ID was reused with a different payload |
+| DUPLICATE | 409 | The action's per-round or per-question quota was already used |
 | PAYLOAD_TOO_LARGE | 413 | The request exceeds an accepted transport limit |
 | UNSUPPORTED_MEDIA_TYPE | 415 | The endpoint cannot accept the content type |
 | RATE_LIMITED | 429 | Requests exceed a limit; Retry-After is included when known |

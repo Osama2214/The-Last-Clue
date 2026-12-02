@@ -22,6 +22,11 @@ function createGameConnection() {
         }
     });
 
+    // Exposed for the browser test harness only; the game script uses the returned API.
+    if (typeof window !== "undefined") {
+        window.__lastClueHub = connection;
+    }
+
     return {
         start: () => connection.start(),
         stop: () => connection.stop(),

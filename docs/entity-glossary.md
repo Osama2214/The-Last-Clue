@@ -13,7 +13,7 @@
 | CaseVariant | A case revision adapted to one language and player count. |
 | GameCase | The private case snapshot used for a game. |
 | GameClue | A clue scheduled for release to a specific audience. |
-| ClueRecipient | A player granted access to a particular clue. |
+| ClueRecipient | A player granted access to a particular clue. Created at release time only for active eligible detectives or the named active character; state builders require the row for private clues. |
 | GenerationJob | A durable request to prepare a case for a game; stores the deadline, lease owner and AI/local load timings. |
 | Statement | A player's statement for one round. |
 | Question | A detective's question and its target-owned answer. |
