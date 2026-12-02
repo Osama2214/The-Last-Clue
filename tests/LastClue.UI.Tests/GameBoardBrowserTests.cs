@@ -76,7 +76,7 @@ public sealed class GameBoardBrowserTests : IClassFixture<BrowserApplication>, I
         if (suspect is null || detective is null)
             throw new InvalidOperationException("The game did not assign a suspect and a detective.");
 
-        suspect = await RefreshAsync(suspect);
+        suspect = await RefreshAsync(suspect, gameId);
         await Expect(suspect.Locator("[data-testid='statement-form']")).ToBeVisibleAsync(
             new() { Timeout = ExpectTimeoutMs });
         await suspect.Locator("[data-testid='statement-text']").FillAsync("I saw the curator near the case.");
@@ -87,7 +87,7 @@ public sealed class GameBoardBrowserTests : IClassFixture<BrowserApplication>, I
             "I saw the curator near the case.", new() { Timeout = ExpectTimeoutMs });
 
         await SetPhaseAsync(gameId, Phase.Questioning, DateTime.UtcNow.AddMinutes(5));
-        detective = await RefreshAsync(detective);
+        detective = await RefreshAsync(detective, gameId);
         await Expect(detective.Locator("[data-testid='question-form']")).ToBeVisibleAsync(
             new() { Timeout = ExpectTimeoutMs });
         await Expect(detective.Locator("[data-testid='question-target'] option")).ToHaveCountAsync(4,
@@ -106,12 +106,12 @@ public sealed class GameBoardBrowserTests : IClassFixture<BrowserApplication>, I
             await db.SaveChangesAsync();
         }
 
-        detective = await RefreshAsync(detective);
+        detective = await RefreshAsync(detective, gameId);
         await Expect(detective.Locator("[data-testid='public-clues']")).Not.ToBeEmptyAsync(
             new() { Timeout = ExpectTimeoutMs });
 
         await SetPhaseAsync(gameId, Phase.Accusation, DateTime.UtcNow.AddMinutes(5));
-        detective = await RefreshAsync(detective);
+        detective = await RefreshAsync(detective, gameId);
         await Expect(detective.Locator("[data-testid='accusations-remaining']")).ToContainTextAsync(
             "2 accusations left", new() { Timeout = ExpectTimeoutMs });
         await Expect(detective.Locator("[data-testid='question-form']")).ToHaveCountAsync(0,
@@ -179,10 +179,10 @@ public sealed class GameBoardBrowserTests : IClassFixture<BrowserApplication>, I
     // A reload drops the page's only game connection, and each player has one reconnect grace
     // per game. Open a fresh tab first, wait until it is live, then close the old one, so the
     // player never loses their last connection.
-    private static async Task<IPage> RefreshAsync(IPage page)
+    private async Task<IPage> RefreshAsync(IPage page, Guid gameId)
     {
         var fresh = await page.Context.NewPageAsync();
-        await fresh.GotoAsync(page.Url);
+        await fresh.GotoAsync(BaseUrl + "/games/" + gameId);
         await Expect(fresh.Locator("[data-testid='game-hub-state']")).ToHaveTextAsync("Live",
             new() { Timeout = ExpectTimeoutMs });
         await page.CloseAsync();

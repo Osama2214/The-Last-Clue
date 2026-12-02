@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using LastClue.Application.Exceptions;
 using LastClue.Application.Gameplay;
 using LastClue.Application.Rooms;
@@ -19,7 +20,7 @@ namespace LastClue.Web.Realtime;
 public sealed class GameHub(
     IRoomService rooms, LobbyPresence presence, AppDbContext database,
     IGameAuthorization gameAuthorization, IGamePresenceService gamePresence,
-    SignInManager<AppUser> signIn) : Hub
+    SignInManager<AppUser> signIn, ILogger<GameHub> logger) : Hub
 {
     private static readonly object SubscribedRoom = new();
     private static readonly object SubscribedGame = new();
@@ -104,26 +105,37 @@ public sealed class GameHub(
             Context.Items.TryGetValue(SubscribedRoom, out var currentRoom) && currentRoom is Guid roomId)
             presence.Disconnect(roomId, userId, Context.ConnectionId);
 
-        if (userId is not null
-            && Context.Items.TryGetValue(SubscribedGame, out var currentGame)
-            && currentGame is Guid gameId)
+        try
         {
-            await gamePresence.CloseAsync(gameId, userId, Context.ConnectionId, CancellationToken.None);
+            if (userId is not null
+                && Context.Items.TryGetValue(SubscribedGame, out var currentGame)
+                && currentGame is Guid gameId)
+            {
+                await gamePresence.CloseAsync(gameId, userId, Context.ConnectionId, CancellationToken.None);
+            }
+            else
+            {
+                // A connection can be torn down before its hub method completed, and a host restart
+                // clears Context.Items. The stored row is the authoritative fallback.
+                var connection = await database.PlayerConnections.AsNoTracking()
+                    .SingleOrDefaultAsync(candidate =>
+                        candidate.ConnectionId == Context.ConnectionId && candidate.ClosedAt == null,
+                        CancellationToken.None);
+                if (connection is not null)
+                    await gamePresence.CloseAsync(
+                        connection.GameId, connection.UserId, connection.ConnectionId, CancellationToken.None);
+            }
         }
-        else
+        catch (Exception closeError)
         {
-            // A connection can be torn down before its hub method completed, and a host restart
-            // clears Context.Items. The stored row is the authoritative fallback.
-            var connection = await database.PlayerConnections.AsNoTracking()
-                .SingleOrDefaultAsync(candidate =>
-                    candidate.ConnectionId == Context.ConnectionId && candidate.ClosedAt == null,
-                    CancellationToken.None);
-            if (connection is not null)
-                await gamePresence.CloseAsync(
-                    connection.GameId, connection.UserId, connection.ConnectionId, CancellationToken.None);
+            // Never let a presence failure skip the base cleanup; log it so it is visible.
+            logger.LogError(closeError,
+                "Closing game connection {ConnectionId} failed.", Context.ConnectionId);
         }
-
-        await base.OnDisconnectedAsync(exception);
+        finally
+        {
+            await base.OnDisconnectedAsync(exception);
+        }
     }
 
     private async Task<string> GetUserIdAsync()

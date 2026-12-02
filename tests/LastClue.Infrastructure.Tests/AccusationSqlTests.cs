@@ -410,6 +410,12 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
                 .GetAsync(game.GameId, game.Detective1Id));
         Assert.Equal(0, cancelledResult.ScoreEffect);
         Assert.Equal(CancellationReasons.EssentialPlayerDeparted, cancelledResult.CancellationReason);
+        // A cancelled game never reveals who the criminal was.
+        Assert.All(cancelledResult.Players, player =>
+        {
+            Assert.Equal(string.Empty, player.Role);
+            Assert.Null(player.CharacterKey);
+        });
     }
 
     [SqlServerFact]

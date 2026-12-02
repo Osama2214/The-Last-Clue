@@ -42,6 +42,13 @@ internal sealed class ResultService(
 
         if (game.Status == GameStatus.Cancelled)
         {
+            // A cancelled game never reveals the solution, so hide every role and character and
+            // order by name instead of by role.
+            var hidden = players
+                .Select(entry => entry with { Role = string.Empty, CharacterKey = null })
+                .OrderBy(entry => entry.Name ?? entry.UserId, StringComparer.Ordinal)
+                .ThenBy(entry => entry.UserId, StringComparer.Ordinal)
+                .ToArray();
             return new CancelledResultDto(
                 game.Id,
                 game.RoomId,
@@ -49,7 +56,7 @@ internal sealed class ResultService(
                 game.CancellationReason ?? "The game was cancelled.",
                 game.CompletedAt,
                 0,
-                players);
+                hidden);
         }
 
         var gameCase = await database.GameCases.AsNoTracking()

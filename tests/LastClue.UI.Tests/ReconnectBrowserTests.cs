@@ -78,7 +78,7 @@ public sealed class ReconnectBrowserTests : IClassFixture<BrowserApplication>, I
         if (suspect is null)
             throw new InvalidOperationException("The game did not assign a suspect.");
 
-        suspect = await RefreshAsync(suspect);
+        suspect = await RefreshAsync(suspect, gameId);
         await Expect(suspect.Locator("[data-testid='statement-form']")).ToBeVisibleAsync(
             new() { Timeout = ExpectTimeoutMs });
 
@@ -168,10 +168,10 @@ public sealed class ReconnectBrowserTests : IClassFixture<BrowserApplication>, I
     // A reload drops the page's only game connection, and each player has one reconnect grace
     // per game. Open a fresh tab first, wait until it is live, then close the old one, so the
     // player never loses their last connection.
-    private static async Task<IPage> RefreshAsync(IPage page)
+    private async Task<IPage> RefreshAsync(IPage page, Guid gameId)
     {
         var fresh = await page.Context.NewPageAsync();
-        await fresh.GotoAsync(page.Url);
+        await fresh.GotoAsync(BaseUrl + "/games/" + gameId);
         await Expect(fresh.Locator("[data-testid='game-hub-state']")).ToHaveTextAsync("Live",
             new() { Timeout = ExpectTimeoutMs });
         await page.CloseAsync();

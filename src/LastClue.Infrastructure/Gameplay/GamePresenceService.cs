@@ -213,7 +213,6 @@ internal sealed class GamePresenceService(
 
         var wasPaused = game.PauseStartedAt is not null;
         var changes = 0;
-        var resumedDuringLoop = false;
 
         foreach (var player in game.Players.OrderBy(player => player.UserId, StringComparer.Ordinal).ToArray())
         {
@@ -227,29 +226,20 @@ internal sealed class GamePresenceService(
                 continue;
             }
 
-            if (!player.GraceUsed)
-            {
-                ReconnectGrace.TryBegin(game, player, now);
-                WriteStatus(game, player, ConnectionStatus.Reconnecting,
-                    ConnectionStatusReasons.Recovery, nextVersion);
-                changes++;
-                continue;
-            }
-
-            // The player already used the single window, so this restart loss is a departure.
-            var pausedBeforeDeparture = game.PauseStartedAt is not null;
-            await departure.DepartAsync(
-                game, player.UserId, DepartureReason.RepeatLoss, now, nextVersion, cancellationToken);
-            if (pausedBeforeDeparture && game.PauseStartedAt is null)
-                resumedDuringLoop = true;
+            // A server restart is not the player's connection loss: give everyone a window to
+            // reconnect, but keep their own single grace unspent and never depart them for it.
+            var graceUsed = player.GraceUsed;
+            player.GraceUsed = false;
+            ReconnectGrace.TryBegin(game, player, now);
+            player.GraceUsed = graceUsed;
+            WriteStatus(game, player, ConnectionStatus.Reconnecting,
+                ConnectionStatusReasons.Recovery, nextVersion);
             changes++;
-            if (game.Status != GameStatus.Active)
-                return changes;
         }
 
         if (game.Status == GameStatus.Active
             && game.PauseStartedAt is not null
-            && (!wasPaused || resumedDuringLoop))
+            && !wasPaused)
         {
             WritePhaseChanged(game, nextVersion);
         }

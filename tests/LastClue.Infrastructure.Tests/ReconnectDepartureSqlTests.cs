@@ -386,6 +386,42 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
     }
 
     [SqlServerFact]
+    public async Task Recovery_does_not_depart_a_player_who_already_used_grace()
+    {
+        var game = await GameTestSeed.CreateAsync(fixture);
+        await using (var seed = fixture.CreateScope())
+        {
+            var db = seed.ServiceProvider.GetRequiredService<AppDbContext>();
+            var detective = await db.GamePlayers.SingleAsync(player =>
+                player.GameId == game.GameId && player.UserId == game.Detective1Id);
+            detective.GraceUsed = true;
+            await db.SaveChangesAsync();
+        }
+
+        await using (var scope = fixture.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IRecoveryService>().RecoverAsync();
+        }
+
+        // A server restart is not the detective's loss: the game keeps going and the detective
+        // gets a window to reconnect without spending anything new.
+        await using (var scope = fixture.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var row = await db.Games.AsNoTracking().SingleAsync(item => item.Id == game.GameId);
+            Assert.Equal(GameStatus.Active, row.Status);
+            var detective = await db.GamePlayers.AsNoTracking().SingleAsync(player =>
+                player.GameId == game.GameId && player.UserId == game.Detective1Id);
+            Assert.Null(detective.DepartedAt);
+            Assert.NotNull(detective.GraceUntil);
+            Assert.True(detective.GraceUsed);
+            var innocent = await db.GamePlayers.AsNoTracking().SingleAsync(player =>
+                player.GameId == game.GameId && player.UserId == game.Innocent1Id);
+            Assert.False(innocent.GraceUsed);
+        }
+    }
+
+    [SqlServerFact]
     public async Task Recovery_requeues_only_expired_job_leases()
     {
         var expiredGame = await GameTestSeed.CreateAsync(fixture, status: GameStatus.Starting);
@@ -445,7 +481,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
             report = await scope.ServiceProvider.GetRequiredService<IRecoveryService>().RecoverAsync();
         }
 
-        Assert.Equal(1, report.GamesCancelled);
+        // Other tests share this database, so require at least this game; the checks below verify it.
+        Assert.True(report.GamesCancelled >= 1);
 
         await using (var scope = fixture.CreateScope())
         {
