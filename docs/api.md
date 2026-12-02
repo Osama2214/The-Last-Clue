@@ -51,7 +51,7 @@ Load `lib/signalr/signalr.min.js` before `js/game-connection.js`. The client res
 
 `start` requires the caller to be the host of a `Lobby` room with 4-8 active members who are
 all ready and connected. It freezes the current settings into the game and creates one durable
-`GenerationJob` whose `DeadlineAt` is the accepted server time plus 20 seconds. A repeated
+`GenerationJob` whose `DeadlineAt` is the accepted server time plus 30 seconds. A repeated
 start with the same key replays the saved 202 response; a second key while the room is already
 starting returns the same game and job instead of creating a second job. The case library must
 hold five complete reviewed families; otherwise the endpoint returns 503 `SERVICE_UNAVAILABLE`
