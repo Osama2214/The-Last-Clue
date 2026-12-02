@@ -62,6 +62,21 @@ public sealed class ConfigurationTests
     }
 
     [Theory]
+    [InlineData(null, null)]
+    [InlineData("Gemini", null)]
+    [InlineData("openrouter", null)]
+    [InlineData("Other", "provider-unknown")]
+    public void Only_gemini_and_openrouter_are_accepted_providers(string? provider, string? reason)
+    {
+        var options = new AiProviderOptions
+        {
+            Provider = provider, Enabled = true, ApiKey = "validation-key", Model = "validation-model"
+        };
+
+        Assert.Equal(reason, options.FallbackReason);
+    }
+
+    [Theory]
     [InlineData("Server=database.test;Database=LastClue")]
     [InlineData("Data Source=database.test;Initial Catalog=LastClue")]
     public async Task Database_aliases_are_accepted_without_attempting_a_connection(string connection)

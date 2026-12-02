@@ -105,6 +105,7 @@ The web host binds `DatabaseOptions`, `AiProviderOptions`, `AppOptions` and logg
 | Setting | Purpose and default | Storage |
 | --- | --- | --- |
 | ConnectionStrings:Default | SQL Server connection string; absent by default | User Secrets locally, deployment configuration when hosted |
+| AiProvider:Provider | `Gemini` (default, Google AI key) or `OpenRouter` (OpenRouter key, model such as `google/gemini-2.5-flash`) | Non-secret configuration |
 | AiProvider:Enabled | Allow a generation attempt when configuration permits it; false by default | Non-secret configuration |
 | AiProvider:KnownOutage | Select fallback without trying an unavailable provider; false by default | Non-secret configuration |
 | AiProvider:ApiKey | Server-side provider authentication | User Secrets or deployment configuration |

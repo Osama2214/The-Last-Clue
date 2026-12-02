@@ -33,6 +33,7 @@ builder.Services.AddSingleton(services =>
     var ai = services.GetRequiredService<IOptions<AiProviderOptions>>().Value;
     return new CaseProviderOptions
     {
+        Provider = ai.Provider,
         Enabled = ai.Enabled,
         KnownOutage = ai.KnownOutage,
         ApiKey = ai.ApiKey,
