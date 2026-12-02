@@ -36,8 +36,9 @@ Rules:
 - language must be exactly the requested language code ("en" or "ar").
 - playerCount must be exactly the requested player count.
 - characters must contain exactly the requested number of suspects, each with a unique lowercase key.
+- Detectives are played by real players and are not characters. Never add a detective, inspector, investigator or police officer to characters; every character is a suspect.
 - criminalKey must be exactly one of the character keys.
-- scripts must contain exactly one private script per character key.
+- scripts must contain exactly one private script per character key and no other keys. Detectives get no script.
 - timeline must be in chronological HH:mm order and must agree with the scripts, the solution and every clue.
 - clues must include at least one clue for each round 1, 2 and 3.
 - audience is "Public", "Detectives" or "Character". A Character clue must include characterKey; the other audiences must omit it.
