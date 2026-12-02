@@ -35,6 +35,7 @@ public sealed class AccountTestDatabase : IAsyncLifetime
         {
             InitialCatalog = $"LastClueAccountTests_{Guid.NewGuid():N}"
         };
+        await TestDatabaseSetup.PrepareAsync(connection.ConnectionString);
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(

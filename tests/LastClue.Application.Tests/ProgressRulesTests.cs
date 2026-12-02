@@ -1,5 +1,7 @@
 using LastClue.Application.Admin;
+using LastClue.Application.Exceptions;
 using LastClue.Application.Progress;
+using LastClue.Application.Settings;
 
 namespace LastClue.Application.Tests;
 
@@ -73,5 +75,41 @@ public sealed class ProgressRulesTests
     public void Initials_match_the_avatar_partial(string name, string expected)
     {
         Assert.Equal(expected, Initials.From(name));
+    }
+
+    [Fact]
+    public void Settings_errors_name_every_field_that_broke_a_rule()
+    {
+        var json = SettingsDefaults.Json
+            .Replace("\"briefing\": 30", "\"briefing\": 0", StringComparison.Ordinal)
+            .Replace("\"question\": 300", "\"question\": 301", StringComparison.Ordinal)
+            .Replace("\"minPoints\": 150", "\"minPoints\": 40", StringComparison.Ordinal)
+            .Replace("\"code\": \"first-detective-win\"", "\"code\": \"first-case\"", StringComparison.Ordinal);
+
+        var error = Assert.Throws<ValidationException>(() => SettingsValidator.Parse(json));
+
+        Assert.NotNull(error.Fields);
+        Assert.Equal("Phase durations must be positive.", error.Fields["phaseSeconds.briefing"]);
+        Assert.Equal("Must be between 1 and 300.", error.Fields["textLimits.question"]);
+        Assert.Equal("Rank thresholds must be strictly ascending.", error.Fields["ranks[2].minPoints"]);
+        Assert.Equal("Codes must be unique.", error.Fields["achievements[1].code"]);
+        Assert.Equal(4, error.Fields.Count);
+    }
+
+    [Fact]
+    public void A_wrong_type_is_reported_at_its_json_path()
+    {
+        var json = SettingsDefaults.Json.Replace("\"accusation\": 45", "\"accusation\": \"soon\"", StringComparison.Ordinal);
+
+        var error = Assert.Throws<ValidationException>(() => SettingsValidator.Parse(json));
+
+        Assert.NotNull(error.Fields);
+        Assert.True(error.Fields.ContainsKey("phaseSeconds.accusation"));
+    }
+
+    [Fact]
+    public void The_default_settings_are_valid()
+    {
+        Assert.Empty(SettingsValidator.Validate(SettingsValidator.Parse(SettingsDefaults.Json)));
     }
 }

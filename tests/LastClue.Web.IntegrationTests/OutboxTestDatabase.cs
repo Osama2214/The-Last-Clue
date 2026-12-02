@@ -30,6 +30,7 @@ public sealed class OutboxTestDatabase : IAsyncLifetime
         {
             InitialCatalog = $"LastClueOutboxTests_{Guid.NewGuid():N}"
         };
+        await TestDatabaseSetup.PrepareAsync(connection.ConnectionString);
         var services = new ServiceCollection();
         services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connection.ConnectionString));
         services.AddInfrastructure();

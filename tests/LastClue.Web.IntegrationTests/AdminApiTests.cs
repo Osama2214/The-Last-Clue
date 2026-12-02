@@ -84,6 +84,37 @@ public sealed class AdminApiTests(AccountTestDatabase database) : IClassFixture<
         Assert.Equal(HttpStatusCode.Unauthorized, denied.StatusCode);
     }
 
+    [SqlServerFact]
+    public async Task Invalid_settings_and_case_families_return_field_errors()
+    {
+        using var admin = database.CreateClient();
+        using (var login = await AccountRequests.PostAsync(admin, "login",
+                   new { email = AccountTestDatabase.AdminEmail, password = AccountTestDatabase.Password }))
+            Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+
+        var values = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(
+            LastClue.Application.Settings.SettingsDefaults.Json)!;
+        var phases = JsonSerializer.Deserialize<Dictionary<string, int>>(values["phaseSeconds"])!;
+        phases["questioning"] = -1;
+        values["phaseSeconds"] = JsonSerializer.SerializeToElement(phases);
+
+        using (var response = await AccountRequests.WriteAsync(admin, HttpMethod.Put, "/api/v1/admin/settings", values))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("Phase durations must be positive.",
+                body.GetProperty("fields").GetProperty("phaseSeconds.questioning").GetString());
+        }
+
+        using (var response = await AccountRequests.WriteAsync(admin, HttpMethod.Post, "/api/v1/admin/cases",
+                   new { caseKey = "Not Valid", title = "" }))
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.True(body.GetProperty("fields").TryGetProperty("caseKey", out _));
+        }
+    }
+
     private static async Task<string> RegisterAsync(HttpClient client, string displayName)
     {
         var email = $"{Guid.NewGuid():N}@example.test";

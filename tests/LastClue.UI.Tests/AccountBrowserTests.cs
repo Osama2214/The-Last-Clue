@@ -104,6 +104,7 @@ public sealed class BrowserApplication : IAsyncLifetime
         {
             InitialCatalog = $"LastClueBrowserTests_{Guid.NewGuid():N}"
         };
+        await TestDatabaseSetup.PrepareAsync(connection.ConnectionString);
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.UseEnvironment("Development").ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["ConnectionStrings:Default"] = connection.ConnectionString })));

@@ -56,6 +56,7 @@ public sealed partial class StartupTestDatabase : IAsyncLifetime
         {
             InitialCatalog = $"LastClueStartupTests_{Guid.NewGuid():N}"
         };
+        await TestDatabaseSetup.PrepareAsync(connection.ConnectionString);
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

@@ -124,13 +124,15 @@ internal sealed class AdminErrorDetailsAttribute : Attribute, IExceptionFilter
         context.Result = exception switch
         {
             DuplicateException => Result(context, 409, "DUPLICATE", "That item already exists."),
-            ValidationException when hasDetail => Result(context, 400, "INVALID_INPUT", exception.Message),
+            ValidationException invalid when hasDetail => Result(context, 400, "INVALID_INPUT", exception.Message, invalid.Fields),
             ConflictException when hasDetail => Result(context, 409, "CONFLICT", exception.Message),
             _ => null
         };
         context.ExceptionHandled = context.Result is not null;
     }
 
-    private static ObjectResult Result(ExceptionContext context, int status, string code, string message) =>
-        new(new ApiError(code, message, ApiRequest.CorrelationId(context.HttpContext))) { StatusCode = status };
+    private static ObjectResult Result(
+        ExceptionContext context, int status, string code, string message,
+        IReadOnlyDictionary<string, string>? fields = null) =>
+        new(new ApiError(code, message, ApiRequest.CorrelationId(context.HttpContext), Fields: fields)) { StatusCode = status };
 }

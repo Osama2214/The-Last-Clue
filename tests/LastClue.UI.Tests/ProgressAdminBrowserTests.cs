@@ -35,35 +35,83 @@ public sealed class ProgressAdminBrowserTests : IClassFixture<BrowserApplication
     }
 
     [BrowserFact]
-    public async Task A_new_player_sees_empty_states_then_a_finished_game_updates_the_profile()
+    public async Task A_new_player_sees_empty_states_then_a_played_game_updates_the_profile()
     {
-        var (page, email) = await NewAuthenticatedPageAsync("Progress Player", register: true);
-        await Expect(page.Locator("[data-testid='nav-admin']")).ToHaveCountAsync(0);
+        var (host, hostEmail) = await NewAuthenticatedPageAsync("Progress Host", register: true);
+        await Expect(host.Locator("[data-testid='nav-admin']")).ToHaveCountAsync(0);
 
-        await page.Locator("[data-testid='nav-profile']").ClickAsync();
-        await Expect(page.Locator("[data-testid='profile-page']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
-        await Expect(page.Locator("[data-testid='profile-points']")).ToHaveTextAsync("0");
-        await Expect(page.Locator("[data-testid='history-empty']")).ToBeVisibleAsync();
-        await Expect(page.Locator("[data-testid='achievements-empty']")).ToBeVisibleAsync();
+        await host.Locator("[data-testid='nav-profile']").ClickAsync();
+        await Expect(host.Locator("[data-testid='profile-page']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+        await Expect(host.Locator("[data-testid='profile-points']")).ToHaveTextAsync("0");
+        await Expect(host.Locator("[data-testid='history-empty']")).ToBeVisibleAsync();
+        await Expect(host.Locator("[data-testid='achievements-empty']")).ToBeVisibleAsync();
 
-        var userId = await UserIdAsync(email);
-        var gameId = await SeedCompletedGameAsync(userId, 12);
-        await page.ReloadAsync();
+        // Play a real game: four players start it from the lobby and the detectives catch the
+        // criminal from the game screen. Only the phase clock is moved forward by the test.
+        var code = await CreateRoomAsync(host);
+        var players = new List<IPage> { host };
+        var emails = new List<string> { hostEmail };
+        for (var index = 1; index < 4; index++)
+        {
+            var (page, email) = await NewAuthenticatedPageAsync("Progress Player " + index, register: true);
+            await JoinByCodeAsync(page, code);
+            players.Add(page);
+            emails.Add(email);
+        }
 
-        await Expect(page.Locator("[data-testid='profile-points']")).ToHaveTextAsync("12", new() { Timeout = ExpectTimeoutMs });
-        await Expect(page.Locator("[data-testid='profile-games']")).ToHaveTextAsync("1");
-        var row = page.Locator("[data-testid='history-row']");
+        foreach (var page in players)
+            await ReadyAsync(page);
+        await Expect(host.Locator("[data-testid='start-btn']")).ToBeEnabledAsync(new() { Timeout = ExpectTimeoutMs });
+        await host.Locator("[data-testid='start-btn']").ClickAsync();
+        await host.WaitForURLAsync(new Regex("/games/[0-9a-fA-F-]{36}"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.Commit });
+        var gameId = Guid.Parse(Regex.Match(host.Url, "/games/([0-9a-fA-F-]{36})").Groups[1].Value);
+        await WaitForStatusAsync(gameId, GameStatus.Active);
+        await SetAccusationPhaseAsync(gameId);
+
+        var criminalId = await CriminalIdAsync(gameId);
+        for (var index = 0; index < players.Count; index++)
+        {
+            if (await RoleAsync(players[index], gameId) != "Detective")
+                continue;
+            var detective = await RefreshAsync(players[index], gameId);
+            players[index] = detective;
+            await Expect(detective.Locator("[data-testid='vote-form']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+            await detective.Locator("[data-testid='vote-target']").SelectOptionAsync(criminalId);
+            await detective.Locator("[data-testid='vote-submit']").ClickAsync();
+            // The last detective's vote resolves the accusation; the page then opens the result.
+            var detectiveId = await UserIdAsync(emails[index]);
+            await WaitForVoteAsync(gameId, detectiveId);
+            if (await StatusAsync(gameId) == GameStatus.Completed)
+            {
+                await detective.WaitForURLAsync(new Regex("/games/[0-9a-fA-F-]{36}/result"),
+                    new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.Commit });
+                break;
+            }
+        }
+
+        await WaitForStatusAsync(gameId, GameStatus.Completed);
+        var expected = await PointsAsync(gameId, await UserIdAsync(hostEmail));
+
+        var profile = await host.Context.NewPageAsync();
+        await profile.GotoAsync(BaseUrl + "/profile");
+        await Expect(profile.Locator("[data-testid='profile-points']")).ToHaveTextAsync(expected.ToString(),
+            new() { Timeout = ExpectTimeoutMs });
+        await Expect(profile.Locator("[data-testid='profile-games']")).ToHaveTextAsync("1");
+        var row = profile.Locator("[data-testid='history-row']");
         await Expect(row).ToHaveCountAsync(1);
         await Expect(row.Locator("a[href='/games/" + gameId + "/result']")).ToHaveCountAsync(1);
+        await Expect(profile.Locator("[data-testid='achievements']")).ToContainTextAsync("First Case",
+            new() { Timeout = ExpectTimeoutMs });
 
-        await page.Locator("[data-testid='nav-leaderboard']").ClickAsync();
-        await Expect(page.Locator("[data-testid='week-label']")).ToContainTextAsync("UTC", new() { Timeout = ExpectTimeoutMs });
-        await Expect(page.Locator("[data-testid='leaderboard-row'][aria-current='true']")).ToContainTextAsync("12");
-        await page.Locator("[data-testid='period-overall']").ClickAsync();
-        await Expect(page.Locator("[data-testid='week-label']")).ToHaveCountAsync(0, new() { Timeout = ExpectTimeoutMs });
-        await Expect(page.Locator("[data-testid='leaderboard-row'][aria-current='true']")).ToContainTextAsync("12");
+        await profile.Locator("[data-testid='nav-leaderboard']").ClickAsync();
+        await Expect(profile.Locator("[data-testid='week-label']")).ToContainTextAsync("UTC", new() { Timeout = ExpectTimeoutMs });
+        await Expect(profile.Locator("[data-testid='leaderboard-row'][aria-current='true']")).ToContainTextAsync(expected.ToString());
+        await profile.Locator("[data-testid='period-overall']").ClickAsync();
+        await Expect(profile.Locator("[data-testid='week-label']")).ToHaveCountAsync(0, new() { Timeout = ExpectTimeoutMs });
+        await Expect(profile.Locator("[data-testid='leaderboard-row'][aria-current='true']")).ToContainTextAsync(expected.ToString());
 
-        var adminPage = await page.GotoAsync(BaseUrl + "/admin/users");
+        var adminPage = await profile.GotoAsync(BaseUrl + "/admin/users");
         Assert.NotEqual(200, adminPage!.Status);
     }
 
@@ -83,76 +131,186 @@ public sealed class ProgressAdminBrowserTests : IClassFixture<BrowserApplication
         await page.GotoAsync(BaseUrl + "/admin/settings");
         var version = page.Locator("[data-testid='settings-version'] strong");
         var before = int.Parse(await version.InnerTextAsync());
-        var field = page.Locator("[data-testid='settings-json']");
+        var briefing = page.Locator("[data-setting='phaseSeconds.briefing']");
+        var briefingError = page.Locator("[data-field-error='phaseSeconds.briefing']");
 
-        await field.FillAsync("{ not json");
+        await briefing.FillAsync("");
         await page.Locator("[data-testid='settings-save']").ClickAsync();
-        await Expect(page.Locator("#settings-error")).ToHaveTextAsync("This is not valid JSON.");
+        await Expect(briefingError).ToHaveTextAsync("Enter a whole number.");
 
-        await page.ReloadAsync();
-        var json = await field.InputValueAsync();
-        await field.FillAsync(Regex.Replace(json, "\"briefing\"\\s*:\\s*\\d+", "\"briefing\": 45"));
+        // The server rule is reported next to the field that broke it.
+        await briefing.FillAsync("-5");
+        await page.Locator("[data-testid='settings-save']").ClickAsync();
+        await Expect(briefingError).ToHaveTextAsync("Phase durations must be positive.", new() { Timeout = ExpectTimeoutMs });
+        await Expect(briefing).ToHaveAttributeAsync("aria-invalid", "true");
+        await Expect(version).ToHaveTextAsync(before.ToString());
+
+        var ranks = page.Locator("[data-testid='settings-ranks'] [data-setting-row]");
+        await ranks.Nth(1).Locator("[data-item='minPoints']").FillAsync("0");
+        await briefing.FillAsync("45");
+        await page.Locator("[data-testid='settings-save']").ClickAsync();
+        await Expect(page.Locator("[data-field-error='ranks[1].minPoints']"))
+            .ToHaveTextAsync("Rank thresholds must be strictly ascending.", new() { Timeout = ExpectTimeoutMs });
+
+        await ranks.Nth(1).Locator("[data-item='minPoints']").FillAsync("50");
+        await page.Locator("[data-add-row='ranks']").ClickAsync();
+        await ranks.Last.Locator("[data-item='code']").FillAsync("legend");
+        await ranks.Last.Locator("[data-item='name']").FillAsync("Legend");
+        await ranks.Last.Locator("[data-item='minPoints']").FillAsync("1000");
         await page.Locator("[data-testid='settings-save']").ClickAsync();
         await Expect(version).ToHaveTextAsync((before + 1).ToString(), new() { Timeout = ExpectTimeoutMs });
+        await Expect(briefing).ToHaveValueAsync("45");
+        await Expect(ranks.Last.Locator("[data-item='code']")).ToHaveValueAsync("legend");
+
+        await page.GotoAsync(BaseUrl + "/admin/cases");
+        var caseKey = "ui-" + Guid.NewGuid().ToString("N")[..8];
+        await page.Locator("[data-testid='new-family'] summary").ClickAsync();
+        await page.Locator("[data-testid='new-family-key']").FillAsync("Bad Key");
+        await page.Locator("[data-testid='new-family-title']").FillAsync("Browser family");
+        await page.Locator("[data-testid='new-family-save']").ClickAsync();
+        await Expect(page.Locator("[data-field-error='caseKey']")).ToHaveTextAsync(
+            "Use 2-49 lowercase letters, digits or dashes.", new() { Timeout = ExpectTimeoutMs });
+        await page.Locator("[data-testid='new-family-key']").FillAsync(caseKey);
+        await page.Locator("[data-testid='new-family-save']").ClickAsync();
+        var family = page.Locator("[data-testid='case-family'][data-case-key='" + caseKey + "']");
+        await Expect(family).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+
+        await family.Locator("details summary").First.ClickAsync();
+        await family.Locator("[data-testid='new-version-files']").SetInputFilesAsync(new FilePayload
+        {
+            Name = "en-4.json",
+            MimeType = "application/json",
+            Buffer = System.Text.Encoding.UTF8.GetBytes("{\"language\":\"en\",\"playerCount\":4}")
+        });
+        await family.Locator("[data-testid='new-version-save']").ClickAsync();
+        var draft = family.Locator("[data-testid='case-version']");
+        await Expect(draft.Locator("[data-testid='case-version-status']")).ToHaveTextAsync("Draft",
+            new() { Timeout = ExpectTimeoutMs });
+        await draft.GetByRole(AriaRole.Button, new() { Name = "Validate" }).ClickAsync();
+        await Expect(draft.Locator("[data-validation-issues]")).ToContainTextAsync("4 players / en",
+            new() { Timeout = ExpectTimeoutMs });
 
         await page.GotoAsync(BaseUrl + "/admin/audit");
         await Expect(page.Locator("[data-testid='admin-audit']")).ToContainTextAsync("settings-publish",
             new() { Timeout = ExpectTimeoutMs });
         await Expect(page.Locator("[data-testid='admin-audit']")).ToContainTextAsync("user-block");
+        await Expect(page.Locator("[data-testid='admin-audit']")).ToContainTextAsync("case-family-create");
     }
 
-    private async Task<Guid> SeedCompletedGameAsync(string userId, int points)
+    private async Task WaitForStatusAsync(Guid gameId, GameStatus expected)
+    {
+        for (var attempt = 0; attempt < 300; attempt++)
+        {
+            await using var scope = _app.Services.CreateAsyncScope();
+            var status = await scope.ServiceProvider.GetRequiredService<AppDbContext>().Games
+                .Where(game => game.Id == gameId).Select(game => game.Status).SingleAsync();
+            if (status == expected)
+                return;
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException($"The game did not reach {expected}.");
+    }
+
+    private async Task WaitForVoteAsync(Guid gameId, string detectiveId)
+    {
+        for (var attempt = 0; attempt < 300; attempt++)
+        {
+            await using var scope = _app.Services.CreateAsyncScope();
+            if (await scope.ServiceProvider.GetRequiredService<AppDbContext>().AccusationVotes
+                    .AnyAsync(vote => vote.GameId == gameId && vote.DetectiveId == detectiveId))
+                return;
+            await Task.Delay(100);
+        }
+
+        throw new TimeoutException("The vote was not recorded.");
+    }
+
+    private async Task<GameStatus> StatusAsync(Guid gameId)
     {
         await using var scope = _app.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        var now = DateTime.UtcNow;
-        var settings = await db.SettingsVersions.AsNoTracking().OrderBy(version => version.VersionNo).FirstAsync();
-        var room = new Room
-        {
-            Id = Guid.NewGuid(),
-            Code = "p-" + Guid.NewGuid().ToString("N")[..10],
-            Language = "en",
-            Status = RoomStatus.Lobby,
-            HostUserId = userId,
-            CreatedAt = now,
-            StateVersion = 1
-        };
-        var game = new Game
-        {
-            Id = Guid.NewGuid(),
-            RoomId = room.Id,
-            Number = 1,
-            Status = GameStatus.Completed,
-            Round = 2,
-            Phase = Phase.Accusation,
-            SettingsVersionId = settings.Id,
-            SettingsJson = settings.ValuesJson,
-            StateVersion = 10,
-            CreatedAt = now,
-            CompletedAt = now,
-            Outcome = Outcome.DetectivesWin
-        };
-        db.Rooms.Add(room);
-        db.Games.Add(game);
-        db.GamePlayers.Add(new GamePlayer
-        {
-            GameId = game.Id,
-            UserId = userId,
-            Role = GameRole.Detective,
-            PrivateScript = "script",
-            IsActive = true
-        });
-        db.ScoreEntries.Add(new ScoreEntry
-        {
-            Id = Guid.NewGuid(),
-            GameId = game.Id,
-            UserId = userId,
-            EventKey = "arrest-r2-criminal",
-            Delta = points,
-            CompletedAt = now
-        });
-        await db.SaveChangesAsync();
-        return game.Id;
+        return await scope.ServiceProvider.GetRequiredService<AppDbContext>().Games
+            .Where(game => game.Id == gameId).Select(game => game.Status).SingleAsync();
+    }
+
+    private async Task SetAccusationPhaseAsync(Guid gameId)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        // Write directly: the running app may update the game at the same time.
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Games
+            .Where(game => game.Id == gameId)
+            .ExecuteUpdateAsync(set => set
+                .SetProperty(game => game.Round, (byte)1)
+                .SetProperty(game => game.Phase, Phase.Accusation)
+                .SetProperty(game => game.PhaseEndsAt, DateTime.UtcNow.AddMinutes(5)));
+    }
+
+    private async Task<string> CriminalIdAsync(Guid gameId)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<AppDbContext>().GamePlayers
+            .Where(player => player.GameId == gameId && player.Role == GameRole.Criminal)
+            .Select(player => player.UserId).SingleAsync();
+    }
+
+    private async Task<long> PointsAsync(Guid gameId, string userId)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<AppDbContext>().ScoreEntries
+            .Where(entry => entry.GameId == gameId && entry.UserId == userId)
+            .SumAsync(entry => (long)entry.Delta);
+    }
+
+    private async Task<string?> RoleAsync(IPage page, Guid gameId)
+    {
+        var response = await page.APIRequest.GetAsync(BaseUrl + "/api/v1/games/" + gameId + "/state");
+        using var document = System.Text.Json.JsonDocument.Parse(await response.TextAsync());
+        return document.RootElement.TryGetProperty("myPrivateView", out var view)
+            && view.ValueKind == System.Text.Json.JsonValueKind.Object
+            ? view.GetProperty("role").GetString()
+            : null;
+    }
+
+    // A reload drops the page's only game connection, so open the fresh tab first and close
+    // the old one once the new one is live (each player has one reconnect grace per game).
+    private async Task<IPage> RefreshAsync(IPage page, Guid gameId)
+    {
+        var fresh = await page.Context.NewPageAsync();
+        await fresh.GotoAsync(BaseUrl + "/games/" + gameId);
+        await Expect(fresh.Locator("[data-testid='game-hub-state']")).ToHaveTextAsync("Live",
+            new() { Timeout = ExpectTimeoutMs });
+        await page.CloseAsync();
+        return fresh;
+    }
+
+    private async Task<string> CreateRoomAsync(IPage host)
+    {
+        await host.GotoAsync(BaseUrl + "/");
+        await host.Locator("[data-testid='create-language']").SelectOptionAsync("en");
+        await host.Locator("[data-testid='create-submit']").ClickAsync();
+        await host.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.Commit });
+        await Expect(host.Locator("[data-testid='room-code']")).ToHaveTextAsync(
+            new Regex("^[A-Z0-9]{4,12}$"), new() { Timeout = ExpectTimeoutMs });
+        return (await host.Locator("[data-testid='room-code']").TextContentAsync())!.Trim();
+    }
+
+    private async Task JoinByCodeAsync(IPage page, string code)
+    {
+        await page.GotoAsync(BaseUrl + "/");
+        await page.Locator("[data-testid='join-code']").FillAsync(code);
+        await page.Locator("[data-testid='join-submit']").ClickAsync();
+        await page.WaitForURLAsync(new Regex("/rooms/.+/lobby"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.Commit });
+        await Expect(page.Locator("[data-testid='lobby']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+    }
+
+    private async Task ReadyAsync(IPage page)
+    {
+        await Expect(page.Locator("[data-testid='ready-btn']")).ToBeEnabledAsync(new() { Timeout = ExpectTimeoutMs });
+        await page.Locator("[data-testid='ready-btn']").ClickAsync();
+        await Expect(page.Locator("[data-testid='ready-btn']")).ToHaveAttributeAsync("aria-pressed", "true",
+            new() { Timeout = ExpectTimeoutMs });
     }
 
     private async Task<string> UserIdAsync(string email)

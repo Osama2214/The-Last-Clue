@@ -132,9 +132,11 @@ internal sealed class CaseLibraryService(
         var caseKey = request.CaseKey?.Trim() ?? string.Empty;
         var title = request.Title?.Trim() ?? string.Empty;
         if (!System.Text.RegularExpressions.Regex.IsMatch(caseKey, "^[a-z0-9][a-z0-9-]{1,48}$"))
-            throw new ValidationException("The case key must be 2-49 lowercase letters, digits or dashes.");
+            throw new ValidationException("The case key must be 2-49 lowercase letters, digits or dashes.",
+                new Dictionary<string, string> { ["caseKey"] = "Use 2-49 lowercase letters, digits or dashes." });
         if (title.Length is < 1 or > 120)
-            throw new ValidationException("The title must be 1-120 characters.");
+            throw new ValidationException("The title must be 1-120 characters.",
+                new Dictionary<string, string> { ["title"] = "Enter a title of 1-120 characters." });
         if (await database.CaseTemplates.AnyAsync(template => template.CaseKey == caseKey, cancellationToken))
             throw new DuplicateException();
 

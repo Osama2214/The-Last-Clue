@@ -1,20 +1,168 @@
 @model LastClue.Application.Admin.AdminSettingsDto?
-@using System.Text.Json
+@using LastClue.Application.Settings
 @{
     ViewData["Title"] = "Admin - Settings";
-    var pretty = Model is null ? "" : JsonSerializer.Serialize(JsonDocument.Parse(Model.ValuesJson).RootElement, new JsonSerializerOptions { WriteIndented = true });
+    var settings = SettingsValidator.Parse(Model?.ValuesJson ?? SettingsDefaults.Json);
+    var phases = new (string Key, string Label, int Value)[]
+    {
+        ("briefing", "Briefing", settings.PhaseSeconds.Briefing),
+        ("statements", "Statements", settings.PhaseSeconds.Statements),
+        ("questioning", "Questioning", settings.PhaseSeconds.Questioning),
+        ("clueRelease", "Clue release", settings.PhaseSeconds.ClueRelease),
+        ("accusation", "Accusation", settings.PhaseSeconds.Accusation)
+    };
+    var limits = new (string Key, string Label, int Value, int Max)[]
+    {
+        ("statement", "Statement", settings.TextLimits.Statement, 1000),
+        ("question", "Question", settings.TextLimits.Question, 300),
+        ("answer", "Answer", settings.TextLimits.Answer, 1000)
+    };
+    var s = settings.Scoring;
+    var scoring = new (string Key, string Label, int Value)[]
+    {
+        ("detectiveCatch", "Detective catches the criminal", s.DetectiveCatch),
+        ("detectiveEarlyCatchBonus", "Detective early-catch bonus", s.DetectiveEarlyCatchBonus),
+        ("criminalCaught", "Criminal is caught", s.CriminalCaught),
+        ("activeInnocentOnCatch", "Active innocent on a catch", s.ActiveInnocentOnCatch),
+        ("detectiveWrongArrest", "Detective wrong arrest", s.DetectiveWrongArrest),
+        ("criminalWrongArrest", "Criminal on a wrong arrest", s.CriminalWrongArrest),
+        ("arrestedInnocent", "Arrested innocent", s.ArrestedInnocent),
+        ("detectiveCriminalEscapes", "Detective when the criminal escapes", s.DetectiveCriminalEscapes),
+        ("criminalEscapes", "Criminal escapes", s.CriminalEscapes)
+    };
 }
 <partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("settings")" />
 @if (Model is not null)
 {
     <p data-testid="settings-version">Current version: <strong>@Model.VersionNo</strong>, published @Model.PublishedAt.ToString("yyyy-MM-dd HH:mm") UTC.</p>
 }
-<p class="text-secondary">Editable: phase durations in seconds (must be positive), text limits, scoring points, ranks (thresholds strictly ascending) and achievements. Saving creates a new version for future games only; games already running keep the settings they started with.</p>
-<form data-admin-settings novalidate>
-    <label class="form-label" for="settings-json">Settings (JSON)</label>
-    <textarea class="form-control font-monospace" id="settings-json" name="settings" rows="24" spellcheck="false"
-              aria-describedby="settings-error" data-testid="settings-json">@pretty</textarea>
-    <p class="field-error mt-1" id="settings-error" role="alert" data-field-error hidden></p>
-    <button class="btn btn-primary mt-2" type="submit" data-testid="settings-save">Publish new version</button>
+<p class="text-secondary">Saving creates a new version for future games only. Games already running keep the settings they started with.</p>
+
+<form data-admin-settings novalidate data-testid="settings-form">
+    <p class="alert alert-danger" role="alert" data-form-error hidden></p>
+
+    <fieldset class="mb-4">
+        <legend class="h5">Phase durations (seconds)</legend>
+        <div class="row g-3">
+            @foreach (var (key, label, value) in phases)
+            {
+                var path = "phaseSeconds." + key;
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label" for="@path">@label</label>
+                    <input class="form-control" type="number" min="1" step="1" id="@path" data-setting="@path" value="@value" required aria-describedby="@(path)-error" />
+                    <p class="field-error mt-1" id="@(path)-error" data-field-error="@path"></p>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend class="h5">Text limits (characters)</legend>
+        <div class="row g-3">
+            @foreach (var (key, label, value, max) in limits)
+            {
+                var path = "textLimits." + key;
+                <div class="col-6 col-md-4 col-lg-2">
+                    <label class="form-label" for="@path">@label (1-@max)</label>
+                    <input class="form-control" type="number" min="1" max="@max" step="1" id="@path" data-setting="@path" value="@value" required aria-describedby="@(path)-error" />
+                    <p class="field-error mt-1" id="@(path)-error" data-field-error="@path"></p>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend class="h5">Scoring (points, may be negative)</legend>
+        <div class="row g-3">
+            @foreach (var (key, label, value) in scoring)
+            {
+                var path = "scoring." + key;
+                <div class="col-6 col-md-4">
+                    <label class="form-label" for="@path">@label</label>
+                    <input class="form-control" type="number" step="1" id="@path" data-setting="@path" value="@value" required aria-describedby="@(path)-error" />
+                    <p class="field-error mt-1" id="@(path)-error" data-field-error="@path"></p>
+                </div>
+            }
+        </div>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend class="h5">Ranks (thresholds strictly ascending)</legend>
+        <p class="field-error" data-field-error="ranks"></p>
+        <div class="table-responsive">
+            <table class="table align-top">
+                <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Minimum points</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+                <tbody data-setting-list="ranks" data-testid="settings-ranks">
+                    @foreach (var rank in settings.Ranks)
+                    {
+                        <tr data-setting-row>
+                            <td><input class="form-control" data-item="code" aria-label="Rank code" value="@rank.Code" /><p class="field-error mt-1" data-item-error="code"></p></td>
+                            <td><input class="form-control" data-item="name" aria-label="Rank name" value="@rank.Name" /><p class="field-error mt-1" data-item-error="name"></p></td>
+                            <td><input class="form-control" type="number" step="1" data-item="minPoints" data-number aria-label="Minimum points" value="@rank.MinPoints" /><p class="field-error mt-1" data-item-error="minPoints"></p></td>
+                            <td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>Remove</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <template data-row-template="ranks">
+            <tr data-setting-row>
+                <td><input class="form-control" data-item="code" aria-label="Rank code" /><p class="field-error mt-1" data-item-error="code"></p></td>
+                <td><input class="form-control" data-item="name" aria-label="Rank name" /><p class="field-error mt-1" data-item-error="name"></p></td>
+                <td><input class="form-control" type="number" step="1" data-item="minPoints" data-number aria-label="Minimum points" /><p class="field-error mt-1" data-item-error="minPoints"></p></td>
+                <td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>Remove</button></td>
+            </tr>
+        </template>
+        <button class="btn btn-sm btn-outline-primary" type="button" data-add-row="ranks">Add rank</button>
+    </fieldset>
+
+    <fieldset class="mb-4">
+        <legend class="h5">Achievements</legend>
+        <div class="table-responsive">
+            <table class="table align-top">
+                <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Metric</th><th scope="col">Target</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
+                <tbody data-setting-list="achievements" data-testid="settings-achievements">
+                    @foreach (var achievement in settings.Achievements)
+                    {
+                        <tr data-setting-row>
+                            <td><input class="form-control" data-item="code" aria-label="Achievement code" value="@achievement.Code" /><p class="field-error mt-1" data-item-error="code"></p></td>
+                            <td><input class="form-control" data-item="name" aria-label="Achievement name" value="@achievement.Name" /><p class="field-error mt-1" data-item-error="name"></p></td>
+                            <td>
+                                <select class="form-select" data-item="criteria.metric" aria-label="Metric">
+                                    @foreach (var metric in SettingsValidator.Metrics)
+                                    {
+                                        <option value="@metric" selected="@(metric == achievement.Criteria.Metric)">@metric</option>
+                                    }
+                                </select>
+                                <p class="field-error mt-1" data-item-error="criteria.metric"></p>
+                            </td>
+                            <td><input class="form-control" type="number" min="1" step="1" data-item="criteria.minimum" data-number aria-label="Target" value="@achievement.Criteria.Minimum" /><p class="field-error mt-1" data-item-error="criteria.minimum"></p></td>
+                            <td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>Remove</button></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <template data-row-template="achievements">
+            <tr data-setting-row>
+                <td><input class="form-control" data-item="code" aria-label="Achievement code" /><p class="field-error mt-1" data-item-error="code"></p></td>
+                <td><input class="form-control" data-item="name" aria-label="Achievement name" /><p class="field-error mt-1" data-item-error="name"></p></td>
+                <td>
+                    <select class="form-select" data-item="criteria.metric" aria-label="Metric">
+                        @foreach (var metric in SettingsValidator.Metrics)
+                        {
+                            <option value="@metric">@metric</option>
+                        }
+                    </select>
+                    <p class="field-error mt-1" data-item-error="criteria.metric"></p>
+                </td>
+                <td><input class="form-control" type="number" min="1" step="1" data-item="criteria.minimum" data-number aria-label="Target" value="1" /><p class="field-error mt-1" data-item-error="criteria.minimum"></p></td>
+                <td><button class="btn btn-sm btn-outline-danger" type="button" data-remove-row>Remove</button></td>
+            </tr>
+        </template>
+        <button class="btn btn-sm btn-outline-primary" type="button" data-add-row="achievements">Add achievement</button>
+    </fieldset>
+
+    <button class="btn btn-primary" type="submit" data-testid="settings-save">Publish new version</button>
 </form>
 @section Scripts { <script src="~/js/admin.js" asp-append-version="true"></script> }

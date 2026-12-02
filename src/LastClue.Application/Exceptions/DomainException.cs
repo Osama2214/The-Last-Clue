@@ -11,7 +11,12 @@ public abstract class DomainException : Exception
     protected DomainException(DomainErrorCode code, string? detail) : base(detail) => Code = code;
 }
 
-public sealed class ValidationException(string? detail = null) : DomainException(DomainErrorCode.InvalidInput, detail);
+public sealed class ValidationException(string? detail = null, IReadOnlyDictionary<string, string>? fields = null)
+    : DomainException(DomainErrorCode.InvalidInput, detail)
+{
+    /// <summary>Per-field messages keyed by the field path, when the input has named fields.</summary>
+    public IReadOnlyDictionary<string, string>? Fields { get; } = fields;
+}
 public sealed class ForbiddenException(string? detail = null) : DomainException(DomainErrorCode.Forbidden, detail);
 public sealed class NotFoundException(string? detail = null) : DomainException(DomainErrorCode.NotFound, detail);
 
