@@ -135,6 +135,18 @@ public sealed class ResponsiveBrowserTests : IClassFixture<BrowserApplication>, 
     {
         await page.WaitForLoadStateAsync(LoadState.DOMContentLoaded);
         var sizes = await page.EvaluateAsync<int[]>("[document.documentElement.scrollWidth, innerWidth]");
-        Assert.True(sizes[0] <= sizes[1], $"The {step} page scrolls horizontally: {sizes[0]} px content in a {sizes[1]} px window.");
+        if (sizes[0] <= sizes[1])
+            return;
+
+        // Name the innermost elements that stick out, so a failure says what to fix.
+        var culprits = await page.EvaluateAsync<string[]>("""
+            () => [...document.body.querySelectorAll("*")]
+                .filter(element => element.getBoundingClientRect().right > innerWidth + 1
+                    && ![...element.children].some(child => child.getBoundingClientRect().right > innerWidth + 1))
+                .slice(0, 5)
+                .map(element => `${element.tagName.toLowerCase()}.${element.className} [${element.dataset.testid ?? ""}] right=${Math.round(element.getBoundingClientRect().right)}`)
+            """);
+        Assert.Fail($"The {step} page scrolls horizontally: {sizes[0]} px content in a {sizes[1]} px window. " +
+            "Wide elements: " + string.Join("; ", culprits));
     }
 }
