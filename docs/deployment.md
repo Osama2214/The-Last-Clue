@@ -23,7 +23,7 @@ az webapp config appsettings set -g $rg -n $app --settings ASPNETCORE_FORWARDEDH
 
 Then:
 
-1. Apply `db/release-001.sql` and `db/release-002.sql` to the database ([ops.md](ops.md)).
+1. Apply every `db/release-*.sql` in order to the database ([ops.md](ops.md)). Each script is idempotent.
 2. Get the publish profile: `az webapp deployment list-publishing-profiles -g $rg -n $app --xml`. In GitHub → Settings → Secrets and variables → Actions, add secret `AZURE_WEBAPP_PUBLISH_PROFILE` (that XML) and variable `AZURE_WEBAPP_NAME` (`<app>`). Every push to `main` then deploys and checks `/health`.
 3. Seed the admin and settings, then run `tools/bootstrap-library.py --base-url https://<app>.azurewebsites.net`.
 
