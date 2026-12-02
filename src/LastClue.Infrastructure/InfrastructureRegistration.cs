@@ -71,6 +71,12 @@ public static class InfrastructureRegistration
         services.AddScoped<IRecoveryService, RecoveryService>();
         services.AddScoped<IAchievementService, AchievementService>();
         services.AddScoped<IResultService, ResultService>();
+        services.AddScoped<LastClue.Application.Admin.IAuditService, Admin.AuditService>();
+        services.AddScoped<LastClue.Application.Admin.IAdminUserService, Admin.AdminUserService>();
+        services.AddScoped<LastClue.Application.Admin.IAdminGameMonitor, Admin.AdminGameMonitor>();
+        services.AddScoped<LastClue.Application.Admin.IAdminSettingsService, Admin.AdminSettingsService>();
+        services.AddScoped<LastClue.Application.Progress.IProfileService, Progress.ProfileService>();
+        services.AddScoped<LastClue.Application.Progress.ILeaderboardService, Progress.LeaderboardService>();
         services.AddScoped<IPhaseTimerProcessor, PhaseTimerProcessor>();
         return services;
     }

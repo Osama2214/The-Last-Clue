@@ -1,0 +1,12 @@
+@model string
+@{
+    var items = new[] { ("users", "Users"), ("games", "Game monitor"), ("cases", "Case library"), ("settings", "Settings"), ("audit", "Audit log") };
+}
+<h1 class="h3">Administration</h1>
+<nav class="nav nav-tabs mb-3" aria-label="Admin sections">
+    @foreach (var (key, label) in items)
+    {
+        <a class="nav-link @(key == Model ? "active" : null)" href="/admin/@key" aria-current="@(key == Model ? "page" : null)">@label</a>
+    }
+</nav>
+<p class="field-error" role="alert" data-admin-error hidden></p>

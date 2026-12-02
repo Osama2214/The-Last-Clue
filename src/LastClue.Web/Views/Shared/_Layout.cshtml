@@ -17,11 +17,11 @@
             <a asp-controller="Home" asp-action="Index">Home</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a href="/#profile">Profile</a>
-                <span class="text-secondary" aria-disabled="true">Leaderboard</span>
+                <a href="/profile" data-testid="nav-profile">Profile</a>
+                <a href="/leaderboard" data-testid="nav-leaderboard">Leaderboard</a>
                 @if (User.IsInRole("Admin"))
                 {
-                    <span class="text-secondary" aria-disabled="true">Admin</span>
+                    <a href="/admin" data-testid="nav-admin">Admin</a>
                 }
                 <form data-auth-form="logout" method="post">
                     <button class="btn btn-outline-primary btn-sm" type="submit">Sign out</button>

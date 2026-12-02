@@ -1,0 +1,45 @@
+@model LastClue.Web.Models.AdminGamesViewModel
+@{
+    ViewData["Title"] = "Admin - Game monitor";
+    var statuses = new[] { "", "Starting", "Active", "Completed", "Cancelled" };
+}
+<partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("games")" />
+<p class="text-secondary">Public status only. Scripts, roles, the criminal and unrevealed clues are never shown here.</p>
+<form method="get" class="d-flex gap-2 mb-3">
+    <label class="visually-hidden" for="status">Status</label>
+    <select class="form-select form-select-sm w-auto" id="status" name="status">
+        @foreach (var status in statuses)
+        {
+            <option value="@status" selected="@(string.Equals(status, Model.Status ?? "", StringComparison.OrdinalIgnoreCase))">@(status == "" ? "All games" : status)</option>
+        }
+    </select>
+    <button class="btn btn-outline-primary btn-sm" type="submit">Filter</button>
+</form>
+@if (Model.Games.TotalCount == 0)
+{
+    <p>No games.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle" data-testid="admin-games">
+            <thead><tr><th scope="col">Created (UTC)</th><th scope="col">Room</th><th scope="col">Status</th><th scope="col">Round</th><th scope="col">Phase</th><th scope="col">Players</th><th scope="col">Case</th><th scope="col">Ended</th></tr></thead>
+            <tbody>
+                @foreach (var game in Model.Games.Items)
+                {
+                    <tr>
+                        <td>@game.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><code>@game.RoomId.ToString()[..8]</code></td>
+                        <td>@game.Status</td>
+                        <td>@game.Round</td>
+                        <td>@game.Phase</td>
+                        <td>@game.PlayerCount (@game.DetectiveCount detectives)</td>
+                        <td>@(game.CaseSource ?? "-")</td>
+                        <td>@(game.CompletedAt?.ToString("yyyy-MM-dd HH:mm") ?? game.CancellationReason ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="~/Views/AdminPages/_Pager.cshtml" model="@(("/admin/games" + (string.IsNullOrEmpty(Model.Status) ? "" : "?status=" + Model.Status), Model.Games.Page, Model.Games.PageSize, Model.Games.TotalCount))" />
+}

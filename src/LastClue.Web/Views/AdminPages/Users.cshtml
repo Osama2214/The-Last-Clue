@@ -1,0 +1,37 @@
+@model LastClue.Application.Progress.PagedResult<LastClue.Application.Admin.AdminUserDto>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Admin - Users";
+    var me = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+<partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("users")" />
+<p class="text-secondary">Blocking stops sign-in and room entry right away. Nothing is deleted and game history is kept.</p>
+<div class="table-responsive">
+    <table class="table align-middle" data-testid="admin-users">
+        <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody>
+            @foreach (var user in Model.Items)
+            {
+                <tr data-testid="admin-user-row" data-user-email="@user.Email">
+                    <td>@user.DisplayName</td>
+                    <td>@user.Email</td>
+                    <td>@user.Role</td>
+                    <td>@(user.IsBlocked ? "Blocked" : "Active")</td>
+                    <td>
+                        @if (user.Id != me)
+                        {
+                            <button class="btn btn-sm @(user.IsBlocked ? "btn-outline-primary" : "btn-outline-danger")" type="button"
+                                    data-admin-action data-method="PUT" data-url="/api/v1/admin/users/@user.Id/block"
+                                    data-body='@Json.Serialize(new { blocked = !user.IsBlocked })'
+                                    data-confirm="@(user.IsBlocked ? "Unblock" : "Block") @user.DisplayName?">
+                                @(user.IsBlocked ? "Unblock" : "Block")
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<partial name="~/Views/AdminPages/_Pager.cshtml" model="@(("/admin/users", Model.Page, Model.PageSize, Model.TotalCount))" />
+@section Scripts { <script src="~/js/admin.js" asp-append-version="true"></script> }

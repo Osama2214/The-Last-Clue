@@ -38,6 +38,7 @@ public sealed class LobbyEventTestDatabase : IAsyncLifetime
         {
             InitialCatalog = $"LastClueLobbyEventTests_{Guid.NewGuid():N}"
         };
+        await TestDatabaseSetup.PrepareAsync(connection.ConnectionString);
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?>
