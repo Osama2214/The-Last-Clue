@@ -62,6 +62,42 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
             await context.CloseAsync();
         }
     }
+
+    [SqlBrowserFact]
+    public async Task Arabic_switches_the_page_to_right_to_left_and_translates_script_messages()
+    {
+        var context = await _app.Browser.NewContextAsync();
+        try
+        {
+            var page = await context.NewPageAsync();
+            page.SetDefaultTimeout(6000);
+            await page.GotoAsync(_app.BaseUrl + "/Account/Login");
+            await page.GetByTestId("language-switch").ClickAsync();
+
+            await Expect(page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
+            await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "ar");
+            await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "تسجيل الدخول" })).ToBeVisibleAsync();
+
+            // The server message is English; the page script shows the Arabic translation.
+            await page.GetByLabel("البريد الإلكتروني").FillAsync("admin@example.test");
+            await page.GetByLabel("كلمة المرور").FillAsync("Incorrect8");
+            await page.GetByRole(AriaRole.Button, new() { Name = "تسجيل الدخول" }).ClickAsync();
+            await Expect(page.GetByText("البريد الإلكتروني أو كلمة المرور غير صحيحة.", new() { Exact = true })).ToBeVisibleAsync();
+
+            await page.GetByLabel("كلمة المرور").FillAsync(BrowserApplication.Password);
+            await page.GetByRole(AriaRole.Button, new() { Name = "تسجيل الدخول" }).ClickAsync();
+            await Expect(page.GetByTestId("nav-profile")).ToHaveTextAsync("الملف الشخصي");
+            Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"));
+
+            await page.GetByTestId("language-switch").ClickAsync();
+            await Expect(page.Locator("html")).ToHaveAttributeAsync("dir", "ltr");
+            await Expect(page.GetByTestId("nav-profile")).ToHaveTextAsync("Profile");
+        }
+        finally
+        {
+            await context.CloseAsync();
+        }
+    }
 }
 
 public sealed class SqlBrowserTheoryAttribute : TheoryAttribute

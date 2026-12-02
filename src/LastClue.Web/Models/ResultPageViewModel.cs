@@ -46,10 +46,14 @@ public sealed record ResultPageViewModel(
         _ => "Game over"
     };
 
-    public static string DescribeEvent(string eventKey)
+    public static string DescribeEvent(string eventKey) =>
+        DescribeEvent(eventKey, (format, args) => string.Format(CultureInfo.InvariantCulture, format, args));
+
+    /// <summary>Describes a score event through <paramref name="text"/>, which formats an English text key.</summary>
+    public static string DescribeEvent(string eventKey, Func<string, object[], string> text)
     {
         if (string.Equals(eventKey, "criminal-win", StringComparison.Ordinal))
-            return "Criminal win";
+            return text("Criminal win", []);
 
         if (eventKey.StartsWith("arrest-r", StringComparison.Ordinal))
         {
@@ -58,8 +62,8 @@ public sealed record ResultPageViewModel(
             {
                 var round = parts[1].StartsWith('r') ? parts[1][1..] : parts[1];
                 return parts[2] == "criminal"
-                    ? "Round " + round + " catch"
-                    : "Round " + round + " wrong arrest";
+                    ? text("Round {0} catch", [round])
+                    : text("Round {0} wrong arrest", [round]);
             }
         }
 

@@ -1,36 +1,36 @@
 @model LastClue.Web.Models.LeaderboardPageViewModel
 @{
-    ViewData["Title"] = "Leaderboard";
+    ViewData["Title"] = T["Leaderboard"];
     var rows = Model.Board.Rows;
 }
 
 <section class="progress-page" data-testid="leaderboard-page">
-    <h1 class="h3">Leaderboard</h1>
+    <h1 class="h3">@T["Leaderboard"]</h1>
 
-    <nav class="btn-group mb-2" aria-label="Leaderboard period">
+    <nav class="btn-group mb-2" aria-label="@T["Leaderboard period"]">
         <a class="btn btn-sm @(Model.IsWeekly ? "btn-primary" : "btn-outline-primary")" href="/leaderboard?period=weekly"
-           aria-current="@(Model.IsWeekly ? "page" : null)" data-testid="period-weekly">This week</a>
+           aria-current="@(Model.IsWeekly ? "page" : null)" data-testid="period-weekly">@T["This week"]</a>
         <a class="btn btn-sm @(!Model.IsWeekly ? "btn-primary" : "btn-outline-primary")" href="/leaderboard?period=overall"
-           aria-current="@(!Model.IsWeekly ? "page" : null)" data-testid="period-overall">Overall</a>
+           aria-current="@(!Model.IsWeekly ? "page" : null)" data-testid="period-overall">@T["Overall"]</a>
     </nav>
     @if (Model.WeekLabel is not null)
     {
-        <p class="text-secondary" data-testid="week-label">Week: @Model.WeekLabel. Weeks start Monday 00:00 UTC.</p>
+        <p class="text-secondary" data-testid="week-label">@T["Week:"] <bdi dir="ltr">@Model.WeekLabel</bdi>. @T["Weeks start Monday 00:00 UTC."]</p>
     }
     else
     {
-        <p class="text-secondary">All completed games.</p>
+        <p class="text-secondary">@T["All completed games."]</p>
     }
 
     @if (rows.Count == 0)
     {
-        <p data-testid="leaderboard-empty">No completed games in this period yet.</p>
+        <p data-testid="leaderboard-empty">@T["No completed games in this period yet."]</p>
     }
     else
     {
         <div class="table-responsive">
             <table class="table align-middle" data-testid="leaderboard">
-                <thead><tr><th scope="col">#</th><th scope="col">Player</th><th scope="col">Points</th></tr></thead>
+                <thead><tr><th scope="col">#</th><th scope="col">@T["Player"]</th><th scope="col">@T["Points"]</th></tr></thead>
                 <tbody>
                     @foreach (var row in rows)
                     {
@@ -40,10 +40,10 @@
                             <td>
                                 <span class="d-inline-flex align-items-center gap-2">
                                     <partial name="_Avatar" model="new AvatarViewModel(row.DisplayName, row.AvatarSeed)" />
-                                    @row.DisplayName @if (mine) { <span class="visually-hidden">(you)</span> }
+                                    @row.DisplayName @if (mine) { <span class="visually-hidden">@T["(you)"]</span> }
                                 </span>
                             </td>
-                            <td>@row.Points</td>
+                            <td><bdi dir="ltr">@row.Points</bdi></td>
                         </tr>
                     }
                 </tbody>

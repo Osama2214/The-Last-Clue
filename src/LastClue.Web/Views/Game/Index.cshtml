@@ -1,6 +1,6 @@
 @model LastClue.Web.Models.GamePageViewModel
 @{
-    ViewData["Title"] = "Game";
+    ViewData["Title"] = T["Game"];
 }
 
 <link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
@@ -9,55 +9,55 @@
          data-game-id="@Model.GameId"
          data-user-id="@Model.CurrentUserId">
     <header class="game__header">
-        <h1 class="game__title">The Last Clue</h1>
+        <h1 class="game__title">@T["The Last Clue"]</h1>
         <p class="game__meta">
-            <span data-testid="game-round">Round 1</span>
-            <span class="game__phase" data-testid="game-phase">Loading…</span>
-            <span class="game__timer" data-testid="game-timer">--:--</span>
+            <span data-testid="game-round">@T["Round {0}", 1]</span>
+            <span class="game__phase" data-testid="game-phase">@T["Loading…"]</span>
+            <span class="game__timer" data-testid="game-timer" dir="ltr">--:--</span>
             <span data-testid="accusations-remaining"></span>
             <span class="game__spectator-badge" data-testid="spectator-badge" hidden></span>
-            <span class="game__hub" data-testid="game-hub-state" data-state="connecting">Connecting…</span>
+            <span class="game__hub" data-testid="game-hub-state" data-state="connecting">@T["Connecting…"]</span>
             <button type="button" class="game__button game__button--leave" data-testid="leave-button"
-                    data-bs-toggle="modal" data-bs-target="#leave-modal">Leave game</button>
+                    data-bs-toggle="modal" data-bs-target="#leave-modal">@T["Leave game"]</button>
         </p>
-        <p class="game__status" data-testid="game-status" role="status" aria-live="polite">Loading the case…</p>
+        <p class="game__status" data-testid="game-status" role="status" aria-live="polite">@T["Loading the case…"]</p>
         <p class="game__reconnect-banner" data-testid="reconnect-banner" role="status" aria-live="polite" hidden>
-            Reconnecting… phase time paused.
+            @T["Reconnecting… phase time paused."]
         </p>
         <p class="game__error" data-testid="game-error" role="alert" hidden></p>
     </header>
 
     <div class="game__layout">
         <section class="game__panel game__panel--private" data-testid="private-panel" aria-labelledby="private-title">
-            <h2 id="private-title" class="game__panel-title">Your private panel</h2>
+            <h2 id="private-title" class="game__panel-title">@T["Your private panel"]</h2>
             <p class="game__role">
                 <span data-testid="private-role"></span>
                 <span data-testid="private-character"></span>
             </p>
-            <h3 class="game__sub-title">Your script</h3>
-            <p class="game__script" data-testid="private-script">Loading…</p>
-            <h3 class="game__sub-title">Your clues</h3>
+            <h3 class="game__sub-title">@T["Your script"]</h3>
+            <p class="game__script" data-testid="private-script">@T["Loading…"]</p>
+            <h3 class="game__sub-title">@T["Your clues"]</h3>
             <ul class="game__clues" data-testid="private-clues"></ul>
         </section>
 
         <section class="game__panel game__panel--board" data-testid="public-board" aria-labelledby="board-title">
-            <h2 id="board-title" class="game__panel-title">Public board</h2>
-            <h3 class="game__sub-title">Briefing</h3>
-            <p class="game__briefing" data-testid="game-briefing">Loading…</p>
-            <h3 class="game__sub-title">Players</h3>
+            <h2 id="board-title" class="game__panel-title">@T["Public board"]</h2>
+            <h3 class="game__sub-title">@T["Briefing"]</h3>
+            <p class="game__briefing" data-testid="game-briefing">@T["Loading…"]</p>
+            <h3 class="game__sub-title">@T["Players"]</h3>
             <ul class="game__players" data-testid="public-players"></ul>
             <p class="game__arrest-banner" data-testid="arrest-banner" role="status" aria-live="polite" hidden></p>
-            <h3 class="game__sub-title">Public clues</h3>
+            <h3 class="game__sub-title">@T["Public clues"]</h3>
             <ul class="game__clues" data-testid="public-clues"></ul>
-            <h3 class="game__sub-title">Statements</h3>
+            <h3 class="game__sub-title">@T["Statements"]</h3>
             <ul class="game__list" data-testid="public-statements"></ul>
-            <h3 class="game__sub-title">Questions</h3>
+            <h3 class="game__sub-title">@T["Questions"]</h3>
             <ul class="game__list" data-testid="public-questions"></ul>
         </section>
 
         <section class="game__panel game__panel--actions" data-testid="actions" aria-labelledby="actions-title">
-            <h2 id="actions-title" class="game__panel-title">Actions</h2>
-            <p class="game__placeholder" data-testid="actions-placeholder">Actions arrive with the gameplay phase.</p>
+            <h2 id="actions-title" class="game__panel-title">@T["Actions"]</h2>
+            <p class="game__placeholder" data-testid="actions-placeholder">@T["Actions arrive with the gameplay phase."]</p>
             <div class="game__actions-host" data-testid="actions-host"></div>
         </section>
     </div>
@@ -68,16 +68,16 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 class="modal-title fs-5" id="leave-modal-title">Leave this game?</h2>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h2 class="modal-title fs-5" id="leave-modal-title">@T["Leave this game?"]</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@T["Close"]"></button>
             </div>
             <div class="modal-body">
-                <p>Leaving ends your participation in this session. The game may continue or be cancelled.</p>
-                <p class="game__hint">The confirmation does not reveal any role. You can rejoin only while your reconnect window is open.</p>
+                <p>@T["Leaving ends your participation in this session. The game may continue or be cancelled."]</p>
+                <p class="game__hint">@T["The confirmation does not reveal any role. You can rejoin only while your reconnect window is open."]</p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-testid="cancel-leave">Stay</button>
-                <button type="button" class="btn btn-danger" data-testid="confirm-leave">Leave game</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-testid="cancel-leave">@T["Stay"]</button>
+                <button type="button" class="btn btn-danger" data-testid="confirm-leave">@T["Leave game"]</button>
             </div>
         </div>
     </div>

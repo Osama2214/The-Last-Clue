@@ -21,9 +21,9 @@ async function submitHome(button, path, body) {
         }
 
         const problem = await response.json().catch(() => null);
-        showHomeError(problem?.message || "The request could not be completed.");
+        showHomeError(apiMessage(problem, "The request could not be completed."));
     } catch {
-        showHomeError("Could not reach the server. Try again.");
+        showHomeError(t("Could not reach the server. Try again."));
     } finally {
         button.disabled = false;
     }
@@ -52,9 +52,9 @@ document.querySelector("[data-testid='signout-btn']")?.addEventListener("click",
             location.assign("/");
             return;
         }
-        showHomeError("Sign out failed. Try again.");
+        showHomeError(t("Sign out failed. Try again."));
     } catch {
-        showHomeError("Could not reach the server. Try again.");
+        showHomeError(t("Could not reach the server. Try again."));
     } finally {
         button.disabled = false;
     }
