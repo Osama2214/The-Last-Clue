@@ -1,3 +1,5 @@
+using LastClue.Application.Admin;
+using LastClue.Application.Progress;
 using System.Text.Json;
 using LastClue.Application.Cases;
 using LastClue.Application.Domain;
@@ -15,8 +17,8 @@ public sealed class CaseLibraryServiceTests
     {
         var repository = new FakeCaseRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var admin = new FakeAdminRepository();
-        var service = new CaseLibraryService(repository, unitOfWork, admin, new CaseValidator(), TimeProvider.System);
+        var admin = new FakeAuditService();
+        var service = new CaseLibraryService(repository, unitOfWork, admin, null!, new CaseValidator(), TimeProvider.System);
 
         var result = await service.BootstrapAsync(ValidRequest(), "admin-1");
 
@@ -35,8 +37,7 @@ public sealed class CaseLibraryServiceTests
     {
         var repository = new FakeCaseRepository { LibraryEmpty = false };
         var unitOfWork = new FakeUnitOfWork();
-        var service = new CaseLibraryService(
-            repository, unitOfWork, new FakeAdminRepository(), new CaseValidator(), TimeProvider.System);
+        var service = new CaseLibraryService(repository, unitOfWork, new FakeAuditService(), null!, new CaseValidator(), TimeProvider.System);
 
         await Assert.ThrowsAsync<DuplicateException>(() =>
             service.BootstrapAsync(ValidRequest(), "admin-1"));
@@ -55,8 +56,7 @@ public sealed class CaseLibraryServiceTests
         });
         var repository = new FakeCaseRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new CaseLibraryService(
-            repository, unitOfWork, new FakeAdminRepository(), new CaseValidator(), TimeProvider.System);
+        var service = new CaseLibraryService(repository, unitOfWork, new FakeAuditService(), null!, new CaseValidator(), TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidationException>(() =>
             service.BootstrapAsync(request, "admin-1"));
@@ -71,7 +71,7 @@ public sealed class CaseLibraryServiceTests
     {
         var request = ValidRequest(family => family.Variants.RemoveAt(0));
         var service = new CaseLibraryService(
-            new FakeCaseRepository(), new FakeUnitOfWork(), new FakeAdminRepository(),
+            new FakeCaseRepository(), new FakeUnitOfWork(), new FakeAuditService(), null!,
             new CaseValidator(), TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidationException>(() =>
@@ -92,14 +92,14 @@ public sealed class CaseLibraryServiceTests
             }
         });
         var service = new CaseLibraryService(
-            new FakeCaseRepository(), new FakeUnitOfWork(), new FakeAdminRepository(),
+            new FakeCaseRepository(), new FakeUnitOfWork(), new FakeAuditService(), null!,
             new CaseValidator(), TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidationException>(() =>
             service.BootstrapAsync(request, "admin-1"));
     }
 
-    private static BootstrapRequest ValidRequest(Action<BootstrapFamily>? mutate = null)
+    internal static BootstrapRequest ValidRequest(Action<BootstrapFamily>? mutate = null)
     {
         var families = new List<BootstrapFamily>();
         for (var index = 0; index < 5; index++)
@@ -119,7 +119,7 @@ public sealed class CaseLibraryServiceTests
         return new BootstrapRequest(families);
     }
 
-    private static string Payload(int playerCount, string language, string criminal = "criminal")
+    internal static string Payload(int playerCount, string language, string criminal = "criminal")
     {
         var suspectCount = CaseRules.SuspectCount(playerCount);
         var characters = Enumerable.Range(1, suspectCount)
@@ -193,14 +193,14 @@ public sealed class CaseLibraryServiceTests
         public Task RollbackAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
-    private sealed class FakeAdminRepository : IAdminRepository
+    private sealed class FakeAuditService : IAuditService
     {
-        public List<AdminAudit> Audits { get; } = [];
+        public List<string> Audits { get; } = [];
 
-        public Task<IReadOnlyList<AdminAudit>> GetRecentAuditAsync(
-            int limit, CancellationToken cancellationToken = default) =>
-            Task.FromResult<IReadOnlyList<AdminAudit>>([]);
+        public void Write(string actorId, string action, string entityType, string entityId, AuditDetails details) =>
+            Audits.Add(action + ":" + details.ToJson());
 
-        public void AddAuditEntry(AdminAudit audit) => Audits.Add(audit);
+        public Task<PagedResult<AdminAuditDto>> GetAsync(int page, int pageSize, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

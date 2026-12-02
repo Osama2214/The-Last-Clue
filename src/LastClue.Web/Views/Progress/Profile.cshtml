@@ -1,0 +1,88 @@
+@model LastClue.Web.Models.ProfilePageViewModel
+@{
+    ViewData["Title"] = "Profile";
+    var profile = Model.Profile;
+    var history = Model.History;
+}
+
+<section class="progress-page" data-testid="profile-page">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <partial name="_Avatar" model="new AvatarViewModel(profile.DisplayName, profile.AvatarSeed)" />
+        <div>
+            <h1 class="h3 mb-0">@profile.DisplayName</h1>
+            <p class="mb-0 text-secondary" data-testid="profile-rank">@(profile.RankName ?? "No rank yet")</p>
+        </div>
+    </div>
+
+    <dl class="progress-stats">
+        <div>
+            <dt>Total points</dt>
+            <dd data-testid="profile-points">@profile.TotalPoints</dd>
+        </div>
+        <div>
+            <dt>Rank</dt>
+            <dd>@(profile.RankName ?? "-")</dd>
+        </div>
+        <div>
+            <dt>Games finished</dt>
+            <dd data-testid="profile-games">@history.TotalCount</dd>
+        </div>
+    </dl>
+
+    <h2 class="h5 mt-4">Achievements</h2>
+    @if (profile.Achievements.Count == 0)
+    {
+        <p class="text-secondary" data-testid="achievements-empty">No achievements yet. Finish games to earn them.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled d-flex flex-wrap gap-2" data-testid="achievements">
+            @foreach (var achievement in profile.Achievements)
+            {
+                <li class="badge text-bg-light border" title="Earned @achievement.AwardedAt.ToString("yyyy-MM-dd") UTC">@achievement.Name</li>
+            }
+        </ul>
+    }
+
+    <h2 class="h5 mt-4">Game history</h2>
+    @if (history.TotalCount == 0)
+    {
+        <p class="text-secondary" data-testid="history-empty">You have not finished a game yet. Your completed games will show up here.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle" data-testid="history">
+                <thead>
+                    <tr><th scope="col">Finished (UTC)</th><th scope="col">Role</th><th scope="col">Outcome</th><th scope="col">Points</th><th scope="col"><span class="visually-hidden">Result</span></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in history.Items)
+                    {
+                        <tr data-testid="history-row">
+                            <td>@entry.CompletedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@entry.Role</td>
+                            <td>@entry.Outcome</td>
+                            <td>@entry.Points</td>
+                            <td><a href="@entry.ResultUrl">View result</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (Model.PageCount > 1)
+        {
+            <nav aria-label="History pages" class="d-flex gap-2">
+                @if (history.Page > 1)
+                {
+                    <a class="btn btn-outline-primary btn-sm" href="/profile?page=@(history.Page - 1)">Newer</a>
+                }
+                <span class="align-self-center">Page @history.Page of @Model.PageCount</span>
+                @if (history.Page < Model.PageCount)
+                {
+                    <a class="btn btn-outline-primary btn-sm" href="/profile?page=@(history.Page + 1)">Older</a>
+                }
+            </nav>
+        }
+    }
+</section>

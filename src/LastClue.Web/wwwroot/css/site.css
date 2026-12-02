@@ -12,3 +12,12 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid 
 .avatar img, .avatar-initials { grid-area: 1 / 1; border-radius: 50%; }
 .avatar-initials { display: grid; place-items: center; inline-size: 100%; block-size: 100%; background: var(--navy); color: #fff; }
 .avatar [hidden] { display: none; }
+.progress-page { max-width: 56rem; }
+.progress-stats { display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; }
+.progress-stats > div { border: 1px solid #dee2e6; border-radius: .5rem; padding: .75rem 1rem; min-width: 9rem; }
+.progress-stats dt { font-weight: 400; color: #5c6b78; font-size: .875rem; }
+.progress-stats dd { font-size: 1.5rem; font-weight: 700; margin: 0; }
+.coverage-grid td { text-align: center; min-width: 2.25rem; }
+.coverage-valid { background: #e3f4e8; }
+.coverage-invalid { background: #fbe3e3; color: var(--error); }
+.coverage-unchecked { background: #fff6dd; }

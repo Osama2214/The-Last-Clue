@@ -1,0 +1,13 @@
+@model (string BasePath, int Page, int PageSize, int Total)
+@{
+    var pages = Math.Max(1, (Model.Total + Model.PageSize - 1) / Model.PageSize);
+    var join = Model.BasePath.Contains('?') ? "&" : "?";
+}
+@if (pages > 1)
+{
+    <nav class="d-flex gap-2 align-items-center" aria-label="Pages">
+        @if (Model.Page > 1) { <a class="btn btn-outline-primary btn-sm" href="@(Model.BasePath + join)page=@(Model.Page - 1)">Previous</a> }
+        <span>Page @Model.Page of @pages</span>
+        @if (Model.Page < pages) { <a class="btn btn-outline-primary btn-sm" href="@(Model.BasePath + join)page=@(Model.Page + 1)">Next</a> }
+    </nav>
+}

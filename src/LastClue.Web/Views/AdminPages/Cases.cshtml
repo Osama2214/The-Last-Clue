@@ -1,0 +1,84 @@
+@model LastClue.Application.GameState.CaseLibraryDto
+@using LastClue.Application.GameState
+@{
+    ViewData["Title"] = "Admin - Case library";
+    var counts = new[] { 4, 5, 6, 7, 8 };
+    var languages = new[] { "en", "ar" };
+}
+<partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("cases")" />
+<p data-testid="complete-families">Complete published families: <strong>@Model.CompletePublishedFamilies</strong> (at least 5 must stay published).</p>
+<p class="text-secondary">A version goes Draft → Validate → Review → Publish. Publishing needs all 10 variants (4-8 players × English/Arabic) validated and a completed review. Running games keep the case they started with.</p>
+
+@foreach (var family in Model.Families)
+{
+    <section class="mb-4" data-testid="case-family" data-case-key="@family.CaseKey">
+        <h2 class="h5">@family.Title <small class="text-secondary"><code>@family.CaseKey</code></small></h2>
+        @if (family.Versions.Count == 0)
+        {
+            <p class="text-secondary">No versions yet.</p>
+        }
+        @foreach (var version in family.Versions)
+        {
+            <div class="border rounded p-3 mb-2" data-testid="case-version" data-version-no="@version.VersionNo">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <strong>Version @version.VersionNo</strong>
+                    <span class="badge text-bg-secondary" data-testid="case-version-status">@version.Status</span>
+                    <span class="text-secondary">@version.ValidatedCount / 10 validated</span>
+                    @if (version.ReviewedBy is not null && version.Status != "Draft")
+                    {
+                        <span class="text-secondary">reviewed @version.ReviewedAt?.ToString("yyyy-MM-dd")</span>
+                    }
+                </div>
+                <table class="table table-sm table-bordered w-auto coverage-grid" aria-label="Coverage for version @version.VersionNo">
+                    <thead><tr><th scope="col">Players</th>@foreach (var count in counts) { <th scope="col">@count</th> }</tr></thead>
+                    <tbody>
+                        @foreach (var language in languages)
+                        {
+                            <tr>
+                                <th scope="row">@(language == "en" ? "English" : "Arabic")</th>
+                                @foreach (var count in counts)
+                                {
+                                    var state = version.Coverage.FirstOrDefault(cell => cell.PlayerCount == count && cell.Language == language)?.State ?? CaseCoverageStates.Missing;
+                                    <td class="coverage-@state" title="@state">@(state switch { "valid" => "✓", "invalid" => "✗", "unchecked" => "?", _ => "–" })<span class="visually-hidden"> @state</span></td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="d-flex flex-wrap gap-2">
+                    @if (version.Status is "Draft" or "Reviewed")
+                    {
+                        <button class="btn btn-sm btn-outline-primary" type="button" data-admin-action data-method="POST"
+                                data-url="/api/v1/admin/case-versions/@version.VersionId/validate">Validate</button>
+                    }
+                    @if (version.Status == "Draft")
+                    {
+                        <details>
+                            <summary class="btn btn-sm btn-outline-primary">Review…</summary>
+                            <form class="border rounded p-2 mt-2" data-admin-review data-url="/api/v1/admin/case-versions/@version.VersionId/review">
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="r1-@version.VersionId" name="storyIsFairAndSolvable" required><label class="form-check-label" for="r1-@version.VersionId">The story is fair and can be solved from the clues</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="r2-@version.VersionId" name="languagesTellTheSameCase" required><label class="form-check-label" for="r2-@version.VersionId">English and Arabic tell the same case</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="r3-@version.VersionId" name="noHarmfulContent" required><label class="form-check-label" for="r3-@version.VersionId">No harmful or offensive content</label></div>
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="r4-@version.VersionId" name="cluesMatchTheSolution" required><label class="form-check-label" for="r4-@version.VersionId">The clues match the solution</label></div>
+                                <button class="btn btn-sm btn-primary mt-2" type="submit">Save review</button>
+                            </form>
+                        </details>
+                    }
+                    @if (version.Status == "Reviewed")
+                    {
+                        <button class="btn btn-sm btn-primary" type="button" data-admin-action data-method="POST"
+                                data-url="/api/v1/admin/case-versions/@version.VersionId/publish"
+                                data-confirm="Publish version @version.VersionNo of @family.Title? The current published version will be retired.">Publish</button>
+                    }
+                    @if (version.Status != "Retired")
+                    {
+                        <button class="btn btn-sm btn-outline-danger" type="button" data-admin-action data-method="POST"
+                                data-url="/api/v1/admin/case-versions/@version.VersionId/retire"
+                                data-confirm="Retire version @version.VersionNo of @family.Title?">Retire</button>
+                    }
+                </div>
+            </div>
+        }
+    </section>
+}
+@section Scripts { <script src="~/js/admin.js" asp-append-version="true"></script> }

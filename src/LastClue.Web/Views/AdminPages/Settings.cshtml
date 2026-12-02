@@ -1,0 +1,20 @@
+@model LastClue.Application.Admin.AdminSettingsDto?
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Admin - Settings";
+    var pretty = Model is null ? "" : JsonSerializer.Serialize(JsonDocument.Parse(Model.ValuesJson).RootElement, new JsonSerializerOptions { WriteIndented = true });
+}
+<partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("settings")" />
+@if (Model is not null)
+{
+    <p data-testid="settings-version">Current version: <strong>@Model.VersionNo</strong>, published @Model.PublishedAt.ToString("yyyy-MM-dd HH:mm") UTC.</p>
+}
+<p class="text-secondary">Editable: phase durations in seconds (must be positive), text limits, scoring points, ranks (thresholds strictly ascending) and achievements. Saving creates a new version for future games only; games already running keep the settings they started with.</p>
+<form data-admin-settings novalidate>
+    <label class="form-label" for="settings-json">Settings (JSON)</label>
+    <textarea class="form-control font-monospace" id="settings-json" name="settings" rows="24" spellcheck="false"
+              aria-describedby="settings-error" data-testid="settings-json">@pretty</textarea>
+    <p class="field-error mt-1" id="settings-error" role="alert" data-field-error hidden></p>
+    <button class="btn btn-primary mt-2" type="submit" data-testid="settings-save">Publish new version</button>
+</form>
+@section Scripts { <script src="~/js/admin.js" asp-append-version="true"></script> }

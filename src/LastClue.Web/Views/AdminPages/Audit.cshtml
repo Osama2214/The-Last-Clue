@@ -1,0 +1,29 @@
+@model LastClue.Application.Progress.PagedResult<LastClue.Application.Admin.AdminAuditDto>
+@{ ViewData["Title"] = "Admin - Audit log"; }
+<partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("audit")" />
+<p class="text-secondary">Every admin change, newest first. Details hold ids, version numbers and flags only.</p>
+@if (Model.TotalCount == 0)
+{
+    <p>No admin changes yet.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-sm align-middle" data-testid="admin-audit">
+            <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Details</th></tr></thead>
+            <tbody>
+                @foreach (var entry in Model.Items)
+                {
+                    <tr>
+                        <td>@entry.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td><code>@entry.ActorId[..Math.Min(8, entry.ActorId.Length)]</code></td>
+                        <td>@entry.Action</td>
+                        <td>@entry.EntityType <code>@entry.EntityId[..Math.Min(8, entry.EntityId.Length)]</code></td>
+                        <td><code>@entry.SafeDetailsJson</code></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="~/Views/AdminPages/_Pager.cshtml" model="@(("/admin/audit", Model.Page, Model.PageSize, Model.TotalCount))" />
+}
