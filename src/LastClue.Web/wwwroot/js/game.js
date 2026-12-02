@@ -184,7 +184,9 @@ function updateSpectatorBadge(nextState) {
     const player = viewerPlayer();
     const spectator = Boolean(player && (!player.isActive || player.isArrested));
     spectatorBadge.hidden = !spectator;
-    spectatorBadge.textContent = spectator ? "Spectator: public board only" : "";
+    spectatorBadge.textContent = !spectator ? ""
+        : player.isArrested ? "Arrested: you can watch, your actions are closed"
+        : "Spectator: public board only";
     if (nextState && nextState.status !== "Active") spectatorBadge.hidden = true;
 }
 

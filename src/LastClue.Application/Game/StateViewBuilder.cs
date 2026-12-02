@@ -133,7 +133,7 @@ public sealed class StateViewBuilder : IStateViewBuilder
             PublicStatements(game),
             PublicQuestions(game),
             PublicArrests(game),
-            null);
+            ArrestedPrivateView(data, viewer));
     }
 
     public AdminGameStatusDto BuildAdmin(GameStateData data, DateTime serverUtc)
@@ -255,6 +255,22 @@ public sealed class StateViewBuilder : IStateViewBuilder
             .Select(clue => new PrivateClueDto(
                 clue.ClueKey, clue.Round, clue.Audience.ToString(), clue.Body, clue.ReleasedAt))
             .ToArray();
+    }
+
+    /// <summary>
+    /// An arrested player keeps a read-only copy of their own script and clues so they can
+    /// follow the rest of the game. It never carries the solution or another player's data.
+    /// </summary>
+    private static SuspectPrivateViewDto? ArrestedPrivateView(GameStateData data, GamePlayer? viewer)
+    {
+        if (viewer is null || !viewer.IsArrested || viewer.DepartedAt is not null)
+            return null;
+
+        return new SuspectPrivateViewDto(
+            viewer.Role.ToString(),
+            viewer.CharacterKey,
+            viewer.PrivateScript,
+            OwnClues(data, viewer));
     }
 
     private static IReadOnlyList<PrivateClueDto> OwnClues(GameStateData data, GamePlayer viewer) =>

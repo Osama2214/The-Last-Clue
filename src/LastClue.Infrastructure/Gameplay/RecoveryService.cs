@@ -268,7 +268,7 @@ internal sealed class RecoveryService(
             .Any(player => string.IsNullOrWhiteSpace(player.PrivateScript)
                 || string.IsNullOrWhiteSpace(player.CharacterKey)))
             return false;
-        if (game.Players.Any(player => player.GraceUntil is not null && !player.GraceUsed))
+        if (game.Players.Any(player => player.GraceUntil is not null && !player.GraceUsed && !player.GraceFromRecovery))
             return false;
         if (game.Players.Any(player => player.DepartedAt is not null && player.IsActive))
             return false;

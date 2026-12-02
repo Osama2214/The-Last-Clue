@@ -96,17 +96,48 @@ public sealed class GameStateDtoTests
     }
 
     [Fact]
-    public void Spectator_view_has_no_private_clues()
+    public void Arrested_player_keeps_only_their_own_script_and_clues()
     {
         var data = Data();
         var viewer = data.Game.Players.First(p => p.IsArrested);
+        var ownClue = new GameClue
+        {
+            Id = Guid.NewGuid(), GameId = data.Game.Id, ClueKey = "technician-clue", Round = 1,
+            Audience = ClueAudience.Character, CharacterKey = "technician", Body = "technician body", ReleasedAt = Now
+        };
+        data.Game.Clues.Add(ownClue);
+        data = data with
+        {
+            Recipients = data.Recipients
+                .Append(new ClueRecipient { GameId = data.Game.Id, ClueId = ownClue.Id, UserId = viewer.UserId, AvailableAt = Now })
+                .ToArray()
+        };
+
         var json = Serialize(new StateViewBuilder().BuildSpectator(data, viewer, Now));
 
-        Assert.Contains("\"myPrivateView\":null", json);
+        Assert.Contains("\"script\":\"tech script\"", json);
+        Assert.Contains("\"key\":\"technician-clue\"", json);
+        Assert.Contains("\"key\":\"public-clue\"", json);
         Assert.DoesNotContain("\"key\":\"detective-clue\"", json);
         Assert.DoesNotContain("\"key\":\"curator-clue\"", json);
         Assert.DoesNotContain("\"key\":\"criminal-clue\"", json);
-        Assert.Contains("\"key\":\"public-clue\"", json);
+        Assert.DoesNotContain("innocent script", json);
+        Assert.DoesNotContain("criminal script", json);
+        Assert.DoesNotContain("\"solution\"", json, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Inactive_spectator_has_no_private_view()
+    {
+        var data = Data();
+        var viewer = data.Game.Players.First(p => p.UserId == "user-3");
+        viewer.IsActive = false;
+
+        var json = Serialize(new StateViewBuilder().BuildSpectator(data, viewer, Now));
+
+        Assert.Contains("\"myPrivateView\":null", json);
+        Assert.DoesNotContain("\"key\":\"curator-clue\"", json);
+        Assert.DoesNotContain("innocent script", json);
     }
 
     [Fact]

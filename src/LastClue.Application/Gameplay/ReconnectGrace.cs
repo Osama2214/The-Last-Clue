@@ -24,12 +24,52 @@ public static class ReconnectGrace
             return false;
 
         player.GraceUsed = true;
+        Open(game, player, now, fromRecovery: false);
+        return true;
+    }
+
+    /// <summary>
+    /// Opens a window after a server restart. The restart is not the player's loss, so it
+    /// neither needs nor spends their own grace.
+    /// </summary>
+    public static void BeginRecovery(Game game, GamePlayer player, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(player);
+        Open(game, player, now, fromRecovery: true);
+    }
+
+    /// <summary>
+    /// Closes the window because the player came back. A quick return (a page refresh or a
+    /// brief drop) gives the grace back, at most <see cref="GameRules.MaxQuickReconnects"/>
+    /// times per game so nobody can keep the clock frozen by reconnecting in a loop.
+    /// Returns true when the game resumed and the caller must publish a phase event.
+    /// </summary>
+    public static bool Reconnect(Game game, GamePlayer player, DateTime now)
+    {
+        ArgumentNullException.ThrowIfNull(game);
+        ArgumentNullException.ThrowIfNull(player);
+
+        if (!player.GraceFromRecovery
+            && player.GraceUsed
+            && player.GraceUntil is { } until
+            && now <= until.AddSeconds(GameRules.QuickReconnectSeconds - GameRules.ReconnectGraceSeconds)
+            && player.QuickReconnects < GameRules.MaxQuickReconnects)
+        {
+            player.GraceUsed = false;
+            player.QuickReconnects++;
+        }
+
+        return End(game, player, now);
+    }
+
+    private static void Open(Game game, GamePlayer player, DateTime now, bool fromRecovery)
+    {
         player.GraceUntil = now.AddSeconds(GameRules.ReconnectGraceSeconds);
+        player.GraceFromRecovery = fromRecovery;
         // A game without a running deadline has no clock to pause.
         if (game.PauseStartedAt is null && game.PhaseEndsAt is not null)
             GameStateMachine.ApplyPause(game, now);
-
-        return true;
     }
 
     /// <summary>
@@ -42,6 +82,7 @@ public static class ReconnectGrace
         ArgumentNullException.ThrowIfNull(player);
 
         player.GraceUntil = null;
+        player.GraceFromRecovery = false;
         if (HasOutstandingGrace(game) || game.PauseStartedAt is null)
             return false;
 

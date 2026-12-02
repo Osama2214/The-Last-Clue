@@ -112,7 +112,10 @@ public sealed class BrowserApplication : IAsyncLifetime
         BaseUrl = client.BaseAddress!.GetLeftPart(UriPartial.Authority);
 
         await using var scope = _factory.Services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+        var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+        // Creating a fresh database on a busy CI SQL container can take longer than the 30 s default.
+        database.SetCommandTimeout(TimeSpan.FromMinutes(3));
+        await database.MigrateAsync();
         await scope.ServiceProvider.GetRequiredService<IdentitySeeder>().SeedAsync("admin@example.test", Password);
 
         var users = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<AppUser>>();

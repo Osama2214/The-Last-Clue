@@ -180,6 +180,8 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
             var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
             await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
             await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-1", CancellationToken.None);
+            // A slow return spends the window; a quick refresh would give it back.
+            fixture.Clock.UtcNow = fixture.Clock.UtcNow.AddSeconds(GameRules.QuickReconnectSeconds + 5);
             await presence.RegisterAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-2", CancellationToken.None);
             await presence.CloseAsync(game.GameId, game.Innocent1Id, $"{game.GameId:N}-a-2", CancellationToken.None);
         }
@@ -386,6 +388,48 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
     }
 
     [SqlServerFact]
+    public async Task Two_page_refreshes_keep_the_player_in_the_game()
+    {
+        var game = await GameTestSeed.CreateAsync(fixture);
+
+        await using (var scope = fixture.CreateScope())
+        {
+            var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
+            await presence.RegisterAsync(game.GameId, game.Detective1Id, $"{game.GameId:N}-tab-1", CancellationToken.None);
+        }
+
+        for (var refresh = 1; refresh <= 2; refresh++)
+        {
+            await using (var scope = fixture.CreateScope())
+            {
+                var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
+                await presence.CloseAsync(game.GameId, game.Detective1Id, $"{game.GameId:N}-tab-{refresh}", CancellationToken.None);
+            }
+
+            fixture.Clock.UtcNow = fixture.Clock.UtcNow.AddSeconds(2);
+
+            await using (var scope = fixture.CreateScope())
+            {
+                var presence = scope.ServiceProvider.GetRequiredService<IGamePresenceService>();
+                await presence.RegisterAsync(game.GameId, game.Detective1Id, $"{game.GameId:N}-tab-{refresh + 1}", CancellationToken.None);
+            }
+        }
+
+        await using (var scope = fixture.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var row = await db.Games.AsNoTracking().SingleAsync(item => item.Id == game.GameId);
+            var detective = await db.GamePlayers.AsNoTracking()
+                .SingleAsync(item => item.GameId == game.GameId && item.UserId == game.Detective1Id);
+            Assert.Equal(GameStatus.Active, row.Status);
+            Assert.Null(row.PauseStartedAt);
+            Assert.Null(detective.DepartedAt);
+            Assert.False(detective.GraceUsed);
+            Assert.Equal(2, detective.QuickReconnects);
+        }
+    }
+
+    [SqlServerFact]
     public async Task Recovery_does_not_depart_a_player_who_already_used_grace()
     {
         var game = await GameTestSeed.CreateAsync(fixture);
@@ -418,6 +462,19 @@ public sealed class ReconnectDepartureSqlTests(SqlServerRepositoryFixture fixtur
             var innocent = await db.GamePlayers.AsNoTracking().SingleAsync(player =>
                 player.GameId == game.GameId && player.UserId == game.Innocent1Id);
             Assert.False(innocent.GraceUsed);
+        }
+
+        // A second restart while those windows are still open must keep the game too.
+        await using (var scope = fixture.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<IRecoveryService>().RecoverAsync();
+        }
+
+        await using (var scope = fixture.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var row = await db.Games.AsNoTracking().SingleAsync(item => item.Id == game.GameId);
+            Assert.Equal(GameStatus.Active, row.Status);
         }
     }
 

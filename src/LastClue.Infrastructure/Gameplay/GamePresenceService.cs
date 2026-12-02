@@ -62,7 +62,7 @@ internal sealed class GamePresenceService(
                 if (player.GraceUntil is not null)
                 {
                     reason = ConnectionStatusReasons.Reconnected;
-                    resumed = ReconnectGrace.End(game, player, now);
+                    resumed = ReconnectGrace.Reconnect(game, player, now);
                     changed = true;
                 }
                 else if (others == 0 && game.Status == GameStatus.Active)
@@ -228,10 +228,7 @@ internal sealed class GamePresenceService(
 
             // A server restart is not the player's connection loss: give everyone a window to
             // reconnect, but keep their own single grace unspent and never depart them for it.
-            var graceUsed = player.GraceUsed;
-            player.GraceUsed = false;
-            ReconnectGrace.TryBegin(game, player, now);
-            player.GraceUsed = graceUsed;
+            ReconnectGrace.BeginRecovery(game, player, now);
             WriteStatus(game, player, ConnectionStatus.Reconnecting,
                 ConnectionStatusReasons.Recovery, nextVersion);
             changes++;

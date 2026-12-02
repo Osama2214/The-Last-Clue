@@ -108,6 +108,84 @@ public sealed class ReconnectGraceTests
         Assert.Null(game.PauseStartedAt);
     }
 
+    [Fact]
+    public void A_quick_reconnect_gives_the_grace_back()
+    {
+        var game = ActiveGame();
+        var player = game.Players.First(item => item.Role == GameRole.Innocent);
+        Assert.True(ReconnectGrace.TryBegin(game, player, Now));
+
+        var resumed = ReconnectGrace.Reconnect(game, player, Now.AddSeconds(GameRules.QuickReconnectSeconds));
+
+        Assert.True(resumed);
+        Assert.False(player.GraceUsed);
+        Assert.Equal(1, player.QuickReconnects);
+        Assert.Null(player.GraceUntil);
+        Assert.Null(game.PauseStartedAt);
+        Assert.True(ReconnectGrace.TryBegin(game, player, Now.AddSeconds(30)));
+    }
+
+    [Fact]
+    public void A_slow_reconnect_spends_the_grace()
+    {
+        var game = ActiveGame();
+        var player = game.Players.First(item => item.Role == GameRole.Innocent);
+        Assert.True(ReconnectGrace.TryBegin(game, player, Now));
+
+        ReconnectGrace.Reconnect(game, player, Now.AddSeconds(GameRules.QuickReconnectSeconds + 1));
+
+        Assert.True(player.GraceUsed);
+        Assert.Equal(0, player.QuickReconnects);
+        Assert.False(ReconnectGrace.TryBegin(game, player, Now.AddSeconds(30)));
+    }
+
+    [Fact]
+    public void Quick_reconnects_stop_refunding_after_the_limit()
+    {
+        var game = ActiveGame();
+        var player = game.Players.First(item => item.Role == GameRole.Innocent);
+        var at = Now;
+
+        for (var i = 0; i < GameRules.MaxQuickReconnects; i++)
+        {
+            Assert.True(ReconnectGrace.TryBegin(game, player, at));
+            ReconnectGrace.Reconnect(game, player, at.AddSeconds(1));
+            Assert.False(player.GraceUsed);
+            at = at.AddMinutes(1);
+        }
+
+        Assert.True(ReconnectGrace.TryBegin(game, player, at));
+        ReconnectGrace.Reconnect(game, player, at.AddSeconds(1));
+
+        Assert.True(player.GraceUsed);
+        Assert.Equal(GameRules.MaxQuickReconnects, player.QuickReconnects);
+    }
+
+    [Fact]
+    public void A_restart_window_neither_spends_nor_refunds_the_grace()
+    {
+        var game = ActiveGame();
+        var fresh = game.Players.First(item => item.Role == GameRole.Innocent);
+        var spent = game.Players.First(item => item.Role == GameRole.Criminal);
+        spent.GraceUsed = true;
+
+        ReconnectGrace.BeginRecovery(game, fresh, Now);
+        ReconnectGrace.BeginRecovery(game, spent, Now);
+
+        Assert.False(fresh.GraceUsed);
+        Assert.True(fresh.GraceFromRecovery);
+        Assert.Equal(Now, game.PauseStartedAt);
+
+        ReconnectGrace.Reconnect(game, fresh, Now.AddSeconds(30));
+        ReconnectGrace.Reconnect(game, spent, Now.AddSeconds(1));
+
+        Assert.False(fresh.GraceUsed);
+        Assert.True(spent.GraceUsed);
+        Assert.Equal(0, spent.QuickReconnects);
+        Assert.False(spent.GraceFromRecovery);
+        Assert.Null(game.PauseStartedAt);
+    }
+
     private static Game ActiveGame()
     {
         var game = new Game
