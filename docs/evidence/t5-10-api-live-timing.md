@@ -28,7 +28,7 @@ Client: one Windows PC on a home connection running a Node.js script with 8 sign
 
 - **First calls:** room 442 ms, profile 575 ms. These are not in the table.
 - **Cold start:** none was measured. The site was already warm after the deploy health check, so every sample is a warm request.
-- **AI call:** the start ran a real AI generation; time to Active was 9.1 s. It is not in the table. AI timing is measured in T5-11.
+- **AI call:** the AI was on and the game was Active 9.1 s after the start. A saved case takes about 2 s (T5-09), so this was most likely an AI case. It is not in the table. AI timing is measured in T5-11.
 
 ## Findings
 
