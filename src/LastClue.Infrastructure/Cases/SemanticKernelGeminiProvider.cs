@@ -10,12 +10,23 @@ using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.Google;
+using Microsoft.SemanticKernel.Connectors.OpenAI;
 
 namespace LastClue.Infrastructure.Cases;
 
-/// <summary>Configuration for the Gemini adapter. Values come from the host's AiProvider section.</summary>
+/// <summary>Configuration for the case provider. Values come from the host's AiProvider section.</summary>
 public sealed record CaseProviderOptions
 {
+    /// <summary>Google Gemini, the default.</summary>
+    public const string Gemini = "Gemini";
+
+    /// <summary>OpenRouter's OpenAI-compatible API; the model is an OpenRouter id such as google/gemini-2.5-flash.</summary>
+    public const string OpenRouter = "OpenRouter";
+
+    public static readonly Uri OpenRouterEndpoint = new("https://openrouter.ai/api/v1");
+
+    /// <summary>Gemini (default) or OpenRouter.</summary>
+    public string? Provider { get; init; }
     public bool Enabled { get; init; }
     public bool KnownOutage { get; init; }
     public string? ApiKey { get; init; }
@@ -23,7 +34,8 @@ public sealed record CaseProviderOptions
 }
 
 /// <summary>
-/// Semantic Kernel adapter for Google Gemini behind <see cref="ICaseProvider"/>.
+/// Semantic Kernel adapter behind <see cref="ICaseProvider"/>: Google Gemini directly, or any
+/// model through OpenRouter's OpenAI-compatible API.
 /// The request body contains only fictional case instructions, the language and the player
 /// count. The API key is sent by the provider transport and is never logged.
 /// </summary>
@@ -69,6 +81,13 @@ public sealed class SemanticKernelGeminiProvider : ICaseProvider
             return ProviderResult.Fail(ProviderFailureKind.Outage, "known-outage");
         }
 
+        if (!string.IsNullOrWhiteSpace(_options.Provider) && !UsesOpenRouter
+            && !string.Equals(_options.Provider, CaseProviderOptions.Gemini, StringComparison.OrdinalIgnoreCase))
+        {
+            _logger.LogWarning("Case generation is skipping AI because the configured provider is not supported.");
+            return ProviderResult.Fail(ProviderFailureKind.Outage, "provider-unknown");
+        }
+
         if (string.IsNullOrWhiteSpace(_options.ApiKey) || string.IsNullOrWhiteSpace(_options.Model))
         {
             _logger.LogDebug("Case generation is skipping AI because provider credentials or the model are missing.");
@@ -94,7 +113,7 @@ public sealed class SemanticKernelGeminiProvider : ICaseProvider
             var history = new ChatHistory();
             history.AddUserMessage(prompt);
 
-            var result = await chat.GetChatMessageContentAsync(history, cancellationToken: cancellationToken);
+            var result = await chat.GetChatMessageContentAsync(history, ExecutionSettings(), cancellationToken: cancellationToken);
             var content = result.Content;
             if (string.IsNullOrWhiteSpace(content))
             {
@@ -161,9 +180,28 @@ public sealed class SemanticKernelGeminiProvider : ICaseProvider
         return null;
     }
 
+    private bool UsesOpenRouter =>
+        string.Equals(_options.Provider, CaseProviderOptions.OpenRouter, StringComparison.OrdinalIgnoreCase);
+
+    // OpenRouter is asked for a JSON object; Gemini keeps its default settings.
+    private PromptExecutionSettings? ExecutionSettings() =>
+        UsesOpenRouter ? new OpenAIPromptExecutionSettings { ResponseFormat = "json_object" } : null;
+
     private Kernel BuildKernel()
     {
         var builder = Kernel.CreateBuilder();
+        if (UsesOpenRouter)
+        {
+#pragma warning disable SKEXP0010 // A custom endpoint is how OpenRouter is reached.
+            builder.AddOpenAIChatCompletion(
+                _options.Model!,
+                CaseProviderOptions.OpenRouterEndpoint,
+                _options.ApiKey!,
+                httpClient: _httpClient);
+#pragma warning restore SKEXP0010
+            return builder.Build();
+        }
+
         builder.AddGoogleAIGeminiChatCompletion(
             _options.Model!,
             _options.ApiKey!,

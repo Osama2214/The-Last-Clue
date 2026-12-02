@@ -135,6 +135,97 @@ public sealed class SemanticKernelGeminiProviderTests
         Assert.True(result.Failure is ProviderFailureKind.Timeout or ProviderFailureKind.InvalidOutput);
     }
 
+    [Fact]
+    public async Task OpenRouter_sends_an_openai_style_json_request_and_returns_the_case()
+    {
+        var handler = new CapturingHandler { Respond = _ => OpenRouterResponse(ValidCaseJson(5, "ar")) };
+        var provider = new SemanticKernelGeminiProvider(
+            OpenRouterOptions(), NullLogger<SemanticKernelGeminiProvider>.Instance, handler);
+
+        var result = await provider.GenerateAsync(new CaseRequest("ar", 5), CancellationToken.None);
+
+        Assert.True(result.Success);
+        Assert.Equal("ar", JsonDocument.Parse(result.Json!).RootElement.GetProperty("language").GetString());
+        Assert.Equal("https://openrouter.ai/api/v1/chat/completions", handler.Request!.RequestUri!.ToString());
+        Assert.Equal("Bearer", handler.Request.Headers.Authorization?.Scheme);
+        using var body = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("google/gemini-2.5-flash", body.RootElement.GetProperty("model").GetString());
+        Assert.Equal("json_object", body.RootElement.GetProperty("response_format").GetProperty("type").GetString());
+        Assert.DoesNotContain("test-key", handler.Body, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.TooManyRequests, ProviderFailureKind.Quota)]
+    [InlineData(HttpStatusCode.InternalServerError, ProviderFailureKind.Outage)]
+    [InlineData(HttpStatusCode.Unauthorized, ProviderFailureKind.Outage)]
+    public async Task OpenRouter_errors_are_mapped(HttpStatusCode status, ProviderFailureKind expected)
+    {
+        var handler = new CapturingHandler
+        {
+            Respond = _ => new HttpResponseMessage(status)
+            {
+                Content = new StringContent("{\"error\":{\"message\":\"failed\",\"code\":" + (int)status + "}}")
+            }
+        };
+        var provider = new SemanticKernelGeminiProvider(
+            OpenRouterOptions(), NullLogger<SemanticKernelGeminiProvider>.Instance, handler);
+
+        var result = await provider.GenerateAsync(new CaseRequest("en", 4), CancellationToken.None);
+
+        Assert.Equal(expected, result.Failure);
+    }
+
+    [Fact]
+    public async Task OpenRouter_invalid_json_is_mapped_to_invalid_output()
+    {
+        var handler = new CapturingHandler { Respond = _ => OpenRouterResponse("not json") };
+        var provider = new SemanticKernelGeminiProvider(
+            OpenRouterOptions(), NullLogger<SemanticKernelGeminiProvider>.Instance, handler);
+
+        var result = await provider.GenerateAsync(new CaseRequest("en", 4), CancellationToken.None);
+
+        Assert.Equal(ProviderFailureKind.InvalidOutput, result.Failure);
+    }
+
+    [Fact]
+    public async Task An_unknown_provider_skips_the_call()
+    {
+        var handler = new CapturingHandler { Respond = _ => OpenRouterResponse(ValidCaseJson(4, "en")) };
+        var provider = new SemanticKernelGeminiProvider(
+            Options() with { Provider = "Other" }, NullLogger<SemanticKernelGeminiProvider>.Instance, handler);
+
+        var result = await provider.GenerateAsync(new CaseRequest("en", 4), CancellationToken.None);
+
+        Assert.Equal(ProviderFailureKind.Outage, result.Failure);
+        Assert.Null(handler.Request);
+    }
+
+    private static CaseProviderOptions OpenRouterOptions() => Options() with
+    {
+        Provider = CaseProviderOptions.OpenRouter,
+        Model = "google/gemini-2.5-flash"
+    };
+
+    private static HttpResponseMessage OpenRouterResponse(string text)
+    {
+        var payload = JsonSerializer.Serialize(new
+        {
+            id = "gen-test",
+            @object = "chat.completion",
+            created = 1_700_000_000,
+            model = "google/gemini-2.5-flash",
+            choices = new[]
+            {
+                new { index = 0, message = new { role = "assistant", content = text }, finish_reason = "stop" }
+            },
+            usage = new { prompt_tokens = 10, completion_tokens = 10, total_tokens = 20 }
+        });
+        return new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json")
+        };
+    }
+
     private static CaseProviderOptions Options() => new()
     {
         Enabled = true,
