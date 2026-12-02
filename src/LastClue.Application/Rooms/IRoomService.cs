@@ -1,5 +1,6 @@
 namespace LastClue.Application.Rooms;
 
+/// <summary>Room membership commands: create, join, ready, leave and host changes.</summary>
 public interface IRoomService
 {
     Task<LobbyView> CreateAsync(string userId, string language, CancellationToken cancellationToken);

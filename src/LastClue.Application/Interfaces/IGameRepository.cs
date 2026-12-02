@@ -2,6 +2,7 @@ using LastClue.Application.Domain;
 
 namespace LastClue.Application.Interfaces;
 
+/// <summary>Persists games and the outbox messages their changes produce.</summary>
 public interface IGameRepository
 {
     /// <summary>Locks and loads a tracked game with its players inside an active transaction.</summary>
