@@ -60,9 +60,10 @@ public sealed class OutboxDispatcherTests(OutboxTestDatabase fixture) : IClassFi
             {
                 Assert.Equal(0, await processor.DispatchPendingBatchAsync(cancellation.Token));
             }
-            catch (Exception failure) when (failure is DbException or OperationCanceledException)
+            catch (Exception failure) when (failure is DbException or OperationCanceledException or InvalidOperationException)
             {
-                // The read was blocked on the uncommitted row.
+                // The read was blocked on the uncommitted row. When the cancellation lands while
+                // SqlClient is reading, it can surface as "The connection is closed" instead.
             }
             Assert.Empty(fake.Sent);
 
