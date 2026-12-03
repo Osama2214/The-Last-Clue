@@ -736,24 +736,6 @@
   <data name="Active case" xml:space="preserve">
     <value>قضية جارية</value>
   </data>
-  <data name="Get a secret role" xml:space="preserve">
-    <value>احصل على دور سري</value>
-  </data>
-  <data name="Detective or criminal — only you know." xml:space="preserve">
-    <value>محقق أم مجرم؟ أنت وحدك تعرف.</value>
-  </data>
-  <data name="Question the suspects" xml:space="preserve">
-    <value>استجوب المشتبه بهم</value>
-  </data>
-  <data name="Share clues, ask questions, spot the lie." xml:space="preserve">
-    <value>شارك الأدلة، واطرح الأسئلة، واكشف الكذبة.</value>
-  </data>
-  <data name="Make the arrest" xml:space="preserve">
-    <value>نفّذ القبض</value>
-  </data>
-  <data name="Vote together before the time runs out." xml:space="preserve">
-    <value>صوّتوا معًا قبل نفاد الوقت.</value>
-  </data>
   <data name="Waiting for detectives" xml:space="preserve">
     <value>في انتظار المحققين</value>
   </data>
@@ -765,5 +747,128 @@
   </data>
   <data name="Hall of fame" xml:space="preserve">
     <value>لوحة الشرف</value>
+  </data>
+  <data name="A social deduction experience" xml:space="preserve">
+    <value>تجربة استنتاج جماعية</value>
+  </data>
+  <data name="Trust no one." xml:space="preserve">
+    <value>لا تثق بأحد.</value>
+  </data>
+  <data name="Find the truth." xml:space="preserve">
+    <value>اكتشف الحقيقة.</value>
+  </data>
+  <data name="A crime has been committed. The truth is buried in secrets, stories and evidence. Can your team uncover the criminal before the final clue?" xml:space="preserve">
+    <value>وقعت جريمة. والحقيقة مدفونة وسط الأسرار والروايات والأدلة. هل يستطيع فريقك كشف المجرم قبل ظهور الدليل الأخير؟</value>
+  </data>
+  <data name="Enter the investigation" xml:space="preserve">
+    <value>ابدأ التحقيق</value>
+  </data>
+  <data name="Classified" xml:space="preserve">
+    <value>سري للغاية</value>
+  </data>
+  <data name="Case details" xml:space="preserve">
+    <value>تفاصيل القضية</value>
+  </data>
+  <data name="Case file No. 001" xml:space="preserve">
+    <value>ملف القضية رقم 001</value>
+  </data>
+  <data name="Unsolved" xml:space="preserve">
+    <value>غير محلولة</value>
+  </data>
+  <data name="Rounds" xml:space="preserve">
+    <value>الجولات</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>النمط</value>
+  </data>
+  <data name="Live online" xml:space="preserve">
+    <value>مباشر عبر الإنترنت</value>
+  </data>
+  <data name="The rules of the case" xml:space="preserve">
+    <value>قواعد القضية</value>
+  </data>
+  <data name="Every detail matters." xml:space="preserve">
+    <value>كل تفصيلة مهمة.</value>
+  </data>
+  <data name="Read between the lines. Listen closely. And remember: the person telling the truth may be the one in the most danger." xml:space="preserve">
+    <value>اقرأ ما بين السطور. أنصت جيدًا. وتذكّر: قد يكون الشخص الذي يقول الحقيقة هو الأكثر عرضة للخطر.</value>
+  </data>
+  <data name="Get your role" xml:space="preserve">
+    <value>اعرف دورك</value>
+  </data>
+  <data name="Join a room with 4 to 8 players. You might be a detective, an innocent or the criminal. Your role is yours alone." xml:space="preserve">
+    <value>انضم إلى غرفة تضم من 4 إلى 8 لاعبين. قد تكون المحقق أو بريئًا أو المجرم. دورك سر لا يعرفه سواك.</value>
+  </data>
+  <data name="Question everything" xml:space="preserve">
+    <value>شكّك في كل شيء</value>
+  </data>
+  <data name="Share your statement, question suspects and study the clues as the case unfolds across three rounds." xml:space="preserve">
+    <value>اكتب أقوالك، واستجوب المشتبه بهم، وافحص الأدلة مع تطور القضية عبر ثلاث جولات.</value>
+  </data>
+  <data name="Make the call" xml:space="preserve">
+    <value>اتخذ القرار</value>
+  </data>
+  <data name="When the evidence is on the table, the detectives vote. Catch the criminal, or let them walk free." xml:space="preserve">
+    <value>عندما تصبح الأدلة واضحة، يصوّت المحققون. اقبض على المجرم أو دعه يهرب.</value>
+  </data>
+  <data name="Built for suspicion" xml:space="preserve">
+    <value>صُممت لتثير الشك</value>
+  </data>
+  <data name="No two cases are the same." xml:space="preserve">
+    <value>لا توجد قضيتان متشابهتان.</value>
+  </data>
+  <data name="Every session is a new story. Every player holds a different piece of the truth." xml:space="preserve">
+    <value>كل مباراة حكاية جديدة، وكل لاعب يمتلك جزءًا مختلفًا من الحقيقة.</value>
+  </data>
+  <data name="AI-crafted mysteries" xml:space="preserve">
+    <value>قضايا من ابتكار الذكاء الاصطناعي</value>
+  </data>
+  <data name="Fresh cases, suspects, motives and evidence make every investigation unpredictable." xml:space="preserve">
+    <value>قضايا ومشتبه بهم ودوافع وأدلة جديدة تجعل كل تحقيق غير متوقع.</value>
+  </data>
+  <data name="Secret roles" xml:space="preserve">
+    <value>أدوار سرية</value>
+  </data>
+  <data name="Private information gives every player a reason to question what they hear." xml:space="preserve">
+    <value>المعلومات الخاصة تمنح كل لاعب سببًا للتشكيك فيما يسمعه.</value>
+  </data>
+  <data name="Live multiplayer" xml:space="preserve">
+    <value>لعب جماعي مباشر</value>
+  </data>
+  <data name="Play together in real time, from 4 to 8 players, wherever you are." xml:space="preserve">
+    <value>العبوا معًا في الوقت الفعلي من 4 إلى 8 لاعبين، أينما كنتم.</value>
+  </data>
+  <data name="Three tense rounds" xml:space="preserve">
+    <value>ثلاث جولات مشحونة</value>
+  </data>
+  <data name="A ticking clock keeps the pressure high from the first statement to the final vote." xml:space="preserve">
+    <value>عداد تنازلي يرفع التوتر من أول أقوال حتى التصويت الأخير.</value>
+  </data>
+  <data name="The investigation" xml:space="preserve">
+    <value>داخل التحقيق</value>
+  </data>
+  <data name="The truth is never the whole story." xml:space="preserve">
+    <value>الحقيقة ليست القصة كاملة أبدًا.</value>
+  </data>
+  <data name="Piece together statements, connect the evidence and decide who is hiding something. Every clue can change everything." xml:space="preserve">
+    <value>اربط الأقوال بالأدلة، واكتشف التناقضات، وحدد من يخفي شيئًا. دليل واحد قد يغيّر كل شيء.</value>
+  </data>
+  <data name="“The smallest detail can expose the biggest lie.”" xml:space="preserve">
+    <value>«أصغر تفصيلة قد تكشف أكبر كذبة.»</value>
+  </data>
+  <data name="— Field note, case 001" xml:space="preserve">
+    <value>— ملاحظة ميدانية، القضية 001</value>
+  </data>
+  <data name="Your case is waiting" xml:space="preserve">
+    <value>قضيتك في انتظارك</value>
+  </data>
+  <data name="The clock is already ticking." xml:space="preserve">
+    <value>الوقت بدأ ينفد بالفعل.</value>
+  </data>
+  <data name="Gather your people. Choose your words carefully. The next case starts with you." xml:space="preserve">
+    <value>اجمع فريقك. اختر كلماتك بعناية. القضية القادمة تبدأ بك.</value>
+  </data>
+  <data name="Start a new case" xml:space="preserve">
+    <value>ابدأ قضية جديدة</value>
   </data>
 </root>

@@ -79,20 +79,99 @@
 }
 else
 {
-    <section class="home-anon" data-testid="home-anonymous">
-        <svg class="home-anon__icon" width="72" height="72" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6" stroke="#e0574d" stroke-width="2.4" stroke-linecap="round"/></svg>
-        <h1 class="home-anon__title">@T["The Last Clue"]</h1>
-        <p class="home-anon__text">
-            @T["A real-time multiplayer detective game for 4 to 8 players. Sign in to create or join a room, question suspects and find the criminal."]
-        </p>
-        <div class="home-anon__actions">
-            <a class="btn btn-outline-primary btn-lg btn-pill" asp-controller="Account" asp-action="Login">@T["Sign in"]</a>
-            <a class="btn btn-primary btn-lg btn-pill" asp-controller="Account" asp-action="Register">@T["Create an account"]</a>
-        </div>
-        <ol class="home-steps">
-            <li class="home-step surface"><span class="home-step__no">1</span><strong>@T["Get a secret role"]</strong><span>@T["Detective or criminal — only you know."]</span></li>
-            <li class="home-step surface"><span class="home-step__no">2</span><strong>@T["Question the suspects"]</strong><span>@T["Share clues, ask questions, spot the lie."]</span></li>
-            <li class="home-step surface"><span class="home-step__no">3</span><strong>@T["Make the arrest"]</strong><span>@T["Vote together before the time runs out."]</span></li>
-        </ol>
-    </section>
+    ViewData["FullBleed"] = true;
+    <link rel="stylesheet" href="~/css/landing.css" asp-append-version="true" />
+    <div class="landing" data-testid="home-anonymous">
+        <section class="landing-hero">
+            <div class="landing-hero__art" aria-hidden="true">
+                <svg class="landing-hero__print" viewBox="0 0 24 24"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+            </div>
+            <div class="landing-hero__frame" aria-hidden="true"></div>
+            <div class="landing-hero__content">
+                <p class="landing-eyebrow landing-eyebrow--center"><span></span>@T["A social deduction experience"]<span></span></p>
+                <h1 class="landing-hero__title">@T["Trust no one."]<br /><em>@T["Find the truth."]</em></h1>
+                <p class="landing-hero__intro">@T["A crime has been committed. The truth is buried in secrets, stories and evidence. Can your team uncover the criminal before the final clue?"]</p>
+                <div class="landing-hero__actions">
+                    <a class="landing-btn landing-btn--gold" asp-controller="Account" asp-action="Register">@T["Enter the investigation"]<svg class="landing-btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+                    <a class="landing-btn landing-btn--ghost" asp-controller="Account" asp-action="Login">@T["Sign in"]</a>
+                </div>
+            </div>
+            <div class="landing-stamp" aria-hidden="true"><span>@T["Classified"]</span><small>THE LAST CLUE</small></div>
+            <div class="landing-hero__note" aria-hidden="true" dir="ltr"><span>EST. 2026</span><i></i><span>CASE FILES / 001</span></div>
+        </section>
+
+        <section class="landing-strip" aria-label="@T["Case details"]">
+            <dl class="landing-strip__inner">
+                <div><dt>@T["Case file No. 001"]</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>@T["Unsolved"]</dd></div>
+                <div><dt>@T["Players"]</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></svg><bdi dir="ltr">4 – 8</bdi></dd></div>
+                <div><dt>@T["Rounds"]</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><bdi dir="ltr">3</bdi></dd></div>
+                <div><dt>@T["Format"]</dt><dd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>@T["Live online"]</dd></div>
+            </dl>
+        </section>
+
+        <section class="landing-section" aria-labelledby="landing-how">
+            <div class="landing-heading">
+                <p class="landing-eyebrow landing-eyebrow--center"><span></span>@T["The rules of the case"]<span></span></p>
+                <h2 id="landing-how">@T["Every detail matters."]</h2>
+                <p>@T["Read between the lines. Listen closely. And remember: the person telling the truth may be the one in the most danger."]</p>
+            </div>
+            <ol class="landing-steps">
+                <li class="landing-step">
+                    <div class="landing-step__top"><span>01</span><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg></span></div>
+                    <h3>@T["Get your role"]</h3>
+                    <p>@T["Join a room with 4 to 8 players. You might be a detective, an innocent or the criminal. Your role is yours alone."]</p>
+                </li>
+                <li class="landing-step">
+                    <div class="landing-step__top"><span>02</span><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg></span></div>
+                    <h3>@T["Question everything"]</h3>
+                    <p>@T["Share your statement, question suspects and study the clues as the case unfolds across three rounds."]</p>
+                </li>
+                <li class="landing-step">
+                    <div class="landing-step__top"><span>03</span><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></svg></span></div>
+                    <h3>@T["Make the call"]</h3>
+                    <p>@T["When the evidence is on the table, the detectives vote. Catch the criminal, or let them walk free."]</p>
+                </li>
+            </ol>
+        </section>
+
+        <section class="landing-features" aria-labelledby="landing-features">
+            <div class="landing-features__layout">
+                <div class="landing-features__intro">
+                    <p class="landing-eyebrow"><span></span>@T["Built for suspicion"]</p>
+                    <h2 id="landing-features">@T["No two cases are the same."]</h2>
+                    <p>@T["Every session is a new story. Every player holds a different piece of the truth."]</p>
+                </div>
+                <ul class="landing-feature-list">
+                    <li><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17v4M17 19h4"/></svg></span><div><h3>@T["AI-crafted mysteries"]</h3><p>@T["Fresh cases, suspects, motives and evidence make every investigation unpredictable."]</p></div><span class="landing-feature-list__no" dir="ltr">01</span></li>
+                    <li><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div><h3>@T["Secret roles"]</h3><p>@T["Private information gives every player a reason to question what they hear."]</p></div><span class="landing-feature-list__no" dir="ltr">02</span></li>
+                    <li><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M22 21a7 7 0 0 0-4-6.3"/></svg></span><div><h3>@T["Live multiplayer"]</h3><p>@T["Play together in real time, from 4 to 8 players, wherever you are."]</p></div><span class="landing-feature-list__no" dir="ltr">03</span></li>
+                    <li><span class="landing-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><div><h3>@T["Three tense rounds"]</h3><p>@T["A ticking clock keeps the pressure high from the first statement to the final vote."]</p></div><span class="landing-feature-list__no" dir="ltr">04</span></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="landing-quote" aria-labelledby="landing-quote">
+            <div class="landing-quote__art" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>
+            </div>
+            <div class="landing-quote__copy">
+                <p class="landing-eyebrow"><span></span>@T["The investigation"]</p>
+                <h2 id="landing-quote">@T["The truth is never the whole story."]</h2>
+                <p>@T["Piece together statements, connect the evidence and decide who is hiding something. Every clue can change everything."]</p>
+                <blockquote>@T["“The smallest detail can expose the biggest lie.”"]</blockquote>
+                <p class="landing-quote__by">@T["— Field note, case 001"]</p>
+            </div>
+        </section>
+
+        <section class="landing-cta" aria-labelledby="landing-cta">
+            <div class="landing-cta__orbit" aria-hidden="true"></div>
+            <div class="landing-cta__orbit landing-cta__orbit--outer" aria-hidden="true"></div>
+            <div class="landing-cta__content">
+                <p class="landing-eyebrow landing-eyebrow--center"><span></span>@T["Your case is waiting"]<span></span></p>
+                <h2 id="landing-cta">@T["The clock is already ticking."]</h2>
+                <p>@T["Gather your people. Choose your words carefully. The next case starts with you."]</p>
+                <a class="landing-btn landing-btn--gold" asp-controller="Account" asp-action="Register">@T["Start a new case"]<svg class="landing-btn__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg></a>
+            </div>
+        </section>
+    </div>
 }

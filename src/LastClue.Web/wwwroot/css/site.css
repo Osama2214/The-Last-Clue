@@ -68,6 +68,10 @@ code { color: #ffc27a; }
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
 }
+.site-header--flush { margin-block-end: 0; }
+.site-main--bleed { overflow-x: clip; }
+.site-main--bleed > [data-global-error] { margin: 1rem auto 0; max-width: 72rem; padding-inline: 1rem; }
+.site-footer--flush { margin-top: 0; }
 .site-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 1rem; padding-block: 0.7rem; }
 .site-brand {
     display: inline-flex;
