@@ -176,8 +176,8 @@
 .landing-stamp {
     position: absolute;
     z-index: 2;
-    inset-inline-end: 12%;
-    top: 22%;
+    inset-inline-end: 8%;
+    top: 11%;
     display: flex;
     flex-direction: column;
     align-items: center;

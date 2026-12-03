@@ -18,6 +18,12 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      # The web build runs npm for the React client in src/LastClue.Client.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: src/LastClue.Client/package-lock.json
       - name: Restore locked dependencies
         run: dotnet restore LastClue.sln --locked-mode
       - name: Build

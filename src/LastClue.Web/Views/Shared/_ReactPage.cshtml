@@ -1,0 +1,5 @@
+@model string
+@* Mounts a page built in src/LastClue.Client. The model is the page name main.tsx knows. *@
+<link rel="stylesheet" href="~/app/main.css" asp-append-version="true" />
+<div id="react-root" data-page="@Model"></div>
+<script type="module" src="~/app/main.js" asp-append-version="true"></script>

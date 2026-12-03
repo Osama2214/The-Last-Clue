@@ -57,7 +57,8 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
 
             await page.GetByRole(AriaRole.Navigation, new() { Name = "Main navigation" })
                 .GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
-            await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Sign in" })).ToBeVisibleAsync();
+            await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Sign in" })).ToHaveAttributeAsync("href", "/Account/Login");
+            await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Enter the investigation" })).ToHaveAttributeAsync("href", "/Account/Register");
         }
         finally
         {

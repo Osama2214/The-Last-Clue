@@ -23,3 +23,4 @@ tests
 **/*.key
 **/*.user
 **/*.suo
+**/node_modules

@@ -87,6 +87,9 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
             used.UnionWith(ScriptKey().Matches(text).Select(match => match.Groups[1].Value));
             used.UnionWith(ScriptFallback().Matches(text).Select(match => match.Groups[1].Value));
         }
+        var client = Path.Combine(web, "..", "LastClue.Client", "src");
+        foreach (var source in Directory.EnumerateFiles(client, "*.ts*", SearchOption.AllDirectories))
+            used.UnionWith(ScriptKey().Matches(File.ReadAllText(source)).Select(match => match.Groups[1].Value));
 
         Assert.True(used.Count > 100, "The key scan found too few keys; the patterns may be stale.");
         var missing = used.Where(key => !arabic.ContainsKey(key)).ToArray();

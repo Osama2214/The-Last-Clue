@@ -25,11 +25,12 @@ public sealed class FoundationTests : IClassFixture<WebApplicationFactory<Progra
     }
 
     [Fact]
-    public async Task Home_page_links_to_the_real_sign_in_and_register_pages()
+    public async Task Visitor_home_page_mounts_the_react_landing_page()
     {
+        // The links to sign in and register render in the browser; AccountBrowserTests follows them.
         var html = await _client.GetStringAsync("/");
-        Assert.Contains("href=\"/Account/Login\"", html);
-        Assert.Contains("href=\"/Account/Register\"", html);
+        Assert.Contains("data-page=\"landing\"", html);
+        Assert.Contains("src=\"/app/main.js", html);
     }
 
     [Fact]

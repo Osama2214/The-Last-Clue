@@ -9,4 +9,24 @@
     <ProjectReference Include="../LastClue.Workers/LastClue.Workers.csproj" />
     <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" />
   </ItemGroup>
+
+  <!-- The React client (src/LastClue.Client) builds into wwwroot/app. It runs before the
+       static web assets are collected, so the bundle is served like any other wwwroot file.
+       Pass /p:SkipClientBuild=true when the bundle was built elsewhere (the Dockerfile does). -->
+  <PropertyGroup>
+    <ClientDirectory>$(MSBuildProjectDirectory)/../LastClue.Client/</ClientDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <ClientInput Include="$(ClientDirectory)src/**;$(ClientDirectory)package.json;$(ClientDirectory)package-lock.json;$(ClientDirectory)vite.config.ts;$(ClientDirectory)tsconfig.json" />
+  </ItemGroup>
+  <Target Name="BuildClient" BeforeTargets="AssignTargetPaths" Condition="'$(SkipClientBuild)' != 'true'"
+          Inputs="@(ClientInput)" Outputs="wwwroot/app/main.js">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ClientDirectory)" Condition="!Exists('$(ClientDirectory)node_modules')" />
+    <Exec Command="npm run build" WorkingDirectory="$(ClientDirectory)" />
+  </Target>
+  <Target Name="IncludeClientBundle" AfterTargets="BuildClient" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <Content Include="wwwroot/app/**" Exclude="@(Content)" />
+    </ItemGroup>
+  </Target>
 </Project>
