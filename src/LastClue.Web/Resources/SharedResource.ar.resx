@@ -721,4 +721,49 @@
   <data name="{0} was arrested." xml:space="preserve">
     <value>تم القبض على {0}.</value>
   </data>
+  <data name="Welcome back, detective." xml:space="preserve">
+    <value>أهلاً بعودتك أيها المحقق.</value>
+  </data>
+  <data name="Join the investigation." xml:space="preserve">
+    <value>انضم إلى التحقيق.</value>
+  </data>
+  <data name="Case file open" xml:space="preserve">
+    <value>ملف القضية مفتوح</value>
+  </data>
+  <data name="One of you is lying. Find out who." xml:space="preserve">
+    <value>أحدكم يكذب. اكتشف من هو.</value>
+  </data>
+  <data name="Active case" xml:space="preserve">
+    <value>قضية جارية</value>
+  </data>
+  <data name="Get a secret role" xml:space="preserve">
+    <value>احصل على دور سري</value>
+  </data>
+  <data name="Detective or criminal — only you know." xml:space="preserve">
+    <value>محقق أم مجرم؟ أنت وحدك تعرف.</value>
+  </data>
+  <data name="Question the suspects" xml:space="preserve">
+    <value>استجوب المشتبه بهم</value>
+  </data>
+  <data name="Share clues, ask questions, spot the lie." xml:space="preserve">
+    <value>شارك الأدلة، واطرح الأسئلة، واكشف الكذبة.</value>
+  </data>
+  <data name="Make the arrest" xml:space="preserve">
+    <value>نفّذ القبض</value>
+  </data>
+  <data name="Vote together before the time runs out." xml:space="preserve">
+    <value>صوّتوا معًا قبل نفاد الوقت.</value>
+  </data>
+  <data name="Waiting for detectives" xml:space="preserve">
+    <value>في انتظار المحققين</value>
+  </data>
+  <data name="Confidential" xml:space="preserve">
+    <value>سري</value>
+  </data>
+  <data name="Detective file" xml:space="preserve">
+    <value>ملف المحقق</value>
+  </data>
+  <data name="Hall of fame" xml:space="preserve">
+    <value>لوحة الشرف</value>
+  </data>
 </root>

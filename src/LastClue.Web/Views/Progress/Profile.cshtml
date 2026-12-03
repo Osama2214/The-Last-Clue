@@ -6,11 +6,12 @@
 }
 
 <section class="progress-page" data-testid="profile-page">
-    <div class="d-flex align-items-center gap-3 mb-4">
+    <div class="profile-card surface">
         <partial name="_Avatar" model="new AvatarViewModel(profile.DisplayName, profile.AvatarSeed)" />
         <div>
-            <h1 class="h3 mb-0">@profile.DisplayName</h1>
-            <p class="mb-0 text-secondary" data-testid="profile-rank">@(profile.RankName ?? T["No rank yet"])</p>
+            <p class="kicker">@T["Detective file"]</p>
+            <h1 class="h3" dir="auto">@profile.DisplayName</h1>
+            <p class="rank-badge mb-0" data-testid="profile-rank">@(profile.RankName ?? T["No rank yet"])</p>
         </div>
     </div>
 
@@ -29,29 +30,29 @@
         </div>
     </dl>
 
-    <h2 class="h5 mt-4">@T["Achievements"]</h2>
+    <h2 class="section-title">@T["Achievements"]</h2>
     @if (profile.Achievements.Count == 0)
     {
-        <p class="text-secondary" data-testid="achievements-empty">@T["No achievements yet. Finish games to earn them."]</p>
+        <p class="empty-note" data-testid="achievements-empty">@T["No achievements yet. Finish games to earn them."]</p>
     }
     else
     {
-        <ul class="list-unstyled d-flex flex-wrap gap-2" data-testid="achievements">
+        <ul class="achievement-list" data-testid="achievements">
             @foreach (var achievement in profile.Achievements)
             {
-                <li class="badge text-bg-light border" title="@T["Earned {0} UTC", achievement.AwardedAt.ToString("yyyy-MM-dd")]">@achievement.Name</li>
+                <li class="achievement" title="@T["Earned {0} UTC", achievement.AwardedAt.ToString("yyyy-MM-dd")]">@achievement.Name</li>
             }
         </ul>
     }
 
-    <h2 class="h5 mt-4">@T["Game history"]</h2>
+    <h2 class="section-title">@T["Game history"]</h2>
     @if (history.TotalCount == 0)
     {
-        <p class="text-secondary" data-testid="history-empty">@T["You have not finished a game yet. Your completed games will show up here."]</p>
+        <p class="empty-note" data-testid="history-empty">@T["You have not finished a game yet. Your completed games will show up here."]</p>
     }
     else
     {
-        <div class="table-responsive">
+        <div class="table-responsive table-wrap">
             <table class="table align-middle" data-testid="history">
                 <thead>
                     <tr><th scope="col">@T["Finished (UTC)"]</th><th scope="col">@T["Role"]</th><th scope="col">@T["Outcome"]</th><th scope="col">@T["Points"]</th><th scope="col"><span class="visually-hidden">@T["Result"]</span></th></tr>
@@ -62,8 +63,8 @@
                         <tr data-testid="history-row">
                             <td><bdi dir="ltr">@entry.CompletedAt.ToString("yyyy-MM-dd HH:mm")</bdi></td>
                             <td>@T[entry.Role]</td>
-                            <td>@T[ResultPageViewModel.DescribeOutcome(entry.Outcome)]</td>
-                            <td><bdi dir="ltr">@entry.Points</bdi></td>
+                            <td class="outcome @(entry.Outcome switch { "DetectivesWin" => "outcome--detectives", "CriminalWin" => "outcome--criminal", _ => "" })">@T[ResultPageViewModel.DescribeOutcome(entry.Outcome)]</td>
+                            <td class="points"><bdi dir="ltr">@entry.Points</bdi></td>
                             <td><a href="@entry.ResultUrl">@T["View result"]</a></td>
                         </tr>
                     }
@@ -72,12 +73,12 @@
         </div>
         @if (Model.PageCount > 1)
         {
-            <nav aria-label="@T["History pages"]" class="d-flex gap-2">
+            <nav aria-label="@T["History pages"]" class="pager">
                 @if (history.Page > 1)
                 {
                     <a class="btn btn-outline-primary btn-sm" href="/profile?page=@(history.Page - 1)">@T["Newer"]</a>
                 }
-                <span class="align-self-center">@T["Page {0} of {1}", history.Page, Model.PageCount]</span>
+                <span>@T["Page {0} of {1}", history.Page, Model.PageCount]</span>
                 @if (history.Page < Model.PageCount)
                 {
                     <a class="btn btn-outline-primary btn-sm" href="/profile?page=@(history.Page + 1)">@T["Older"]</a>

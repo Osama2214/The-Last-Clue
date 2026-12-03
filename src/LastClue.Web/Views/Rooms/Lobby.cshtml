@@ -12,7 +12,8 @@
 <section class="lobby" data-testid="lobby"
          data-room-id="@Model.RoomId"
          data-user-id="@Model.CurrentUserId">
-    <header class="lobby__header">
+    <header class="lobby__header surface">
+        <p class="kicker">@T["Waiting for detectives"]</p>
         <h1 class="lobby__title">@T["Room lobby"]</h1>
         <p class="lobby__meta">
             <span class="lobby__meta-item">@T["Code:"]</span>

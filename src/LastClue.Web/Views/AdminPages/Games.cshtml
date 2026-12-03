@@ -21,7 +21,7 @@
 }
 else
 {
-    <div class="table-responsive">
+    <div class="table-responsive table-wrap admin-page">
         <table class="table align-middle" data-testid="admin-games">
             <thead><tr><th scope="col">Created (UTC)</th><th scope="col">Room</th><th scope="col">Status</th><th scope="col">Round</th><th scope="col">Phase</th><th scope="col">Players</th><th scope="col">Case</th><th scope="col">Ended</th></tr></thead>
             <tbody>
@@ -30,7 +30,7 @@ else
                     <tr>
                         <td>@game.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
                         <td><code>@game.RoomId.ToString()[..8]</code></td>
-                        <td>@game.Status</td>
+                        <td><span class="status-pill @(game.Status switch { "Active" or "Starting" => "status-pill--live", "Completed" => "status-pill--good", "Cancelled" => "status-pill--bad", _ => null })">@game.Status</span></td>
                         <td>@game.Round</td>
                         <td>@game.Phase</td>
                         <td>@game.PlayerCount (@game.DetectiveCount detectives)</td>

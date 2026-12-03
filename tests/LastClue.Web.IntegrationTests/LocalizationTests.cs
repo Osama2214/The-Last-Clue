@@ -19,7 +19,7 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
     {
         var html = await NewClient().GetStringAsync("/Account/Login");
 
-        Assert.Contains("<html lang=\"en\" dir=\"ltr\">", html);
+        Assert.Contains("<html lang=\"en\" dir=\"ltr\"", html);
         Assert.Contains("bootstrap.min.css", html);
         Assert.DoesNotContain("bootstrap.rtl.min.css", html);
         Assert.Contains("href=\"/language/ar?returnUrl=%2FAccount%2FLogin\"", html);
@@ -38,14 +38,14 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
             cookie => cookie.StartsWith(".AspNetCore.Culture=", StringComparison.Ordinal) && cookie.Contains("uic%3Dar"));
 
         var html = await client.GetStringAsync("/Account/Login");
-        Assert.Contains("<html lang=\"ar\" dir=\"rtl\">", html);
+        Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
         Assert.Contains("bootstrap.rtl.min.css", html);
         Assert.Contains(">تسجيل الدخول</h1>", html);
         Assert.Contains("href=\"/language/en?returnUrl=%2FAccount%2FLogin\"", html);
         Assert.Contains("id=\"site-text\"", html);
 
         await client.GetAsync("/language/en?returnUrl=%2F");
-        Assert.Contains("<html lang=\"en\" dir=\"ltr\">", await client.GetStringAsync("/Account/Login"));
+        Assert.Contains("<html lang=\"en\" dir=\"ltr\"", await client.GetStringAsync("/Account/Login"));
     }
 
     [Theory]

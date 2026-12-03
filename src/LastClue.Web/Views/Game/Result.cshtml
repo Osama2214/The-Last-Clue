@@ -2,13 +2,14 @@
 @{
     ViewData["Title"] = Model.IsCompleted ? T["Result"] : T["Game cancelled"];
     var completedAt = Model.CompletedAt?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "";
+    var outcomeClass = Model.Outcome switch { "DetectivesWin" => "result--detectives", "CriminalWin" => "result--criminal", _ => "" };
 }
 <link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
 
-<section class="result" data-testid="result">
+<section class="result @outcomeClass" data-testid="result">
     @if (Model.IsCompleted)
     {
-        <header class="result__header">
+        <header class="result__header surface">
             <p class="result__kicker">@T["Case closed"]</p>
             <h1 class="result__outcome" data-testid="result-outcome">@T[ResultPageViewModel.DescribeOutcome(Model.Outcome)]</h1>
             @if (!string.IsNullOrEmpty(completedAt))
@@ -75,7 +76,7 @@
     }
     else if (Model.IsCancelled)
     {
-        <header class="result__header">
+        <header class="result__header surface">
             <p class="result__kicker">@T["Game cancelled"]</p>
             <h1 class="result__outcome" data-testid="result-outcome">@T["Game cancelled"]</h1>
             <p class="result__reason" data-testid="result-reason">@T[Model.CancellationReason ?? "The game was cancelled."]</p>

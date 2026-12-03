@@ -46,9 +46,48 @@ internal sealed class AuditService(AppDbContext database, IClock clock) : IAudit
             .Take(pageSize)
             .Select(entry => new AdminAuditDto(
                 entry.Id, entry.ActorId, entry.Action, entry.EntityType, entry.EntityId,
-                entry.OccurredAt, entry.SafeDetailsJson))
+                entry.OccurredAt, entry.SafeDetailsJson, null, null))
             .ToListAsync(cancellationToken);
-        return new PagedResult<AdminAuditDto>(items, page, pageSize, total);
+        return new PagedResult<AdminAuditDto>(await NameAsync(items, cancellationToken), page, pageSize, total);
+    }
+
+    /// <summary>Adds readable names for the actor and the changed entity, so the log does not show bare ids.</summary>
+    private async Task<List<AdminAuditDto>> NameAsync(List<AdminAuditDto> items, CancellationToken cancellationToken)
+    {
+        var userIds = items.Select(entry => entry.ActorId)
+            .Concat(items.Where(entry => entry.EntityType == "User").Select(entry => entry.EntityId))
+            .Distinct().ToList();
+        var users = await database.Users.AsNoTracking()
+            .Where(user => userIds.Contains(user.Id))
+            .ToDictionaryAsync(user => user.Id, user => user.DisplayName, cancellationToken);
+
+        var guids = items.Select(entry => Guid.TryParse(entry.EntityId, out var id) ? id : Guid.Empty)
+            .Where(id => id != Guid.Empty).Distinct().ToList();
+        var templates = await database.CaseTemplates.AsNoTracking()
+            .Where(template => guids.Contains(template.Id))
+            .ToDictionaryAsync(template => template.Id.ToString(), template => template.Title, cancellationToken);
+        var versions = await database.CaseVersions.AsNoTracking()
+            .Where(version => guids.Contains(version.Id))
+            .Join(database.CaseTemplates, version => version.TemplateId, template => template.Id,
+                (version, template) => new { version.Id, template.Title, version.VersionNo })
+            .ToDictionaryAsync(row => row.Id.ToString(), row => $"{row.Title} v{row.VersionNo}", cancellationToken);
+        var settings = await database.SettingsVersions.AsNoTracking()
+            .Where(version => guids.Contains(version.Id))
+            .ToDictionaryAsync(version => version.Id.ToString(), version => $"Settings v{version.VersionNo}", cancellationToken);
+
+        string? Lookup(Dictionary<string, string> names, string id) => names.TryGetValue(id, out var name) ? name : null;
+        return items.Select(entry => entry with
+        {
+            ActorName = Lookup(users, entry.ActorId),
+            EntityName = entry.EntityType switch
+            {
+                "User" => Lookup(users, entry.EntityId),
+                "CaseTemplate" => Lookup(templates, entry.EntityId),
+                "CaseVersion" => Lookup(versions, entry.EntityId),
+                "SettingsVersion" => Lookup(settings, entry.EntityId),
+                _ => null
+            }
+        }).ToList();
     }
 }
 

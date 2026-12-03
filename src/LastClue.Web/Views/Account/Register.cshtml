@@ -1,6 +1,7 @@
 @{ ViewData["Title"] = T["Create an account"]; }
-<section class="account-panel">
+<section class="account-panel surface">
     <h1>@T["Create an account"]</h1>
+    <p class="account-panel__lead">@T["Join the investigation."]</p>
     <form data-auth-form="register" method="post">
         <p class="field-error" role="alert" data-form-error hidden></p>
         <div class="mb-3">
@@ -21,5 +22,5 @@
         </div>
         <button class="btn btn-primary" type="submit">@T["Create account"]</button>
     </form>
-    <p class="mt-3"><a asp-action="Login">@T["Already have an account? Sign in"]</a></p>
+    <p class="account-panel__switch"><a asp-action="Login">@T["Already have an account? Sign in"]</a></p>
 </section>

@@ -11,7 +11,7 @@
 
 <details class="mb-4" data-testid="new-family">
     <summary class="btn btn-outline-primary">New case family…</summary>
-    <form class="border rounded p-3 mt-2" data-admin-create="/api/v1/admin/cases" novalidate>
+    <form class="case-version mt-2" data-admin-create="/api/v1/admin/cases" novalidate>
         <p class="alert alert-danger" role="alert" data-form-error hidden></p>
         <div class="row g-3">
             <div class="col-md-4">
@@ -40,7 +40,7 @@
         }
         <details class="mb-2">
             <summary class="btn btn-sm btn-outline-primary">New version…</summary>
-            <form class="border rounded p-3 mt-2" data-admin-version="/api/v1/admin/cases/@family.TemplateId/versions" novalidate>
+            <form class="case-version mt-2" data-admin-version="/api/v1/admin/cases/@family.TemplateId/versions" novalidate>
                 <p class="alert alert-danger" role="alert" data-form-error hidden></p>
                 <label class="form-label" for="variants-@family.TemplateId">Case files (up to 10 JSON files, one per player count and language)</label>
                 <input class="form-control" type="file" id="variants-@family.TemplateId" accept=".json,application/json" multiple data-testid="new-version-files" aria-describedby="variants-@(family.TemplateId)-help" />
@@ -50,10 +50,10 @@
         </details>
         @foreach (var version in family.Versions)
         {
-            <div class="border rounded p-3 mb-2" data-testid="case-version" data-version-no="@version.VersionNo">
+            <div class="case-version" data-testid="case-version" data-version-no="@version.VersionNo">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
                     <strong>Version @version.VersionNo</strong>
-                    <span class="badge text-bg-secondary" data-testid="case-version-status">@version.Status</span>
+                    <span class="status-pill @(version.Status switch { "Published" => "status-pill--good", "Reviewed" => "status-pill--live", "Retired" => "status-pill--bad", _ => null })" data-testid="case-version-status">@version.Status</span>
                     <span class="text-secondary">@version.ValidatedCount / 10 validated</span>
                     @if (version.ReviewedBy is not null && version.Status != "Draft")
                     {

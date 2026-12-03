@@ -7,11 +7,12 @@
     var englishOnly = ViewData["EnglishOnly"] is true;
 }
 <!DOCTYPE html>
-<html lang="@language" dir="@SiteLanguages.Direction">
+<html lang="@language" dir="@SiteLanguages.Direction" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1218" />
     <title>@ViewData["Title"] - @T["The Last Clue"]</title>
     @if (SiteLanguages.IsRightToLeft)
     {
@@ -25,32 +26,40 @@
     <script type="application/json" id="site-text">@Json.Serialize(SiteLanguages.ClientText(T))</script>
 </head>
 <body>
-    <header class="border-bottom mb-4">
-        <nav class="container d-flex flex-wrap align-items-center gap-3 py-3" aria-label="@T["Main navigation"]">
-            <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">@T["The Last Clue"]</a>
-            <a asp-controller="Home" asp-action="Index">@T["Home"]</a>
+    <header class="site-header">
+        <nav class="container site-nav" aria-label="@T["Main navigation"]">
+            <a class="site-brand" asp-controller="Home" asp-action="Index">
+                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#e0574d" stroke-width="3" stroke-linecap="round"/></svg>
+                <span>@T["The Last Clue"]</span>
+            </a>
+            <a class="site-nav__link" asp-controller="Home" asp-action="Index">@T["Home"]</a>
             @if (User.Identity?.IsAuthenticated == true)
             {
-                <a href="/profile" data-testid="nav-profile">@T["Profile"]</a>
-                <a href="/leaderboard" data-testid="nav-leaderboard">@T["Leaderboard"]</a>
+                <a class="site-nav__link" href="/profile" data-testid="nav-profile">@T["Profile"]</a>
+                <a class="site-nav__link" href="/leaderboard" data-testid="nav-leaderboard">@T["Leaderboard"]</a>
                 @if (User.IsInRole("Admin"))
                 {
-                    <a href="/admin" data-testid="nav-admin">@T["Admin"]</a>
+                    <a class="site-nav__link" href="/admin" data-testid="nav-admin">@T["Admin"]</a>
                 }
-                <form data-auth-form="logout" method="post">
-                    <button class="btn btn-outline-primary btn-sm" type="submit">@T["Sign out"]</button>
-                </form>
             }
-            <a class="btn btn-outline-secondary btn-sm ms-auto" data-testid="language-switch"
-               href="/language/@otherLanguage?returnUrl=@Uri.EscapeDataString(returnUrl)"
-               lang="@otherLanguage" hreflang="@otherLanguage">@(otherLanguage == SiteLanguages.Arabic ? "العربية" : "English")</a>
+            <div class="site-nav__end">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form data-auth-form="logout" method="post">
+                        <button class="btn btn-outline-secondary btn-sm btn-pill" type="submit">@T["Sign out"]</button>
+                    </form>
+                }
+                <a class="btn btn-outline-primary btn-sm btn-pill" data-testid="language-switch"
+                   href="/language/@otherLanguage?returnUrl=@Uri.EscapeDataString(returnUrl)"
+                   lang="@otherLanguage" hreflang="@otherLanguage">@(otherLanguage == SiteLanguages.Arabic ? "العربية" : "English")</a>
+            </div>
         </nav>
     </header>
     <main class="container pb-5" lang="@(englishOnly ? "en" : null)" dir="@(englishOnly ? "ltr" : null)">
         <p class="field-error" role="alert" data-global-error hidden></p>
         @RenderBody()
     </main>
-    <footer class="container border-top py-3 text-secondary">@T["The Last Clue Project Team"]</footer>
+    <footer class="site-footer"><div class="container">@T["The Last Clue Project Team"]</div></footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/api.js" asp-append-version="true"></script>
     <script src="~/js/auth.js" asp-append-version="true"></script>

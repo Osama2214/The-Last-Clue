@@ -14,20 +14,23 @@
 @if (User.Identity?.IsAuthenticated == true)
 {
     <section class="home" data-testid="home">
-        <h1 class="home__title">@T["The Last Clue"]</h1>
-
-        @if (Model.Profile is not null)
-        {
-            <div id="profile" class="d-flex align-items-center gap-2 mb-4" data-testid="profile">
-                <partial name="_Avatar" model="Model.Profile" />
-                <span>@Model.Profile.DisplayName</span>
-            </div>
-        }
+        <header class="home__hero">
+            <p class="kicker">@T["Case file open"]</p>
+            <h1 class="home__title">@T["The Last Clue"]</h1>
+            <p class="home__tagline">@T["One of you is lying. Find out who."]</p>
+            @if (Model.Profile is not null)
+            {
+                <div id="profile" class="home__player" data-testid="profile">
+                    <partial name="_Avatar" model="Model.Profile" />
+                    <span dir="auto">@Model.Profile.DisplayName</span>
+                </div>
+            }
+        </header>
 
         @if (membership is null)
         {
             <div class="home__grid">
-                <div class="home__card" data-testid="create-card">
+                <div class="home__card surface" data-testid="create-card">
                     <h2 class="home__card-title">@T["Create a room"]</h2>
                     <p class="home__card-text">@T["Pick the question language; you become the host."]</p>
                     <label class="home__label" for="createLanguage">@T["Language"]</label>
@@ -38,7 +41,7 @@
                     <button type="button" class="home__btn home__btn--primary" data-testid="create-submit">@T["Create room"]</button>
                 </div>
 
-                <div class="home__card" data-testid="join-card">
+                <div class="home__card surface" data-testid="join-card">
                     <h2 class="home__card-title">@T["Join by code"]</h2>
                     <p class="home__card-text">@T["Ask the host for the six-character room code."]</p>
                     <label class="home__label" for="joinCode">@T["Room code"]</label>
@@ -54,7 +57,8 @@
             var resumeHref = gameReady
                 ? "/games/" + membership.GameId
                 : "/rooms/" + membership.RoomId + "/lobby";
-            <div class="home__card home__card--resume" data-testid="resume-card">
+            <div class="home__card home__card--resume surface" data-testid="resume-card">
+                <span class="stamp">@T["Active case"]</span>
                 <h2 class="home__card-title">@(gameReady ? T["Game in progress"] : T["You are in a room"])</h2>
                 <p class="home__card-text">
                     @T["Room"] <code class="home__code" dir="ltr">@membership.Code</code> — @T["pick up where you left off."]
@@ -75,17 +79,20 @@
 }
 else
 {
-    @* Anonymous landing — keep your existing hero markup if it differs; only the
-       title text ("The Last Clue") is asserted by FoundationTests, and the two
-       links below should point at your actual account page routes. *@
     <section class="home-anon" data-testid="home-anonymous">
+        <svg class="home-anon__icon" width="72" height="72" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 15l6 6" stroke="#e0574d" stroke-width="2.4" stroke-linecap="round"/></svg>
         <h1 class="home-anon__title">@T["The Last Clue"]</h1>
         <p class="home-anon__text">
             @T["A real-time multiplayer detective game for 4 to 8 players. Sign in to create or join a room, question suspects and find the criminal."]
         </p>
         <div class="home-anon__actions">
-            <a class="home-anon__link" asp-controller="Account" asp-action="Login">@T["Sign in"]</a>
-            <a class="home-anon__link home-anon__link--primary" asp-controller="Account" asp-action="Register">@T["Create an account"]</a>
+            <a class="btn btn-outline-primary btn-lg btn-pill" asp-controller="Account" asp-action="Login">@T["Sign in"]</a>
+            <a class="btn btn-primary btn-lg btn-pill" asp-controller="Account" asp-action="Register">@T["Create an account"]</a>
         </div>
+        <ol class="home-steps">
+            <li class="home-step surface"><span class="home-step__no">1</span><strong>@T["Get a secret role"]</strong><span>@T["Detective or criminal — only you know."]</span></li>
+            <li class="home-step surface"><span class="home-step__no">2</span><strong>@T["Question the suspects"]</strong><span>@T["Share clues, ask questions, spot the lie."]</span></li>
+            <li class="home-step surface"><span class="home-step__no">3</span><strong>@T["Make the arrest"]</strong><span>@T["Vote together before the time runs out."]</span></li>
+        </ol>
     </section>
 }

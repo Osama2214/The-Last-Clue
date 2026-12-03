@@ -5,12 +5,13 @@
 }
 
 <section class="progress-page" data-testid="leaderboard-page">
+    <p class="kicker">@T["Hall of fame"]</p>
     <h1 class="h3">@T["Leaderboard"]</h1>
 
-    <nav class="btn-group mb-2" aria-label="@T["Leaderboard period"]">
-        <a class="btn btn-sm @(Model.IsWeekly ? "btn-primary" : "btn-outline-primary")" href="/leaderboard?period=weekly"
+    <nav class="segmented" aria-label="@T["Leaderboard period"]">
+        <a href="/leaderboard?period=weekly"
            aria-current="@(Model.IsWeekly ? "page" : null)" data-testid="period-weekly">@T["This week"]</a>
-        <a class="btn btn-sm @(!Model.IsWeekly ? "btn-primary" : "btn-outline-primary")" href="/leaderboard?period=overall"
+        <a href="/leaderboard?period=overall"
            aria-current="@(!Model.IsWeekly ? "page" : null)" data-testid="period-overall">@T["Overall"]</a>
     </nav>
     @if (Model.WeekLabel is not null)
@@ -24,26 +25,26 @@
 
     @if (rows.Count == 0)
     {
-        <p data-testid="leaderboard-empty">@T["No completed games in this period yet."]</p>
+        <p class="empty-note" data-testid="leaderboard-empty">@T["No completed games in this period yet."]</p>
     }
     else
     {
-        <div class="table-responsive">
+        <div class="table-responsive table-wrap">
             <table class="table align-middle" data-testid="leaderboard">
                 <thead><tr><th scope="col">#</th><th scope="col">@T["Player"]</th><th scope="col">@T["Points"]</th></tr></thead>
                 <tbody>
                     @foreach (var row in rows)
                     {
                         var mine = row.UserId == Model.CurrentUserId;
-                        <tr class="@(mine ? "table-primary" : null)" aria-current="@(mine ? "true" : null)" data-testid="leaderboard-row">
-                            <td>@row.Rank</td>
+                        <tr class="@(mine ? "leaderboard-row--me" : null)" aria-current="@(mine ? "true" : null)" data-testid="leaderboard-row">
+                            <td><span class="leaderboard-rank @(row.Rank <= 3 ? "leaderboard-rank--" + row.Rank : null)">@row.Rank</span></td>
                             <td>
                                 <span class="d-inline-flex align-items-center gap-2">
                                     <partial name="_Avatar" model="new AvatarViewModel(row.DisplayName, row.AvatarSeed)" />
-                                    @row.DisplayName @if (mine) { <span class="visually-hidden">@T["(you)"]</span> }
+                                    <span dir="auto">@row.DisplayName</span> @if (mine) { <span class="visually-hidden">@T["(you)"]</span> }
                                 </span>
                             </td>
-                            <td><bdi dir="ltr">@row.Points</bdi></td>
+                            <td class="points"><bdi dir="ltr">@row.Points</bdi></td>
                         </tr>
                     }
                 </tbody>
