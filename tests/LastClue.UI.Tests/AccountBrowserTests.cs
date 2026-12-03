@@ -39,6 +39,8 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
             await page.GetByLabel("Password", new() { Exact = true }).FillAsync(BrowserApplication.Password);
             await page.GetByRole(AriaRole.Button, new() { Name = "Create account" }).ClickAsync();
             await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "Sign in" })).ToBeVisibleAsync();
+            // The heading shows before auth.js binds the form; submitting earlier posts the form natively.
+            await page.WaitForLoadStateAsync(LoadState.Load);
 
             await page.GetByLabel("Email").FillAsync(email);
             await page.GetByLabel("Password").FillAsync("Incorrect8");
