@@ -26,6 +26,7 @@ From the main build after the last merge (`8b14b83`), [Actions run 47172579386](
 | T5-10 | Live API and event timing (K1, K4) | Action→event P95 600 ms; state P95 460 ms | [t5-10-api-live-timing.md](t5-10-api-live-timing.md) |
 | T5-11 | AI startup (K2, K3) | 49 of 50 AI cases (98%); median 6.5 s, P95 15.4 s | [t5-11-ai-startup.md](t5-11-ai-startup.md) |
 | T5-12 | 60-minute availability (K5) | 360 of 360 checks passed (100%) | [t5-12-availability.md](t5-12-availability.md) |
+| T5-14 | Demo rehearsal and setup check | Every demo step passed live; setup guide works on a fresh clone | [t5-14-demo-rehearsal.md](t5-14-demo-rehearsal.md) |
 
 ## User validation (T5-13)
 
