@@ -6,7 +6,7 @@
 }
 <partial name="~/Views/AdminPages/_AdminNav.cshtml" model="@("users")" />
 <p class="text-secondary">Blocking stops sign-in and room entry right away. Nothing is deleted and game history is kept.</p>
-<div class="table-responsive">
+<div class="table-responsive table-wrap admin-page">
     <table class="table align-middle" data-testid="admin-users">
         <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
         <tbody>
@@ -15,8 +15,8 @@
                 <tr data-testid="admin-user-row" data-user-email="@user.Email">
                     <td>@user.DisplayName</td>
                     <td>@user.Email</td>
-                    <td>@user.Role</td>
-                    <td>@(user.IsBlocked ? "Blocked" : "Active")</td>
+                    <td>@if (user.Role == "Admin") { <span class="status-pill status-pill--live">Admin</span> } else { @user.Role }</td>
+                    <td><span class="status-pill @(user.IsBlocked ? "status-pill--bad" : "status-pill--good")">@(user.IsBlocked ? "Blocked" : "Active")</span></td>
                     <td>
                         @if (user.Id != me)
                         {

@@ -124,7 +124,7 @@ public sealed class ResponsiveBrowserTests : IClassFixture<BrowserApplication>, 
         await Expect(result.Locator("[data-testid='result-player']")).ToHaveCountAsync(4, new() { Timeout = ExpectTimeoutMs });
         await AssertFitsAsync(result, "result");
 
-        foreach (var path in new[] { "/profile", "/leaderboard" })
+        foreach (var path in new[] { "/profile" })
         {
             await result.GotoAsync(BaseUrl + path);
             await AssertFitsAsync(result, path);

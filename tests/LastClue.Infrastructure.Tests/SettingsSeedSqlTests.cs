@@ -32,7 +32,8 @@ public sealed class SettingsSeedSqlTests(SqlServerRepositoryFixture fixture)
         Assert.Equal(new[] { 0, 50, 150, 300 }, await stored.RankDefinitions
             .Where(rank => rank.SettingsVersionId == version.Id)
             .OrderBy(rank => rank.MinPoints).Select(rank => rank.MinPoints).ToArrayAsync());
-        Assert.Equal(new[] { "first-case", "first-criminal-win", "first-detective-win" },
+        Assert.Equal(SettingsValidator.Parse(version.ValuesJson).Achievements
+                .Select(achievement => achievement.Code).Order(StringComparer.Ordinal).ToArray(),
             await stored.AchievementDefinitions.Where(achievement => achievement.SettingsVersionId == version.Id)
                 .OrderBy(achievement => achievement.Code).Select(achievement => achievement.Code).ToArrayAsync());
     }

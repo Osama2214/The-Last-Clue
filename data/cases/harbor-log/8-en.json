@@ -6,32 +6,56 @@
     {
       "key": "archivist",
       "name": "Lina",
-      "roleDescription": "The archivist who cataloged the harbor log."
+      "roleDescription": "The archivist who cataloged the harbor log.",
+      "ability": {
+        "kind": "examine",
+        "name": "Catalog check"
+      }
     },
     {
       "key": "curator",
       "name": "Nadia",
-      "roleDescription": "The curator who prepared the display."
+      "roleDescription": "The curator who prepared the display.",
+      "ability": {
+        "kind": "testify",
+        "name": "Reception record"
+      }
     },
     {
       "key": "technician",
       "name": "Karim",
-      "roleDescription": "The technician assigned to repair the west entrance."
+      "roleDescription": "The technician assigned to repair the west entrance.",
+      "ability": {
+        "kind": "testify",
+        "name": "Maintenance sheet"
+      }
     },
     {
       "key": "guard",
       "name": "Salim",
-      "roleDescription": "The guard who patrolled the gallery."
+      "roleDescription": "The guard who patrolled the gallery.",
+      "ability": {
+        "kind": "timeline",
+        "name": "Patrol round"
+      }
     },
     {
       "key": "restorer",
       "name": "Dalia",
-      "roleDescription": "The restorer who worked on the display stand."
+      "roleDescription": "The restorer who worked on the display stand.",
+      "ability": {
+        "kind": "examine",
+        "name": "Workshop eye"
+      }
     },
     {
       "key": "journalist",
       "name": "Omar",
-      "roleDescription": "The journalist who arrived early for the opening."
+      "roleDescription": "The journalist who arrived early for the opening.",
+      "ability": {
+        "kind": "timeline",
+        "name": "Reporter's notes"
+      }
     }
   ],
   "criminalKey": "archivist",
@@ -79,19 +103,22 @@
       "key": "sealed-key",
       "round": 1,
       "audience": "Public",
-      "body": "The lock is intact and the curator's key remains in its sealed reception envelope."
+      "body": "The lock is intact and the curator's key remains in its sealed reception envelope.",
+      "detail": "The envelope's wax seal carries the reception stamp of 08:35 and has not been lifted since."
     },
     {
       "key": "archive-entry",
       "round": 1,
       "audience": "Detectives",
-      "body": "The archive sign-in sheet shows Lina entered the archive room at 08:40 and left at 08:45, although she said she never left her desk."
+      "body": "The archive sign-in sheet shows Lina entered the archive room at 08:40 and left at 08:45, although she said she never left her desk.",
+      "detail": "The sign-in line is written in Lina's own hand, in the archive's green pencil."
     },
     {
       "key": "hinge-mark",
       "round": 2,
       "audience": "Detectives",
-      "body": "A fresh scrape crosses the top of the loose hinge pin. With the pin removed, the lid can be lifted from that side."
+      "body": "A fresh scrape crosses the top of the loose hinge pin. With the pin removed, the lid can be lifted from that side.",
+      "detail": "The scrape is narrow and flat, like the tip of an archive letter opener, not a workman's tool."
     },
     {
       "key": "old-repair",
@@ -111,7 +138,8 @@
       "key": "trolley-record",
       "round": 3,
       "audience": "Public",
-      "body": "The gallery camera shows the archive trolley beside the case at 08:42. The checkout record shows Lina had it then. Reception and maintenance records place Nadia and Karim elsewhere."
+      "body": "The gallery camera shows the archive trolley beside the case at 08:42. The checkout record shows Lina had it then. Reception and maintenance records place Nadia and Karim elsewhere.",
+      "detail": "Frame by frame, the person pushing the trolley wears the archive's grey cotton gloves."
     },
     {
       "key": "guard-route",
@@ -124,13 +152,15 @@
       "key": "phone-call",
       "round": 3,
       "audience": "Detectives",
-      "body": "The guard's phone record shows a six-minute call at 08:43, which explains the gap in his patrol."
+      "body": "The guard's phone record shows a six-minute call at 08:43, which explains the gap in his patrol.",
+      "detail": "The call came from the opening manager's desk line, which confirms the guard was answering, not wandering."
     },
     {
       "key": "stand-cavity",
       "round": 2,
       "audience": "Detectives",
-      "body": "The restorer's workshop note mentions the hollow display stand. A fresh scratch inside matches the frame of the harbor log."
+      "body": "The restorer's workshop note mentions the hollow display stand. A fresh scratch inside matches the frame of the harbor log.",
+      "detail": "Grey cotton threads are caught on the scratch inside the stand."
     },
     {
       "key": "photo-timestamp",
@@ -138,6 +168,61 @@
       "audience": "Character",
       "body": "Your camera timestamps show the case empty at 08:47, after the trolley passed.",
       "characterKey": "journalist"
+    }
+  ],
+  "contradictions": [
+    {
+      "clues": [
+        "sealed-key",
+        "hinge-mark"
+      ],
+      "reveal": "The only key never left its seal, so the lid was lifted at the hinge: whoever did it knew the pin was loose."
+    },
+    {
+      "clues": [
+        "archive-entry",
+        "trolley-record"
+      ],
+      "reveal": "Lina says she never left her desk, yet she signed out of the archive at 08:40 and had the trolley at the case at 08:42."
+    },
+    {
+      "clues": [
+        "hinge-mark",
+        "stand-cavity"
+      ],
+      "reveal": "The case was opened at the hinge and the log went straight into the hollow stand next to it: a five-minute job for someone close by."
+    }
+  ],
+  "events": [
+    {
+      "key": "cleaner-witness",
+      "kind": "witness",
+      "round": 1,
+      "text": "The morning cleaner speaks up: \"Nadia was at reception on the phone the whole time. I was mopping right in front of her.\""
+    },
+    {
+      "key": "museum-blackout",
+      "kind": "blackout",
+      "round": 1,
+      "text": "A fuse blows in the west wing. The gallery goes dark and the cameras skip a few seconds."
+    },
+    {
+      "key": "archive-note",
+      "kind": "message",
+      "round": 2,
+      "text": "A note slipped under your hand: \"The archive sign-in sheet tells a different story from what was said.\""
+    },
+    {
+      "key": "letter-opener",
+      "kind": "clue",
+      "round": 2,
+      "text": "A brass letter opener with a bent tip is found on the archive trolley."
+    },
+    {
+      "key": "visitor-witness",
+      "kind": "witness",
+      "round": 3,
+      "text": "An early visitor remembers: \"Someone in grey gloves was bent over the case's hinge, pushing a trolley.\""
     }
   ]
 }

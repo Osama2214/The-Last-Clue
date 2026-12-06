@@ -1,0 +1,731 @@
+/* The profile page: the player's own case file, a worn leather folder on the same desk as the home
+   page. The folder's base (.home__card, .home__tab) comes from home.css. */
+
+.dossier-page {
+    max-width: 58rem;
+    padding-block: 2.25rem 4rem;
+}
+
+/* ---------- The file: leather, papers inside, a brass clip on top ---------- */
+/* The big file stays still. No lift, no rise animation and no drop-shadow filter: on a folder this
+   tall those left it drawn faded. */
+.dossier.home__card {
+    --folder-edge: rgba(212, 175, 106, 0.45);
+    padding: 2.2rem 2.2rem 2rem;
+    margin-block: 2.4rem 1.6rem;
+    filter: none;
+    animation: none;
+}
+.dossier.home__card:hover,
+.dossier.home__card:focus-within { translate: none; filter: none; --folder-edge: rgba(212, 175, 106, 0.45); }
+/* Same dark folder as the home page's cards (home.css), with a shadow instead of the filter. */
+.dossier.home__card::after,
+.dossier.home__card:hover::after {
+    /* The desk lamp's warm spot falls on the folder, brightest behind the photo and name. */
+    background:
+        radial-gradient(ellipse 55% 85% at 22% 0%, rgba(230, 194, 122, 0.13), transparent 70%),
+        radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35) 100%),
+        linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+    box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(230, 194, 122, 0.1),
+        inset 0 0 24px rgba(0, 0, 0, 0.4);
+    outline-color: rgba(212, 175, 106, 0.2);
+}
+[dir="rtl"] .dossier.home__card::after {
+    background:
+        radial-gradient(ellipse 55% 85% at 78% 0%, rgba(230, 194, 122, 0.13), transparent 70%),
+        radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35) 100%),
+        linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+}
+
+.dossier .home__tab {
+    gap: 0.55rem;
+    color: var(--brass-2);
+    font-family: inherit;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+.dossier__no { font-family: Consolas, "Courier New", monospace; color: var(--muted); letter-spacing: 0.08em; }
+:lang(ar) .dossier .home__tab { letter-spacing: 0; font-size: 0.95rem; }
+
+/* The home card's single sheet gives way to a stack of papers sticking out of the top and the side. */
+.dossier.home__card::before { display: none; }
+.dossier__papers {
+    position: absolute;
+    z-index: -3;
+    inset: -1.15rem -0.7rem 1rem 22%;
+    border-radius: 0.35rem;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 0.6rem, rgba(60, 42, 24, 0.22) 0.6rem calc(0.6rem + 1px)),
+        linear-gradient(180deg, #9a845f, #7a6749);
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    box-shadow:
+        0.5rem -0.45rem 0 -1px #6d5b41,
+        0.9rem -0.9rem 0 -2px #8a3a2a,
+        0 2px 6px rgba(0, 0, 0, 0.5);
+    rotate: 1.2deg;
+}
+[dir="rtl"] .dossier__papers {
+    inset: -1.15rem 22% 1rem -0.7rem;
+    rotate: -1.2deg;
+    box-shadow:
+        -0.5rem -0.45rem 0 -1px #6d5b41,
+        -0.9rem -0.9rem 0 -2px #8a3a2a,
+        0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+/* A binder clip holding the papers, in the middle of the top edge (its jaw bites the edge). */
+.dossier__clip {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: -2.7rem;
+    left: 50%;
+    translate: -50% 0;
+    inline-size: 4.4rem;
+    block-size: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.6));
+}
+
+/* A metal paperclip holding the papers that stick out behind the folder. */
+/* It sits between the papers and the leather, so the folder covers its lower end. */
+.dossier .dossier__pin {
+    z-index: -2;
+    inset-block-start: -2.7rem;
+    inset-inline: auto;
+    left: 4.5rem;
+    inline-size: 2.3rem;
+    rotate: 10deg;
+    scale: -1 1;
+}
+
+
+.dossier__head {
+    display: flex;
+    align-items: center;
+    gap: 1.6rem;
+}
+
+/* The photo, in a brass ring. */
+.dossier__photo {
+    position: relative;
+    flex: none;
+    padding: 0.4rem;
+    border-radius: 50%;
+}
+.dossier__photo .avatar { inline-size: 7rem; block-size: 7rem; }
+.dossier__photo .avatar img,
+.dossier__photo .avatar-initials {
+    outline: 3px solid #d4af6a;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 7px rgba(17, 16, 14, 0.9), 0 0 0 8px rgba(212, 175, 106, 0.35), 0 12px 26px rgba(0, 0, 0, 0.75);
+}
+.dossier__photo .avatar-initials { font-size: 2rem; }
+
+.dossier__id { position: relative; flex: 1 1 auto; min-inline-size: 0; }
+.dossier__name, .dossier__rank { position: relative; z-index: 1; }
+
+.dossier__name {
+    margin: 0 0 0.6rem;
+    font-family: var(--heading-font);
+    font-size: clamp(2rem, 5vw, 2.9rem);
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    color: #f6ead4;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+:lang(ar) .dossier__name { line-height: 1.45; }
+
+/* The rank, as a small brass plate. */
+.dossier__rank {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0.25rem 0.85rem;
+    border: 1px solid rgba(212, 175, 106, 0.7);
+    border-radius: 0.35rem;
+    background: rgba(212, 175, 106, 0.04);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+:lang(ar) .dossier__rank { letter-spacing: 0; font-size: 1.1rem; }
+.dossier__rank svg { inline-size: 1.05rem; block-size: 1.05rem; fill: #e6c27a; }
+
+/* The chosen title, in brass italics between the name and the rank plate. */
+.dossier__title {
+    position: relative;
+    z-index: 1;
+    margin: -0.35rem 0 0.6rem;
+    color: var(--brass-2);
+    font-family: var(--heading-font);
+    font-style: italic;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+}
+:lang(ar) .dossier__title { font-style: normal; letter-spacing: 0; }
+
+/* Level: a brass coin with the number, and the XP bar to the next level. */
+.dossier-level { position: relative; z-index: 1; display: flex; align-items: center; gap: 0.85rem; margin-block-start: 0.9rem; max-inline-size: 30rem; }
+.dossier-level__badge {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    flex: none;
+    inline-size: 3.3rem;
+    block-size: 3.3rem;
+    border-radius: 50%;
+    border: 2px solid var(--brass);
+    background: radial-gradient(circle at 35% 30%, #3a2f1d, #15120d 70%);
+    box-shadow: inset 0 0 0 3px #15120d, inset 0 0 0 4px rgba(212, 175, 106, 0.45), 0 6px 14px rgba(0, 0, 0, 0.6);
+    color: var(--brass-2);
+    line-height: 1;
+}
+.dossier-level__badge small { font: 800 0.55rem/1 "Segoe UI", Tahoma, sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+:lang(ar) .dossier-level__badge small { letter-spacing: 0; font-size: 0.7rem; }
+.dossier-level__badge bdi { font: 800 1.35rem/1.05 var(--heading-font); }
+.dossier-level__body { display: grid; gap: 0.35rem; flex: 1; min-inline-size: 0; }
+.dossier-level__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.25rem 0.75rem; }
+.dossier-level__head strong { color: var(--text); font-size: 0.95rem; }
+.dossier-level__xp { color: var(--muted); font: 700 0.78rem/1.3 "Segoe UI", Tahoma, sans-serif; }
+.dossier-level__bar { display: block; block-size: 0.45rem; border-radius: 999px; background: rgba(212, 175, 106, 0.14); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6); overflow: hidden; }
+.dossier-level__bar > span { display: block; block-size: 100%; inline-size: var(--done); border-radius: inherit; background: linear-gradient(90deg, #a8803d, var(--brass-2)); }
+[dir="rtl"] .dossier-level__bar > span { background: linear-gradient(270deg, #a8803d, var(--brass-2)); }
+.dossier-level__next { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; color: var(--faint); font-size: 0.78rem; }
+.dossier-level__lock { display: inline-flex; align-items: center; gap: 0.35rem; }
+.dossier-level__lock svg { flex: none; inline-size: 0.85rem; block-size: 0.85rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.dossier-level__pic { display: inline-flex; align-items: center; gap: 0.35rem; }
+.dossier-level__pic img { inline-size: 1.35rem; block-size: 1.35rem; border-radius: 50%; opacity: 0.55; filter: grayscale(1); }
+
+.dossier__edit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(212, 175, 106, 0.7);
+    border-radius: 0.4rem;
+    background: rgba(212, 175, 106, 0.04);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+.dossier__edit-btn:hover,
+.dossier__edit-btn:focus-visible,
+.dossier__edit-btn[aria-expanded="true"] {
+    background: rgba(212, 175, 106, 0.12);
+    box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.18);
+    outline: none;
+}
+.dossier__edit-btn svg { inline-size: 1.05rem; block-size: 1.05rem; fill: none; stroke: #e6c27a; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- The edit panel, opened inside the file ---------- */
+.profile-edit {
+    display: grid;
+    gap: 1.25rem;
+    margin-block-start: 1.75rem;
+    padding-block-start: 1.6rem;
+    border-block-start: 1px dashed rgba(212, 175, 106, 0.25);
+}
+.profile-edit[hidden] { display: none; }
+.profile-edit .home__label { color: var(--brass); font-size: 0.8rem; }
+:lang(ar) .profile-edit .home__label { font-size: 1.1rem; }
+.profile-edit__field { max-inline-size: 26rem; }
+/* The name is plain text, not a typed case number as on the home page. */
+.profile-edit .home__input {
+    margin: 0;
+    font-family: inherit;
+    font-size: 1.05rem;
+    letter-spacing: normal;
+    text-indent: 0;
+    text-transform: none;
+    text-align: start;
+    color: var(--text);
+    padding-inline-end: 0.9rem;
+    background-color: #11100e;
+    /* A person before the name (the home page's field shows a key). */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3873f' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7'/%3E%3C/svg%3E");
+}
+[dir="rtl"] .profile-edit .home__input { background-position: right 0.95rem center; }
+.profile-edit__avatars { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.profile-edit__avatars legend { float: none; inline-size: auto; padding: 0; }
+.profile-edit__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
+    gap: 0.85rem;
+    padding: 1rem;
+    border-radius: 0.6rem;
+    background: #11100e;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+.profile-edit__avatar { position: relative; display: block; aspect-ratio: 1; cursor: pointer; border-radius: 50%; }
+.profile-edit__avatar input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.profile-edit__avatar img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 50%;
+    outline: 2px solid rgba(212, 175, 106, 0.25);
+    outline-offset: 2px;
+    opacity: 0.72;
+    transition: opacity 0.15s ease, outline-color 0.15s ease, translate 0.15s ease;
+}
+.profile-edit__avatar:hover img { opacity: 1; translate: 0 -2px; }
+.profile-edit__avatar input:checked + img { opacity: 1; outline: 3px solid var(--brass); outline-offset: 3px; box-shadow: 0 0 16px rgba(212, 175, 106, 0.4); }
+.profile-edit__avatar input:focus-visible + img { outline: 3px solid #fff; outline-offset: 3px; }
+/* Locked pictures: dimmed, with a small brass lock and the level that opens them. */
+.profile-edit__avatar.is-locked { cursor: not-allowed; }
+.profile-edit__avatar.is-locked input { cursor: not-allowed; }
+.profile-edit__avatar.is-locked img { opacity: 0.28; filter: grayscale(1); outline-style: dashed; }
+.profile-edit__avatar.is-locked:hover img { translate: none; opacity: 0.28; }
+.profile-edit__lock {
+    position: absolute;
+    inset-block-end: -0.2rem;
+    inset-inline-end: -0.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.1rem 0.35rem;
+    border: 1px solid rgba(212, 175, 106, 0.75);
+    border-radius: 999px;
+    background: #15130f;
+    color: var(--brass-2);
+    font: 800 0.68rem/1.2 "Segoe UI", Tahoma, sans-serif;
+    pointer-events: none;
+}
+.profile-edit__lock svg { inline-size: 0.7rem; block-size: 0.7rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
+/* Titles: brass tags to pick from; locked ones say what opens them. */
+.profile-edit__titles { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
+.profile-edit__titles legend { float: none; inline-size: auto; padding: 0; }
+.profile-edit__title-list { display: flex; flex-wrap: wrap; gap: 0.55rem; padding: 0.85rem; border-radius: 0.6rem; background: #11100e; box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6); }
+.profile-edit__title {
+    position: relative;
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    border-radius: 0.35rem;
+    color: var(--text);
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.profile-edit__title input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.profile-edit__title:hover { border-color: rgba(212, 175, 106, 0.75); }
+.profile-edit__title:has(input:checked) { border-color: var(--brass); background: rgba(212, 175, 106, 0.14); color: var(--brass-2); }
+.profile-edit__title:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
+.profile-edit__title.is-locked { border-style: dashed; color: var(--faint); cursor: not-allowed; }
+.profile-edit__title.is-locked input { cursor: not-allowed; }
+.profile-edit__title small { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.7rem; font-weight: 600; color: var(--faint); }
+.profile-edit__title small svg { inline-size: 0.7rem; block-size: 0.7rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.profile-edit__error { margin: 0; color: var(--error); }
+.profile-edit__error[hidden] { display: none; }
+.profile-edit__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.profile-edit__actions .home__btn { min-inline-size: 9rem; margin: 0; }
+
+/* ---------- Stats: label and number at the start, a brass medallion at the end ---------- */
+.dossier-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: 1rem;
+    margin: 0 0 2.25rem;
+}
+.dossier-stats > div {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas: "label icon" "value icon";
+    align-items: center;
+    column-gap: 1.1rem;
+    padding: 1.15rem 1.4rem;
+    border: 1px solid rgba(212, 175, 106, 0.38);
+    border-radius: 0.85rem;
+    background:
+        radial-gradient(ellipse 75% 100% at 50% 0%, rgba(230, 194, 122, 0.1), transparent 70%),
+        linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(230, 194, 122, 0.12);
+}
+/* A raised bronze medallion: lit from above, with a bright gold icon. The page's icons all sit in one. */
+.dossier-stats__medal { grid-area: icon; inline-size: 4.25rem; block-size: 4.25rem; }
+.medal,
+.dossier-stats__medal {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 106, 0.38);
+    background: radial-gradient(circle at 50% 28%, #3b2e24 0%, #1e1915 55%, #0b0907 100%);
+    box-shadow:
+        inset 0 2px 2px rgba(255, 220, 170, 0.22),
+        inset 0 -5px 10px rgba(0, 0, 0, 0.55),
+        0 6px 14px rgba(0, 0, 0, 0.6),
+        0 0 18px rgba(212, 175, 106, 0.1);
+}
+.dossier-stats__medal svg { inline-size: 2.1rem; block-size: 2.1rem; }
+.medal { inline-size: 3.6rem; block-size: 3.6rem; }
+.medal svg { inline-size: 1.8rem; block-size: 1.8rem; }
+.medal--sm { inline-size: 2.3rem; block-size: 2.3rem; box-shadow: inset 0 1px 1px rgba(255, 220, 170, 0.22), inset 0 -3px 6px rgba(0, 0, 0, 0.55), 0 3px 8px rgba(0, 0, 0, 0.55); }
+.medal--sm svg { inline-size: 1.2rem; block-size: 1.2rem; }
+.medal svg,
+.dossier-stats__medal svg {
+    fill: none;
+    stroke: #e6c27a;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dossier-stats__medal .dossier-stats__fill,
+.medal .medal__fill { fill: #e6c27a; stroke: none; }
+.dossier-stats dt {
+    grid-area: label;
+    color: var(--brass);
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+:lang(ar) .dossier-stats dt { letter-spacing: 0; font-size: 1.1rem; }
+/* Each card is a size container so a long number shrinks to fit its card. */
+.dossier-stats > div { container-type: inline-size; min-inline-size: 0; }
+.dossier-stats dd {
+    grid-area: value;
+    min-inline-size: 0;
+    margin: 0.25rem 0 0;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-size: clamp(1rem, 11cqi, 2.1rem);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #f5e6c8;
+    font-variant-numeric: lining-nums;
+}
+
+/* ---------- Sections ---------- */
+.dossier-section { font-family: var(--heading-font); color: var(--brass-2); font-size: 1.35rem; margin-block: 2rem 0.9rem; }
+.dossier-section::after { background: linear-gradient(90deg, rgba(212, 175, 106, 0.45), transparent); }
+[dir="rtl"] .dossier-section::after { background: linear-gradient(270deg, rgba(212, 175, 106, 0.45), transparent); }
+
+/* An empty section: its icon above the text, centred. */
+.dossier-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 1.2rem 1.25rem 1.3rem;
+    border: 1px solid rgba(212, 175, 106, 0.38);
+    border-radius: 0.6rem;
+    background:
+        radial-gradient(ellipse 50% 100% at 50% 0%, rgba(230, 194, 122, 0.12), transparent 70%),
+        linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+    color: #cdbfa8;
+    text-align: center;
+}
+.dossier-empty {
+    position: relative;
+    gap: 0.75rem;
+    padding: 1.5rem 1.5rem 1.6rem;
+    border-color: rgba(212, 175, 106, 0.38);
+    color: #f0e2c6;
+    font-size: 1.05rem;
+}
+.dossier-empty__icon { inline-size: 2.6rem; block-size: 2.6rem; }
+
+/* The page's bare icons: bright gold outlines, a few parts filled. */
+.gold-icon {
+    flex: none;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    fill: none;
+    stroke: #e6c27a;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.gold-icon .gold-icon__fill { fill: #e6c27a; stroke: none; }
+.dossier-empty .dossier-empty__icon { inline-size: 2.6rem; block-size: 2.6rem; }
+.dossier-section .gold-icon { inline-size: 1.55rem; block-size: 1.55rem; }
+
+/* Achievements: three cards a row (an unfinished last row is centred), medal at the start. */
+.dossier-achievements {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.dossier-achievement {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex: 0 1 calc((100% - 1.7rem) / 3);
+    min-inline-size: 0;
+    padding: 0.8rem 0.95rem;
+    border: 1px solid rgba(212, 175, 106, 0.3);
+    border-radius: 0.6rem;
+    background:
+        radial-gradient(ellipse 80% 110% at 50% 0%, rgba(230, 194, 122, 0.08), transparent 70%),
+        linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(230, 194, 122, 0.08);
+}
+.dossier-achievement .medal { inline-size: 3.1rem; block-size: 3.1rem; }
+.dossier-achievement .medal svg { inline-size: 1.55rem; block-size: 1.55rem; }
+/* The drawn medal for the achievement (img/achievements/{code}.webp). */
+.dossier-achievement__medal { flex: none; inline-size: 3.4rem; block-size: 3.4rem; border-radius: 50%; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55); }
+.dossier-achievement__text { display: grid; gap: 0.1rem; flex: 1; min-inline-size: 0; }
+.dossier-achievement strong { color: var(--brass-2); font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.dossier-achievement__goal { color: var(--muted); font-size: 0.82rem; line-height: 1.4; }
+.dossier-achievement__state { display: inline-flex; align-items: center; gap: 0.3rem; margin-block-start: 0.2rem; color: var(--brass); font-size: 0.76rem; font-weight: 600; }
+.dossier-achievement__state svg { flex: none; inline-size: 0.9rem; block-size: 0.9rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Earned: the card lights up in gold (full gold border, a warm glow from the medal's
+   side, a gold ring round the medal) and a folded gold corner marks it as yours. */
+.dossier-achievement.is-earned {
+    border-color: var(--brass);
+    background:
+        radial-gradient(ellipse 70% 140% at 0% 50%, rgba(230, 194, 122, 0.2), transparent 70%),
+        linear-gradient(170deg, #2a2219 0%, #1e1915 50%, #14110d 100%);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(230, 194, 122, 0.18), inset 0 1px 0 rgba(230, 194, 122, 0.25);
+}
+[dir="rtl"] .dossier-achievement.is-earned {
+    background:
+        radial-gradient(ellipse 70% 140% at 100% 50%, rgba(230, 194, 122, 0.2), transparent 70%),
+        linear-gradient(170deg, #2a2219 0%, #1e1915 50%, #14110d 100%);
+}
+.dossier-achievement.is-earned strong { color: var(--text); }
+.dossier-achievement.is-earned .dossier-achievement__state { color: var(--brass-2); }
+.dossier-achievement.is-earned .dossier-achievement__medal {
+    box-shadow: 0 0 0 2px var(--brass), 0 0 16px rgba(230, 194, 122, 0.35), 0 6px 14px rgba(0, 0, 0, 0.55);
+}
+.dossier-achievement.is-earned::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    inline-size: 1.6rem;
+    block-size: 1.6rem;
+    border-start-end-radius: 0.6rem;
+    background: linear-gradient(225deg, var(--brass-2) 0%, var(--brass) 50%, transparent 50%);
+}
+[dir="rtl"] .dossier-achievement.is-earned::before { background: linear-gradient(135deg, var(--brass-2) 0%, var(--brass) 50%, transparent 50%); }
+
+/* Not earned yet: everything quieter, so the earned ones stand out. */
+.dossier-achievement:not(.is-earned) { border-color: rgba(212, 175, 106, 0.18); }
+.dossier-achievement:not(.is-earned) .dossier-achievement__medal { opacity: 0.55; }
+.dossier-achievement:not(.is-earned) .medal { opacity: 0.55; }
+.dossier-achievement:not(.is-earned) strong { color: var(--muted); }
+.dossier-achievement.is-locked .dossier-achievement__state { color: var(--faint); }
+/* Secret achievements: a sealed envelope until earned, then a small brass "secret" tag. */
+.dossier-achievement[data-secret] { border-style: dashed; }
+.dossier-achievement[data-secret] .medal svg .medal__seal { fill: #e6c27a; stroke: none; }
+.dossier-achievement__tag {
+    display: inline-block;
+    margin-inline-start: 0.45rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid rgba(212, 175, 106, 0.6);
+    border-radius: 0.25rem;
+    color: var(--brass-2);
+    font: 800 0.62rem/1.4 "Segoe UI", Tahoma, sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    vertical-align: middle;
+}
+:lang(ar) .dossier-achievement__tag { letter-spacing: 0; font-size: 0.72rem; }
+
+/* How far it is: a thin gold bar and "4 / 10". */
+.dossier-achievement__progress { display: flex; align-items: center; gap: 0.55rem; margin-block-start: 0.3rem; color: var(--muted); font-family: "Segoe UI", Tahoma, sans-serif; font-size: 0.76rem; font-weight: 700; }
+.dossier-achievement__bar { flex: 1; block-size: 0.3rem; border-radius: 999px; background: linear-gradient(90deg, var(--brass) var(--done), rgba(212, 175, 106, 0.14) var(--done)); }
+[dir="rtl"] .dossier-achievement__bar { background: linear-gradient(270deg, var(--brass) var(--done), rgba(212, 175, 106, 0.14) var(--done)); }
+
+/* Two a row on tablets, one on phones. */
+@media (max-width: 991.98px) {
+    .dossier-achievement { flex-basis: calc((100% - 0.85rem) / 2); }
+}
+@media (max-width: 575.98px) {
+    .dossier-achievement { flex-basis: 100%; }
+}
+
+/* "2 / 3" after the section title. */
+.dossier-section__count {
+    padding: 0.05rem 0.6rem;
+    border: 1px solid rgba(212, 175, 106, 0.45);
+    border-radius: 999px;
+    color: var(--brass);
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.dossier-page .table-wrap {
+    border: 1px solid rgba(212, 175, 106, 0.38);
+    border-radius: 0.6rem;
+    background: linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+}
+
+/* Game history: icons in the head, striped rows, the role with its icon, who won as a
+   pill and "View result" as a small button. Gold only: the side that won shows in the
+   pill's icon and fill, not in a colour of its own. */
+.dossier-history { padding: 0.4rem 0.9rem 0.6rem; }
+.dossier-history .table { --bs-table-border-color: rgba(212, 175, 106, 0.1); }
+.dossier-history .table > thead th {
+    padding-block: 0.75rem;
+    color: var(--brass-2);
+    font-size: 0.82rem;
+    letter-spacing: 0;
+    text-transform: none;
+    font-weight: 700;
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.55);
+}
+.dossier-history .table > :not(caption) > * > * { padding-inline: 0.9rem; }
+/* Every column is centred under its head; the role and the outcome pill have one width,
+   so the badges and the pills line up row after row. */
+.dossier-history .table > thead th,
+.dossier-history .table > tbody td { text-align: center; }
+.dossier-history__role { inline-size: 5.6rem; justify-content: flex-start; font-size: 0.85rem; }
+.dossier-history__outcome { inline-size: 7.4rem; justify-content: center; padding-block: 0.12rem; font-size: 0.74rem; }
+.dossier-history__outcome svg, .dossier-history__view svg { inline-size: 0.95rem; block-size: 0.95rem; }
+.dossier-history .table > tbody tr:nth-child(odd) > td { background: rgba(230, 194, 122, 0.035); }
+.dossier-history .table > tbody td { padding-block: 0.4rem; white-space: nowrap; font-size: 0.85rem; }
+.dossier-history svg {
+    flex: none;
+    inline-size: 1.15rem;
+    block-size: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+.dossier-history__th { display: inline-flex; align-items: center; gap: 0.4rem; }
+.dossier-history__th { gap: 0.5rem; font-size: 0.9rem; }
+.dossier-history__th svg { inline-size: 1.3rem; block-size: 1.3rem; stroke-width: 2; color: var(--brass-2); }
+.dossier-history__th img { flex: none; inline-size: 1.45rem; block-size: 1.45rem; }
+.dossier-history__date { color: var(--muted); font-family: "Segoe UI", Tahoma, sans-serif; font-size: 0.8rem; }
+.dossier-history__role { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--text); font-weight: 600; }
+.dossier-history__role { gap: 0.6rem; }
+.dossier-history__role img { flex: none; inline-size: 1.85rem; block-size: 1.85rem; border-radius: 50%; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5); }
+.dossier-history .points { font-family: "Segoe UI", Tahoma, sans-serif; font-size: 0.88rem; color: var(--text); }
+
+.dossier-history__outcome {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+.dossier-history__outcome--detectives {
+    border-color: rgba(230, 194, 122, 0.7);
+    background: rgba(212, 175, 106, 0.14);
+    color: var(--brass-2);
+}
+.dossier-history__outcome--criminal {
+    border-color: rgba(212, 175, 106, 0.3);
+    background: rgba(11, 9, 7, 0.55);
+    color: var(--muted);
+}
+
+.dossier-history__view {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.12rem 0.6rem;
+    border: 1px solid rgba(212, 175, 106, 0.45);
+    border-radius: 0.4rem;
+    background: rgba(11, 9, 7, 0.4);
+    color: var(--brass-2);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s;
+}
+.dossier-history__view:hover,
+.dossier-history__view:focus-visible { border-color: var(--brass-2); background: rgba(212, 175, 106, 0.16); color: var(--text); }
+
+/* History pages: "Newer" and "Older" at the ends, page numbers between, the current one in gold. */
+.dossier-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-block-start: 1rem;
+}
+.dossier-pager__pages { display: flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
+.dossier-pager__num,
+.dossier-pager__step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    block-size: 2rem;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    border-radius: 0.45rem;
+    background: linear-gradient(170deg, #1e1915 0%, #11100e 100%);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+.dossier-pager__num { min-inline-size: 2rem; padding-inline: 0.45rem; font-family: "Segoe UI", Tahoma, sans-serif; }
+.dossier-pager__step { gap: 0.3rem; padding-inline: 0.7rem; color: var(--brass-2); }
+.dossier-pager__step svg { inline-size: 1rem; block-size: 1rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+/* The chevrons point the way the page turns: back toward the start, on toward the end. */
+.dossier-pager__step--prev svg { transform: scaleX(-1); }
+[dir="rtl"] .dossier-pager__step--prev svg { transform: none; }
+[dir="rtl"] .dossier-pager__step--next svg { transform: scaleX(-1); }
+a.dossier-pager__num:hover, a.dossier-pager__num:focus-visible,
+a.dossier-pager__step:hover, a.dossier-pager__step:focus-visible { border-color: var(--brass-2); color: var(--text); background: rgba(212, 175, 106, 0.14); }
+.dossier-pager__num.is-current { border-color: var(--brass); background: linear-gradient(170deg, var(--brass-2), var(--brass)); color: #1a140d; }
+.dossier-pager__step.is-disabled { opacity: 0.35; }
+.dossier-pager__gap { color: var(--faint); padding-inline: 0.1rem; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 575.98px) {
+    .dossier-empty { font-size: 0.95rem; }
+    .dossier.home__card { padding: 1.8rem 1.1rem 1.4rem; }
+    .dossier__head { flex-wrap: wrap; justify-content: center; text-align: center; gap: 1rem; }
+    .dossier__photo .avatar { inline-size: 5.5rem; block-size: 5.5rem; }
+    .dossier__id { flex-basis: 100%; }
+    .dossier__edit-btn { align-self: auto; inline-size: 100%; justify-content: center; }
+    /* (inset-inline is logical, so this one rule suits both directions) */
+    .dossier__papers, [dir="rtl"] .dossier__papers { inset-inline: 14% 0.2rem; }
+    /* The tilted papers behind the file must not make a phone page scroll sideways. */
+    .dossier-page { overflow-x: clip; }
+    /* The tab takes most of the top edge here, so the clip moves to the other end. */
+    .dossier__clip { left: auto; inset-inline-end: 1.4rem; translate: none; }
+    /* The binder clip takes the paperclip's corner here. */
+    .dossier .dossier__pin { display: none; }
+    .profile-edit__grid { grid-template-columns: repeat(auto-fill, minmax(3.4rem, 1fr)); gap: 0.6rem; padding: 0.75rem; }
+    .profile-edit__actions .home__btn { flex: 1; min-inline-size: 0; }
+    /* The three stats stay side by side, each stacked. */
+    .dossier-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+    .dossier-stats > div { grid-template-columns: 1fr; grid-template-areas: "icon" "label" "value"; justify-items: center; text-align: center; row-gap: 0.35rem; padding: 0.9rem 0.4rem; }
+    .dossier-stats__medal { inline-size: 3.2rem; block-size: 3.2rem; }
+    .dossier-stats__medal svg { inline-size: 1.6rem; block-size: 1.6rem; }
+    .dossier-stats dt { font-size: 0.62rem; }
+    :lang(ar) .dossier-stats dt { font-size: 0.82rem; }
+    .dossier-stats dd { font-size: clamp(0.8rem, 13cqi, 1.35rem); }
+}
+
+/* The tab's folder icon in the same bright gold. */
+.dossier .home__tab svg { stroke: #e6c27a; stroke-width: 2.2; }

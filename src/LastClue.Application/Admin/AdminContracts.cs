@@ -21,7 +21,9 @@ public sealed record AdminAuditDto(
     string EntityType,
     string EntityId,
     DateTime OccurredAt,
-    string SafeDetailsJson);
+    string SafeDetailsJson,
+    string? ActorName = null,
+    string? EntityName = null);
 
 /// <summary>Lists accounts for the admin pages and blocks or unblocks them.</summary>
 public interface IAdminUserService

@@ -18,6 +18,10 @@ internal sealed class GameRepository(AppDbContext database) : IGameRepository
             .Include(game => game.Players)
             .Include(game => game.Votes)
             .Include(game => game.Arrests)
+            .Include(game => game.Trials)
+            .Include(game => game.Investigations)
+            .Include(game => game.Incidents)
+            .AsSplitQuery()
             .SingleOrDefaultAsync(cancellationToken);
     }
 

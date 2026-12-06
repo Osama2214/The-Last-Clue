@@ -23,7 +23,8 @@ internal sealed class FinalizationService(
     IAchievementService achievements,
     GameRoomCompletion rooms,
     IGameRepository games,
-    IClock clock) : IFinalizationService
+    IClock clock,
+    Progress.XpService xp) : IFinalizationService
 {
     private const int MaxRetries = 2;
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -121,6 +122,7 @@ internal sealed class FinalizationService(
         // completed in the same transaction.
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await achievements.EvaluateAsync(game, now, cancellationToken);
+        await xp.AwardAsync(game, now, cancellationToken);
 
         var completedEvent = new OutboxMessage
         {

@@ -6,17 +6,29 @@
     {
       "key": "student",
       "name": "Nour",
-      "roleDescription": "The graduate student who cataloged the plate."
+      "roleDescription": "The graduate student who cataloged the plate.",
+      "ability": {
+        "kind": "examine",
+        "name": "Catalog eye"
+      }
     },
     {
       "key": "astronomer",
       "name": "Dr. Farid",
-      "roleDescription": "The lead astronomer who owns the plate."
+      "roleDescription": "The lead astronomer who owns the plate.",
+      "ability": {
+        "kind": "testify",
+        "name": "Observation log"
+      }
     },
     {
       "key": "caretaker",
       "name": "Boutros",
-      "roleDescription": "The caretaker who locks the dome."
+      "roleDescription": "The caretaker who locks the dome.",
+      "ability": {
+        "kind": "testify",
+        "name": "Lock round"
+      }
     }
   ],
   "criminalKey": "student",
@@ -65,7 +77,8 @@
       "key": "sealed-locks",
       "round": 1,
       "audience": "Public",
-      "body": "Both vault locks are intact. No key or combination was used to open the vault."
+      "body": "Both vault locks are intact. No key or combination was used to open the vault.",
+      "detail": "Dust on both lock plates is undisturbed: the vault door itself was never opened."
     },
     {
       "key": "dome-log",
@@ -78,19 +91,22 @@
       "key": "service-hatch",
       "round": 2,
       "audience": "Detectives",
-      "body": "The old service hatch behind the vault is uncovered. Its cover has a fresh scratch and the insulation around it is torn."
+      "body": "The old service hatch behind the vault is uncovered. Its cover has a fresh scratch and the insulation around it is torn.",
+      "detail": "The hatch is too narrow for a grown man's shoulders; only a slim arm could reach the plate."
     },
     {
       "key": "jacket-fiber",
       "round": 2,
       "audience": "Detectives",
-      "body": "A dark-green fiber caught on the hatch matches the student's jacket."
+      "body": "A dark-green fiber caught on the hatch matches the student's jacket.",
+      "detail": "The fiber is still damp with the calibration room's cleaning fluid."
     },
     {
       "key": "serial-note",
       "round": 3,
       "audience": "Public",
-      "body": "The student's calibration notebook has the plate's serial number written at 21:12, before the theft was discovered."
+      "body": "The student's calibration notebook has the plate's serial number written at 21:12, before the theft was discovered.",
+      "detail": "The serial is written twice: once shakily, once neatly, as if copied from the plate in hand."
     },
     {
       "key": "insulation-tear",
@@ -105,6 +121,54 @@
       "audience": "Character",
       "body": "Your email about the rival observatory shows a motive, but the vault's locks were never opened.",
       "characterKey": "astronomer"
+    }
+  ],
+  "contradictions": [
+    {
+      "clues": [
+        "sealed-locks",
+        "service-hatch"
+      ],
+      "reveal": "Both locks untouched, but the hatch behind the vault is open and scratched: the plate came out through the back."
+    },
+    {
+      "clues": [
+        "jacket-fiber",
+        "serial-note"
+      ],
+      "reveal": "The fiber at the hatch and the serial written at 21:12, before anyone knew of a theft, point to the same person."
+    }
+  ],
+  "events": [
+    {
+      "key": "guide-witness",
+      "kind": "witness",
+      "round": 1,
+      "text": "The tour guide speaks up: \"Dr. Farid was in the control room with me after he locked the vault. He never went back.\""
+    },
+    {
+      "key": "dome-blackout",
+      "kind": "blackout",
+      "round": 1,
+      "text": "The dome lights die mid-rewiring. Only the stars light the corridor for a long minute."
+    },
+    {
+      "key": "star-chart-note",
+      "kind": "message",
+      "round": 2,
+      "text": "A note slipped into your star chart: \"The vault was never opened. Look behind it.\""
+    },
+    {
+      "key": "insulation-tuft",
+      "kind": "clue",
+      "round": 2,
+      "text": "A tuft of torn insulation lies on the calibration room floor, far from the dome."
+    },
+    {
+      "key": "technician-witness",
+      "kind": "witness",
+      "round": 3,
+      "text": "A visiting technician remembers someone slim in a dark-green jacket kneeling in the service corridor a little after nine."
     }
   ]
 }

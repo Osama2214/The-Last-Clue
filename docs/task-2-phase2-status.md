@@ -22,7 +22,7 @@ the result endpoint, the accusation/result UI and the acceptance tests.
 
 Task 2 stops at the terminal result. The following remain for the later tasks:
 
-- `GET /profiles/me`, history and leaderboards consume the `ScoreEntries` and
+- `GET /profiles/me`, and history consume the `ScoreEntries` and
   `PlayerAchievements` written here; they must exclude cancelled games and use the stable user ID
   as the final tie-breaker.
 - The reconnection/departure task calls `IGameCancellationService.CancelAsync` for an essential

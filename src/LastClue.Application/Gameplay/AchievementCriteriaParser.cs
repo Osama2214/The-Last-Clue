@@ -7,7 +7,8 @@ namespace LastClue.Application.Gameplay;
 
 /// <summary>
 /// Parses and validates the criteria stored on an achievement definition. The shape is the one
-/// <see cref="SettingsValidator.SerializeCriteria"/> writes: <c>{ metric, minimum }</c>.
+/// <see cref="SettingsValidator.SerializeCriteria"/> writes: <c>{ metric, minimum }</c>. A retired
+/// metric still parses, so older games keep working; it measures 0 and is never earned.
 /// </summary>
 public static class AchievementCriteriaParser
 {
@@ -34,7 +35,8 @@ public static class AchievementCriteriaParser
         }
 
         if (criteria is null || criteria.Minimum <= 0
-            || criteria.Metric is not ("completedGames" or "detectiveWins" or "criminalWins"))
+            || !(SettingsValidator.Metrics.Contains(criteria.Metric, StringComparer.Ordinal)
+                 || SettingsValidator.IsRetired(criteria.Metric)))
         {
             throw new ValidationException("Achievement criteria require a supported metric and a positive target.");
         }

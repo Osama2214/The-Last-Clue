@@ -6,32 +6,56 @@
     {
       "key": "clerk",
       "name": "Samira",
-      "roleDescription": "The ticket clerk who kept the safe key."
+      "roleDescription": "The ticket clerk who kept the safe key.",
+      "ability": {
+        "kind": "examine",
+        "name": "Purser's eye"
+      }
     },
     {
       "key": "captain",
       "name": "Captain Adel",
-      "roleDescription": "The captain of the ferry."
+      "roleDescription": "The captain of the ferry.",
+      "ability": {
+        "kind": "testify",
+        "name": "Captain's log"
+      }
     },
     {
       "key": "deckhand",
       "name": "Rami",
-      "roleDescription": "The deckhand who secured the cargo."
+      "roleDescription": "The deckhand who secured the cargo.",
+      "ability": {
+        "kind": "testify",
+        "name": "Cargo sheet"
+      }
     },
     {
       "key": "engineer",
       "name": "Fouad",
-      "roleDescription": "The engineer who repaired the engine."
+      "roleDescription": "The engineer who repaired the engine.",
+      "ability": {
+        "kind": "timeline",
+        "name": "Engine log"
+      }
     },
     {
       "key": "passenger",
       "name": "Layla",
-      "roleDescription": "The passenger traveling with an antique case."
+      "roleDescription": "The passenger traveling with an antique case.",
+      "ability": {
+        "kind": "timeline",
+        "name": "Cabin window"
+      }
     },
     {
       "key": "inspector",
       "name": "Tarek",
-      "roleDescription": "The port inspector who boarded mid-river."
+      "roleDescription": "The port inspector who boarded mid-river.",
+      "ability": {
+        "kind": "examine",
+        "name": "Inspector's check"
+      }
     }
   ],
   "criminalKey": "clerk",
@@ -83,31 +107,36 @@
       "key": "safe-no-force",
       "round": 1,
       "audience": "Public",
-      "body": "The safe shows no forced entry. The lock is intact."
+      "body": "The safe shows no forced entry. The lock is intact.",
+      "detail": "The dial shows no scratches; the lock was turned by its own key, the way it is every evening."
     },
     {
       "key": "bridge-log",
       "round": 1,
       "audience": "Public",
-      "body": "The bridge log shows the captain on the bridge from 21:00."
+      "body": "The bridge log shows the captain on the bridge from 21:00.",
+      "detail": "The log is countersigned every ten minutes by the helmsman, with no gaps."
     },
     {
       "key": "key-log",
       "round": 2,
       "audience": "Detectives",
-      "body": "The safe key log shows the clerk's key was used at 21:25, although she reported being at the ticket desk."
+      "body": "The safe key log shows the clerk's key was used at 21:25, although she reported being at the ticket desk.",
+      "detail": "The ticket desk's sales stop between 21:23 and 21:32: no ticket was sold while the key was in use."
     },
     {
       "key": "locker-residue",
       "round": 2,
       "audience": "Detectives",
-      "body": "Life jacket locker 7 contains bronze residue and a scrap of the manifest's red ribbon."
+      "body": "Life jacket locker 7 contains bronze residue and a scrap of the manifest's red ribbon.",
+      "detail": "Locker 7 is the one nearest the ticket office, out of sight of the car deck."
     },
     {
       "key": "ledger-erasure",
       "round": 3,
       "audience": "Public",
-      "body": "The manifest ledger has a fresh erasure and a rewritten line."
+      "body": "The manifest ledger has a fresh erasure and a rewritten line.",
+      "detail": "The rewritten line is in the same ink as the clerk's ticket stubs."
     },
     {
       "key": "cargo-door",
@@ -157,6 +186,61 @@
       "audience": "Character",
       "body": "Your antique case contains a replica, not the missing idol.",
       "characterKey": "passenger"
+    }
+  ],
+  "contradictions": [
+    {
+      "clues": [
+        "safe-no-force",
+        "key-log"
+      ],
+      "reveal": "No force, and the clerk's key turned at 21:25 while she claimed to be selling tickets: the safe was opened by its keeper."
+    },
+    {
+      "clues": [
+        "locker-residue",
+        "ledger-erasure"
+      ],
+      "reveal": "The manifest's ribbon is in locker 7 and the ledger was rewritten: someone took the idol and then fixed the paperwork."
+    },
+    {
+      "clues": [
+        "bridge-log",
+        "safe-no-force"
+      ],
+      "reveal": "The captain never left the bridge before the port check, so the safe was opened by someone below deck with a key."
+    }
+  ],
+  "events": [
+    {
+      "key": "helmsman-witness",
+      "kind": "witness",
+      "round": 1,
+      "text": "The helmsman speaks up: \"Captain Adel stood beside me on the bridge from the moment we left. He signed every log line.\""
+    },
+    {
+      "key": "engine-blackout",
+      "kind": "blackout",
+      "round": 1,
+      "text": "The engine coughs and the ferry's lights go out. For a long moment, only the river can be heard."
+    },
+    {
+      "key": "ticket-note",
+      "kind": "message",
+      "round": 2,
+      "text": "A note tucked in your ticket: \"No tickets were sold between 21:23 and 21:32. Ask why.\""
+    },
+    {
+      "key": "red-ribbon",
+      "kind": "clue",
+      "round": 2,
+      "text": "A short length of red ribbon, like the one that bound the manifest, is caught in the ticket office drawer."
+    },
+    {
+      "key": "passenger-witness",
+      "kind": "witness",
+      "round": 3,
+      "text": "A passenger remembers someone leaving the ticket office in a hurry, holding something wrapped in cloth."
     }
   ]
 }

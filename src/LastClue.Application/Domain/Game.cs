@@ -46,5 +46,8 @@ public sealed class Game
     public ICollection<Question> Questions { get; } = new List<Question>();
     public ICollection<AccusationVote> Votes { get; } = new List<AccusationVote>();
     public ICollection<Arrest> Arrests { get; } = new List<Arrest>();
+    public ICollection<AccusationTrial> Trials { get; } = new List<AccusationTrial>();
+    public ICollection<GameInvestigation> Investigations { get; } = new List<GameInvestigation>();
+    public ICollection<GameIncident> Incidents { get; } = new List<GameIncident>();
     public ICollection<GameClue> Clues { get; } = new List<GameClue>();
 }

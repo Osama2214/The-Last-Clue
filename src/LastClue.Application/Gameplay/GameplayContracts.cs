@@ -31,7 +31,59 @@ public sealed record VoteInput(
     [property: JsonPropertyName("targetUserId")] string TargetUserId,
     [property: JsonPropertyName("round")] byte Round,
     [property: JsonPropertyName("phase")] string Phase,
+    [property: JsonPropertyName("expectedStateVersion")] long ExpectedStateVersion,
+    [property: JsonPropertyName("evidenceKeys")] IReadOnlyList<string>? EvidenceKeys = null,
+    [property: JsonPropertyName("reason")] string? Reason = null);
+
+/// <summary>A defense (from the accused) or a note (from anyone else) during a trial's discussion.</summary>
+public sealed record TrialNoteInput(
+    [property: JsonPropertyName("text")] string Text,
+    [property: JsonPropertyName("round")] byte Round,
     [property: JsonPropertyName("expectedStateVersion")] long ExpectedStateVersion);
+
+/// <summary>One ballot during a trial's vote.</summary>
+public sealed record TrialBallotInput(
+    [property: JsonPropertyName("guilty")] bool Guilty,
+    [property: JsonPropertyName("round")] byte Round,
+    [property: JsonPropertyName("expectedStateVersion")] long ExpectedStateVersion);
+
+/// <summary>The trial's discussion and vote.</summary>
+public interface ITrialService
+{
+    Task<GameCommandResponse> AddNoteAsync(
+        Guid gameId, string userId, Guid idempotencyKey, TrialNoteInput input, CancellationToken cancellationToken = default);
+
+    Task<GameCommandResponse> CastBallotAsync(
+        Guid gameId, string userId, Guid idempotencyKey, TrialBallotInput input, CancellationToken cancellationToken = default);
+}
+
+/// <summary>
+/// One investigation move. <see cref="Kind"/> is examine, link or timeline (detectives), doubt or
+/// tip (the criminal), or ability (any suspect, the character's own ability).
+/// </summary>
+public sealed record InvestigationInput(
+    [property: JsonPropertyName("kind")] string Kind,
+    [property: JsonPropertyName("round")] byte Round,
+    [property: JsonPropertyName("expectedStateVersion")] long ExpectedStateVersion,
+    [property: JsonPropertyName("clueKey")] string? ClueKey = null,
+    [property: JsonPropertyName("secondClueKey")] string? SecondClueKey = null,
+    [property: JsonPropertyName("time")] string? Time = null,
+    [property: JsonPropertyName("targetUserId")] string? TargetUserId = null,
+    [property: JsonPropertyName("text")] string? Text = null);
+
+/// <summary>Investigation, deception and character abilities.</summary>
+public interface IInvestigationService
+{
+    Task<GameCommandResponse> ActAsync(
+        Guid gameId, string userId, Guid idempotencyKey, InvestigationInput input, CancellationToken cancellationToken = default);
+}
+
+/// <summary>Moves an open trial on when its stage deadline passes: discussion to vote, vote to verdict.</summary>
+public interface ITrialStepper
+{
+    /// <summary>Returns null when the game has no open trial, so the phase advances as usual.</summary>
+    Task<AccusationResolution?> StepAsync(Game game, DateTime now, long nextVersion, CancellationToken cancellationToken = default);
+}
 
 /// <summary>The caller's own vote for the current round, exposed only to that detective.</summary>
 public sealed record VoteDto(

@@ -174,9 +174,23 @@ internal sealed class BrowserGameDriver(BrowserApplication app) : IAsyncDisposab
                 .Where(game => game.Id == gameId).Select(game => game.Status).SingleAsync();
             if (status == expected)
                 return;
+            // An accusation now opens a trial; skip its discussion and voting timers so the verdict lands.
+            if (expected == GameStatus.Completed)
+                await ExpireOpenTrialAsync(gameId);
             await Task.Delay(100);
         }
 
         throw new TimeoutException($"The game did not reach {expected}.");
+    }
+
+    private async Task ExpireOpenTrialAsync(Guid gameId)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (!await db.AccusationTrials.AnyAsync(trial => trial.GameId == gameId && trial.Stage != TrialStage.Closed))
+            return;
+        // Write directly: the running app's phase timer then moves the trial on.
+        await db.Games.Where(game => game.Id == gameId && game.PhaseEndsAt > DateTime.UtcNow)
+            .ExecuteUpdateAsync(set => set.SetProperty(game => game.PhaseEndsAt, DateTime.UtcNow.AddSeconds(-1)));
     }
 }

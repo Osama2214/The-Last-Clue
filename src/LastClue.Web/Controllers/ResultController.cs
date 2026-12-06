@@ -15,7 +15,7 @@ namespace LastClue.Web.Controllers;
 /// </summary>
 [Authorize(Policy = "PlayerOnly")]
 [Route("games/{gameId:guid}/result")]
-public sealed class ResultController(IResultService results) : Controller
+public sealed class ResultController(IResultService results, LastClue.Application.Progress.IProfileService profiles) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(Guid gameId, CancellationToken cancellationToken)
@@ -39,12 +39,16 @@ public sealed class ResultController(IResultService results) : Controller
             return RedirectToAction("Index", "Game", new { gameId });
         }
 
-        return View("~/Views/Game/Result.cshtml", Build(result));
+        var model = Build(result);
+        // The XP and unlocks this game gave the reader (none for a cancelled game).
+        if (model.IsCompleted)
+            model = model with { Progress = await profiles.GetGameProgressAsync(gameId, userId, cancellationToken) };
+        return View("~/Views/Game/Result.cshtml", model);
     }
 
     private static ResultPageViewModel Build(object result) => result switch
     {
-        CompletedResultDto completed => new ResultPageViewModel(
+        CompletedResultDto completed => WithReveal(new ResultPageViewModel(
             completed.GameId,
             completed.RoomId,
             completed.Status,
@@ -67,7 +71,10 @@ public sealed class ResultController(IResultService results) : Controller
                         ResultPageViewModel.DescribeEvent(entry.EventKey),
                         entry.Delta))
                     .ToArray(),
-                string.Equals(player.UserId, completed.MyUserId, StringComparison.Ordinal))).ToArray()),
+                string.Equals(player.UserId, completed.MyUserId, StringComparison.Ordinal),
+                player.AvatarSeed,
+                player.CharacterName,
+                player.CharacterRole)).ToArray()), completed),
 
         CancelledResultDto cancelled => new ResultPageViewModel(
             cancelled.GameId,
@@ -92,8 +99,17 @@ public sealed class ResultController(IResultService results) : Controller
                         ResultPageViewModel.DescribeEvent(entry.EventKey),
                         entry.Delta))
                     .ToArray(),
-                false)).ToArray()),
+                false,
+                player.AvatarSeed)).ToArray()),
 
         _ => throw new InvalidOperationException("The result service returned an unsupported result.")
+    };
+
+    /// <summary>Adds what the closing reveal shows: the timeline, the trail of clues and the awards.</summary>
+    private static ResultPageViewModel WithReveal(ResultPageViewModel model, CompletedResultDto completed) => model with
+    {
+        Timeline = completed.Timeline ?? [],
+        Clues = completed.Clues ?? [],
+        Awards = ResultPageViewModel.BuildAwards(model.Players, completed.Stats, completed.Outcome)
     };
 }

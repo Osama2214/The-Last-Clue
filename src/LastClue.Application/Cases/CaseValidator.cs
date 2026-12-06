@@ -33,12 +33,15 @@ public sealed partial class CaseValidator
     private static readonly string[] RootFields =
     [
         "language", "playerCount", "briefing", "characters", "criminalKey",
-        "scripts", "timeline", "solution", "clues"
+        "scripts", "timeline", "solution", "clues", "contradictions", "events"
     ];
 
-    private static readonly string[] CharacterFields = ["key", "name", "roleDescription"];
+    private static readonly string[] CharacterFields = ["key", "name", "roleDescription", "ability"];
+    private static readonly string[] AbilityFields = ["kind", "name"];
+    private static readonly string[] ContradictionFields = ["clues", "reveal"];
+    private static readonly string[] EventFields = ["key", "kind", "round", "text"];
     private static readonly string[] TimelineFields = ["time", "event"];
-    private static readonly string[] ClueFields = ["key", "round", "audience", "characterKey", "body"];
+    private static readonly string[] ClueFields = ["key", "round", "audience", "characterKey", "body", "detail"];
 
     [GeneratedRegex("^[a-z][a-z0-9_-]*$", RegexOptions.CultureInvariant)]
     private static partial Regex KeyPattern();
@@ -81,7 +84,7 @@ public sealed partial class CaseValidator
             if (root.ValueKind != JsonValueKind.Object)
                 return ValidationReport.Invalid("CASE_SHAPE_INVALID", "The case payload must be a JSON object.");
 
-            RequireFields(root, "$", RootFields, "CASE_REQUIRED", issues);
+            RequireFields(root, "$", RootFields.Where(field => field is not ("contradictions" or "events")).ToArray(), "CASE_REQUIRED", issues);
             RejectUnknownFields(root, "$", RootFields, "CASE_UNKNOWN_FIELD", issues);
             RejectDuplicateFields(root, "$", "CASE_DUPLICATE_FIELD", issues);
             ValidateNestedShape(root, issues);
@@ -110,6 +113,9 @@ public sealed partial class CaseValidator
             ValidateTimeline(payload, issues);
             ValidateSolution(payload, issues);
             ValidateClues(payload, issues);
+            ValidateAbilities(payload, issues);
+            ValidateContradictions(payload, issues);
+            ValidateEvents(payload, issues);
         }
 
         return issues.Count == 0 ? ValidationReport.Valid() : ValidationReport.Invalid(issues);
@@ -399,6 +405,16 @@ public sealed partial class CaseValidator
                     break;
             }
 
+            if (clue.Detail is not null)
+            {
+                if (clue.Audience == "Character")
+                    issues.Add(new ValidationIssue("CASE_CLUE_DETAIL_NOT_ALLOWED", path + ".detail",
+                        "Only Public and Detectives clues may hold a hidden detail."));
+                else if (string.IsNullOrWhiteSpace(clue.Detail) || clue.Detail.Length > CaseRules.MaximumClueBodyLength)
+                    issues.Add(new ValidationIssue("CASE_CLUE_DETAIL_INVALID", path + ".detail",
+                        $"A hidden detail must be 1 to {CaseRules.MaximumClueBodyLength} characters."));
+            }
+
             if (string.IsNullOrWhiteSpace(clue.Body))
             {
                 issues.Add(new ValidationIssue("CASE_CLUE_BODY_EMPTY", path + ".body",
@@ -418,6 +434,79 @@ public sealed partial class CaseValidator
                 issues.Add(new ValidationIssue("CASE_CLUE_ROUND_MISSING", "$.clues",
                     $"Round {round} needs at least one clue."));
             }
+        }
+    }
+
+    private static void ValidateAbilities(CasePayload payload, List<ValidationIssue> issues)
+    {
+        for (var index = 0; index < (payload.Characters?.Count ?? 0); index++)
+        {
+            var ability = payload.Characters![index].Ability;
+            if (ability is null) continue;
+            var path = $"$.characters[{index}].ability";
+            if (!CaseAbilityKinds.All.Contains(ability.Kind, StringComparer.Ordinal))
+                issues.Add(new ValidationIssue("CASE_ABILITY_KIND_INVALID", path + ".kind",
+                    "An ability kind must be examine, timeline or testify."));
+            if (string.IsNullOrWhiteSpace(ability.Name) || ability.Name.Length > 60)
+                issues.Add(new ValidationIssue("CASE_ABILITY_NAME_INVALID", path + ".name",
+                    "An ability needs a name of at most 60 characters."));
+        }
+    }
+
+    private static void ValidateContradictions(CasePayload payload, List<ValidationIssue> issues)
+    {
+        if (payload.Contradictions is null) return;
+        var shared = (payload.Clues ?? [])
+            .Where(clue => clue.Audience is "Public" or "Detectives")
+            .Select(clue => clue.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        var pairs = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < payload.Contradictions.Count; index++)
+        {
+            var entry = payload.Contradictions[index];
+            var path = $"$.contradictions[{index}]";
+            var keys = entry.Clues ?? [];
+            if (keys.Count != 2 || keys[0] == keys[1] || keys.Any(key => !shared.Contains(key)))
+            {
+                issues.Add(new ValidationIssue("CASE_CONTRADICTION_CLUES_INVALID", path + ".clues",
+                    "A contradiction links exactly two different Public or Detectives clues."));
+            }
+            else if (!pairs.Add(string.Join('|', keys.Order(StringComparer.Ordinal))))
+            {
+                issues.Add(new ValidationIssue("CASE_CONTRADICTION_DUPLICATE", path + ".clues",
+                    "Each pair of clues may have one contradiction."));
+            }
+
+            if (string.IsNullOrWhiteSpace(entry.Reveal) || entry.Reveal.Length > CaseRules.MaximumClueBodyLength)
+                issues.Add(new ValidationIssue("CASE_CONTRADICTION_REVEAL_INVALID", path + ".reveal",
+                    $"A contradiction reveal must be 1 to {CaseRules.MaximumClueBodyLength} characters."));
+        }
+    }
+
+    private static void ValidateEvents(CasePayload payload, List<ValidationIssue> issues)
+    {
+        if (payload.Events is null) return;
+        if (payload.Events.Count > 12)
+            issues.Add(new ValidationIssue("CASE_EVENTS_TOO_MANY", "$.events", "A case is limited to 12 events."));
+        var clueKeys = (payload.Clues ?? []).Select(clue => clue.Key).ToHashSet(StringComparer.Ordinal);
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < payload.Events.Count; index++)
+        {
+            var entry = payload.Events[index];
+            var path = $"$.events[{index}]";
+            if (string.IsNullOrWhiteSpace(entry.Key) || !KeyPattern().IsMatch(entry.Key) || entry.Key.Length > 40)
+                issues.Add(new ValidationIssue("CASE_EVENT_KEY_INVALID", path + ".key",
+                    "Event keys use lowercase letters, digits, '_' or '-', at most 40 characters."));
+            else if (!keys.Add(entry.Key) || clueKeys.Contains("event-" + entry.Key))
+                issues.Add(new ValidationIssue("CASE_EVENT_KEY_DUPLICATE", path + ".key", "Event keys must be unique."));
+            if (!CaseEventKinds.All.Contains(entry.Kind, StringComparer.Ordinal))
+                issues.Add(new ValidationIssue("CASE_EVENT_KIND_INVALID", path + ".kind",
+                    "An event kind must be blackout, witness, message or clue."));
+            if (entry.Round is < 1 or > 3)
+                issues.Add(new ValidationIssue("CASE_EVENT_ROUND_INVALID", path + ".round", "Event rounds must be 1, 2 or 3."));
+            if (string.IsNullOrWhiteSpace(entry.Text) || entry.Text.Length > CaseRules.MaximumClueBodyLength)
+                issues.Add(new ValidationIssue("CASE_EVENT_TEXT_INVALID", path + ".text",
+                    $"An event text must be 1 to {CaseRules.MaximumClueBodyLength} characters."));
         }
     }
 
@@ -443,9 +532,74 @@ public sealed partial class CaseValidator
                         continue;
                     }
 
-                    RequireFields(character, path, CharacterFields, "CASE_REQUIRED", issues);
+                    RequireFields(character, path, ["key", "name", "roleDescription"], "CASE_REQUIRED", issues);
                     RejectUnknownFields(character, path, CharacterFields, "CASE_UNKNOWN_FIELD", issues);
                     RejectDuplicateFields(character, path, "CASE_DUPLICATE_FIELD", issues);
+                    if (character.TryGetProperty("ability", out var ability))
+                    {
+                        if (ability.ValueKind != JsonValueKind.Object)
+                        {
+                            issues.Add(new ValidationIssue("CASE_SHAPE_INVALID", path + ".ability",
+                                "An ability must be a JSON object."));
+                        }
+                        else
+                        {
+                            RequireFields(ability, path + ".ability", AbilityFields, "CASE_REQUIRED", issues);
+                            RejectUnknownFields(ability, path + ".ability", AbilityFields, "CASE_UNKNOWN_FIELD", issues);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (root.TryGetProperty("events", out var events))
+        {
+            if (events.ValueKind != JsonValueKind.Array)
+            {
+                issues.Add(new ValidationIssue("CASE_SHAPE_INVALID", "$.events",
+                    "The events field must be an array."));
+            }
+            else
+            {
+                var index = 0;
+                foreach (var entry in events.EnumerateArray())
+                {
+                    var path = $"$.events[{index++}]";
+                    if (entry.ValueKind != JsonValueKind.Object)
+                    {
+                        issues.Add(new ValidationIssue("CASE_SHAPE_INVALID", path,
+                            "Each event must be a JSON object."));
+                        continue;
+                    }
+
+                    RequireFields(entry, path, EventFields, "CASE_REQUIRED", issues);
+                    RejectUnknownFields(entry, path, EventFields, "CASE_UNKNOWN_FIELD", issues);
+                }
+            }
+        }
+
+        if (root.TryGetProperty("contradictions", out var contradictions))
+        {
+            if (contradictions.ValueKind != JsonValueKind.Array)
+            {
+                issues.Add(new ValidationIssue("CASE_SHAPE_INVALID", "$.contradictions",
+                    "The contradictions field must be an array."));
+            }
+            else
+            {
+                var index = 0;
+                foreach (var entry in contradictions.EnumerateArray())
+                {
+                    var path = $"$.contradictions[{index++}]";
+                    if (entry.ValueKind != JsonValueKind.Object)
+                    {
+                        issues.Add(new ValidationIssue("CASE_SHAPE_INVALID", path,
+                            "Each contradiction must be a JSON object."));
+                        continue;
+                    }
+
+                    RequireFields(entry, path, ContradictionFields, "CASE_REQUIRED", issues);
+                    RejectUnknownFields(entry, path, ContradictionFields, "CASE_UNKNOWN_FIELD", issues);
                 }
             }
         }

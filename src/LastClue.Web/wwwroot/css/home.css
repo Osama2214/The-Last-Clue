@@ -1,157 +1,589 @@
-.home {
-    max-width: 64rem;
-    margin-inline: auto;
-    padding-block: 1.5rem 3rem;
+/* The signed-in home: two case folders on a dark desk under a lamp. */
+
+/* ---------- The room behind the page (as on the sign-in pages) ---------- */
+.home-room { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #070504; }
+.home-room__desk {
+    position: absolute;
+    inset: -3%;
+    /* desk.webp comes blurred and toned down already. */
+    background: url("../img/desk.webp") center 72% / cover no-repeat;
+    opacity: 0.75;
 }
+.home-room::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to bottom, rgba(5, 4, 3, 0.75), rgba(5, 4, 3, 0.35) 30%, rgba(5, 4, 3, 0.35) 70%, rgba(5, 4, 3, 0.85)),
+        radial-gradient(ellipse 70% 65% at 50% 45%, transparent 35%, rgba(4, 3, 2, 0.85) 100%);
+}
+.home-room__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 38% at 50% 18%, rgba(255, 176, 90, 0.16), transparent 70%);
+}
+
+/* The header lies on the room instead of a bar of its own. */
+body:has(.home-room) .site-header { background: transparent; backdrop-filter: none; border-bottom-color: transparent; }
+/* Once the page scrolls under it, a solid dark bar (no blur: backdrop-filter made the site flicker). */
+body:has(.home-room) .site-header { transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s; }
+body:has(.home-room) .site-header.is-scrolled {
+    background: rgba(11, 9, 7, 0.97);
+    border-bottom-color: var(--line);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+body:has(.home-room) .site-footer { background: transparent; }
+
+/* ---------- Page ---------- */
+.home {
+    max-width: 60rem;
+    margin-inline: auto;
+    padding-block: 1rem 4rem;
+}
+
+.home__hero {
+    text-align: center;
+    padding-block: 1.25rem 2.5rem;
+    animation: home-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* "Case file open", between two brass rules. */
+.home__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+    margin: 0;
+    color: var(--brass);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+}
+.home__kicker::before,
+.home__kicker::after {
+    content: "";
+    inline-size: 2.5rem;
+    block-size: 1px;
+    background: linear-gradient(90deg, transparent, var(--brass));
+}
+.home__kicker::after { background: linear-gradient(90deg, var(--brass), transparent); }
+:lang(ar) .home__kicker { letter-spacing: 0; font-size: 1rem; font-weight: 700; }
 
 .home__title {
-    color: var(--navy);
-    font-size: clamp(2rem, 5vw, 3rem);
+    font-family: var(--heading-font);
+    font-size: clamp(2.4rem, 7vw, 4rem);
     font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-block-end: 1.5rem;
+    line-height: 1.05;
+    margin-block: 0.6rem 0.5rem;
+    background: linear-gradient(180deg, #f4e2bf 0%, #dfbd85 50%, #b8873f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 3px 18px rgba(0, 0, 0, 0.8));
 }
 
+.home__tagline {
+    color: #c9b9a1;
+    font-size: 1.1rem;
+    font-style: italic;
+    margin: 0;
+    text-shadow: 0 2px 10px #000;
+}
+
+/* The player's badge: avatar and name. */
+.home__player {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 100%;
+    margin-block-start: 1.4rem;
+    padding: 0.35rem 1.3rem 0.35rem 0.35rem;
+    border: 1px solid rgba(212, 175, 106, 0.45);
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(30, 25, 21, 0.92), rgba(17, 16, 14, 0.92));
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(243, 214, 140, 0.1);
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+[dir="rtl"] .home__player { padding: 0.35rem 0.35rem 0.35rem 1.3rem; }
+.home__player .avatar img, .home__player .avatar-initials { outline: 1.5px solid rgba(212, 175, 106, 0.38); }
+.home__player-text { font-size: 1.05rem; font-weight: 700; color: var(--text); }
+
+/* ---------- The case folders ----------
+   Each card is a worn leather case folder: a tab on top, a sheet of paper peeking out behind,
+   a stitched edge and a faint fingerprint. The folder is drawn on ::after (behind the content)
+   and the paper on ::before (behind the folder). */
 .home__grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-    gap: 1rem;
+    gap: 2.75rem 1.75rem;
 }
 
 .home__card {
-    border: 1px solid color-mix(in srgb, var(--navy) 18%, transparent);
-    border-radius: 0.75rem;
-    padding: 1.25rem;
-    background: #fff;
+    --folder-edge: rgba(212, 175, 106, 0.38);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    margin-block-start: 1.6rem;
+    padding: 1.7rem 1.6rem 1.6rem;
+    transition: translate 0.25s ease-out, filter 0.25s;
+    filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.6));
+    animation: home-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.home__card + .home__card { animation-delay: 0.1s; }
+.home__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    border: 1px solid var(--folder-edge);
+    border-radius: 0 0.7rem 0.7rem 0.7rem;
+    background:
+        radial-gradient(ellipse 70% 50% at 25% 0%, rgba(230, 194, 122, 0.05), transparent 70%),
+        radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.35) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.8 0 0 0 0 0.8 0 0 0 0 0.8 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+        linear-gradient(170deg, #1e1915 0%, #171411 50%, #11100e 100%);
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(230, 194, 122, 0.1),
+        inset 0 0 24px rgba(0, 0, 0, 0.4);
+    /* A stitched seam just inside the edge. */
+    outline: 1px dashed rgba(212, 175, 106, 0.16);
+    outline-offset: -0.55rem;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+[dir="rtl"] .home__card::after { border-radius: 0.7rem 0 0.7rem 0.7rem; }
+/* A sheet of paper sticking out of the folder. */
+.home__card::before {
+    content: "";
+    position: absolute;
+    z-index: -3;
+    inset-block-start: -0.7rem;
+    inset-inline: 38% 1.1rem;
+    block-size: 3rem;
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    border-radius: 0.3rem 0.3rem 0 0;
+    background:
+        repeating-linear-gradient(180deg, transparent 0 0.55rem, rgba(0, 0, 0, 0.18) 0.55rem calc(0.55rem + 1px)),
+        linear-gradient(180deg, #3b2e24, #2c241d);
+    rotate: 1.6deg;
+    transition: translate 0.3s ease-out;
+}
+[dir="rtl"] .home__card::before { rotate: -1.6deg; }
+.home__card:hover,
+.home__card:focus-within {
+    translate: 0 -3px;
+    filter: drop-shadow(0 22px 30px rgba(0, 0, 0, 0.65));
+}
+.home__card:hover { --folder-edge: rgba(212, 175, 106, 0.6); }
+.home__card:hover::after {
+    box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(212, 175, 106, 0.1),
+        inset 0 1px 0 rgba(230, 194, 122, 0.14),
+        inset 0 0 24px rgba(0, 0, 0, 0.4);
+}
+/* The paper slides up a little, as if the file were about to be opened. */
+.home__card:hover::before { translate: 0 -0.35rem; }
+
+/* The folder's tab (a trapezoid), with its icon and number. */
+.home__tab {
+    position: absolute;
+    z-index: 1;
+    inset-block-end: calc(100% - 1px);
+    inset-inline-start: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 1.5rem 0.3rem 1rem;
+    color: var(--brass-2);
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+[dir="rtl"] .home__tab { padding: 0.35rem 1rem 0.3rem 1.5rem; }
+.home__tab::before {
+    content: "";
+    position: absolute;
+    inset: 0 -0.6rem 0 0;
+    z-index: -2;
+    border: 1px solid var(--folder-edge);
+    border-block-end: 0;
+    border-radius: 0.55rem 0.55rem 0 0;
+    background: linear-gradient(180deg, #1e1915, #1e1915);
+    box-shadow: inset 0 1px 0 rgba(230, 194, 122, 0.12);
+    transform: perspective(14px) rotateX(3deg);
+    transform-origin: bottom left;
+    transition: border-color 0.25s;
+}
+[dir="rtl"] .home__tab::before { inset: 0 0 0 -0.6rem; transform-origin: bottom right; }
+.home__tab svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
-.home__card--resume {
-    max-width: 32rem;
+/* A large, faint fingerprint behind the folder's contents, as if pressed into it. */
+.home__print {
+    position: absolute;
+    z-index: -1;
+    inset-block-start: 0.9rem;
+    inset-inline-end: 1.1rem;
+    inline-size: 5.5rem;
+    block-size: auto;
+    rotate: 12deg;
+    opacity: 0.07;
+    filter: grayscale(0.3);
+    -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    mask-image: radial-gradient(closest-side, #000 55%, transparent 100%);
+    pointer-events: none;
+    transition: opacity 0.3s;
 }
+[dir="rtl"] .home__print { rotate: -12deg; }
+.home__card:hover .home__print { opacity: 0.1; }
+
+/* A worn metal paperclip over the top edge, holding the sheet to the folder. */
+.home__clip {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: -1.75rem;
+    inset-inline-end: 2.6rem;
+    inline-size: 2.1rem;
+    block-size: auto;
+    rotate: 10deg;
+    pointer-events: none;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.65));
+}
+[dir="rtl"] .home__clip { rotate: -10deg; }
 
 .home__card-title {
-    font-size: 1.25rem;
-    margin-block-end: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--heading-font);
+    color: var(--brass-2);
+    font-size: 1.6rem;
+    margin-block: 0 0.45rem;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
+.home__card-title svg {
+    flex: none;
+    inline-size: 1.7rem;
+    block-size: 1.7rem;
+    fill: var(--brass);
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+.home__card-title .home__icon-line { fill: none; stroke: var(--brass); stroke-width: 2.4; stroke-linecap: round; }
 
 .home__card-text {
-    color: color-mix(in srgb, var(--navy) 78%, #000);
-    margin-block-end: 1rem;
+    color: var(--muted);
+    margin-block-end: 1.3rem;
 }
 
 .home__label {
     display: block;
-    font-weight: 600;
-    margin-block-end: 0.25rem;
+    font-weight: 800;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-block-end: 0.4rem;
 }
+:lang(ar) .home__label { letter-spacing: 0; font-size: 1rem; }
 
 .home__select,
 .home__input {
     display: block;
     width: 100%;
-    min-height: 2.75rem;
-    border: 1px solid color-mix(in srgb, var(--navy) 35%, transparent);
+    min-height: 3rem;
+    border: 1px solid var(--line);
     border-radius: 0.5rem;
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem 0.9rem;
     font: inherit;
-    color: var(--navy);
-    background: #fff;
-    margin-block-end: 1rem;
+    color: var(--text);
+    background-color: #11100e;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 214, 150, 0.06);
+    margin-block-end: 1.25rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
 }
+.home__select {
+    appearance: none;
+    padding-inline-end: 2.4rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23d4af6a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1rem;
+}
+[dir="rtl"] .home__select { background-position: left 0.85rem center; }
+.home__select option { background: #171411; }
+
+.home__select:focus,
+.home__input:focus {
+    border-color: var(--brass);
+    outline: none;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(212, 175, 106, 0.22);
+}
+
+/* The room code is typed like a typewriter's case number. */
+.home__input {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+    text-transform: uppercase;
+    text-align: center;
+    color: var(--brass-2);
+}
+.home__input::placeholder { color: #7a6a58; }
 
 .home__btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 2.75rem;
-    border: 1px solid var(--primary);
-    border-radius: 0.5rem;
-    padding: 0.55rem 1rem;
+    min-height: 3rem;
+    margin-block-start: auto;
+    border: 1px solid rgba(212, 175, 106, 0.7);
+    border-radius: 0.4rem;
+    padding: 0.6rem 1.25rem;
     font: inherit;
-    font-weight: 600;
-    color: var(--primary);
-    background: #fff;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--brass-2);
+    background: rgba(212, 175, 106, 0.04);
     cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, translate 0.2s;
+}
+:lang(ar) .home__btn { letter-spacing: 0; font-size: 1.12rem; font-weight: 700; }
+.home__btn:hover,
+.home__btn:focus-visible {
+    background: rgba(212, 175, 106, 0.12);
+    color: #ecd08e;
+    box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.12);
 }
 
+/* The gold button, as in the site's header. */
 .home__btn--primary {
-    color: #fff;
-    background: var(--primary);
+    color: var(--on-brass);
+    border-color: #e6c27a;
+    background: linear-gradient(180deg, #e6c27a, var(--brass) 70%, #b3873f);
+    box-shadow: 0 6px 18px rgba(212, 175, 106, 0.28);
+}
+.home__btn--primary:hover,
+.home__btn--primary:focus-visible {
+    color: var(--on-brass);
+    background: linear-gradient(180deg, #ecd08e, var(--brass-2) 70%, var(--brass));
+    translate: 0 -2px;
+    box-shadow: 0 0 0 4px rgba(212, 175, 106, 0.18), 0 10px 26px rgba(212, 175, 106, 0.4);
 }
 
 .home__btn--ghost {
+    min-height: 0;
     border-color: transparent;
-    color: var(--primary);
-    background: transparent;
+    background: none;
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(185, 167, 146, 0.3);
+    text-underline-offset: 0.3em;
 }
+.home__btn--ghost:hover,
+.home__btn--ghost:focus-visible { background: none; box-shadow: none; color: var(--brass-2); }
 
 .home__btn:disabled {
     opacity: 0.6;
     cursor: not-allowed;
+    translate: none;
 }
 
+.home__card .home__btn { width: 100%; }
+
+/* ---------- An open case to go back to ---------- */
+.home__card--resume {
+    max-width: 34rem;
+    margin-inline: auto;
+    border-radius: 0.6rem;
+    text-align: center;
+    align-items: center;
+}
+[dir="rtl"] .home__card--resume { border-radius: 0.6rem; }
+.home__card--resume .stamp { margin-block-end: 0.9rem; font-size: 0.8rem; padding: 0.15rem 0.7rem; border-width: 2px; }
+
 .home__code {
-    font-size: 1.1rem;
-    letter-spacing: 0.08em;
+    font-size: 1.15rem;
+    letter-spacing: 0.15em;
+    color: var(--brass-2);
 }
 
 .home__error {
     color: var(--error);
-    margin-block-start: 1rem;
-}
-
-.home__footer {
-    margin-block-start: 1.5rem;
-}
-
-.home-anon {
-    max-width: 48rem;
-    margin-inline: auto;
-    padding-block: 3rem;
+    margin-block-start: 1.25rem;
     text-align: center;
 }
 
-.home-anon__title {
-    color: var(--navy);
-    font-size: clamp(2rem, 6vw, 3.5rem);
-    margin-block-end: 0.75rem;
+.home__footer {
+    margin-block-start: 1.75rem;
+    text-align: center;
 }
 
-.home-anon__text {
-    color: color-mix(in srgb, var(--navy) 80%, #000);
-    font-size: 1.1rem;
-    margin-block-end: 1.5rem;
+@keyframes home-rise {
+    from { opacity: 0; translate: 0 14px; }
 }
 
-.home-anon__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: center;
+/* ---------- The language picker's own list (home.js draws it over the real <select>) ---------- */
+.home-select { position: relative; margin-block-end: 1.25rem; }
+.home-select > select {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
 }
-
-.home-anon__link {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    border: 1px solid var(--primary);
+.home-select__button {
+    margin: 0;
+    text-align: start;
+    cursor: pointer;
+}
+.home-select__button:focus-visible {
+    border-color: var(--brass);
+    outline: none;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(212, 175, 106, 0.22);
+}
+.home-select.is-open .home-select__button {
+    border-color: var(--brass);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 10l4-4 4 4' fill='none' stroke='%23d4af6a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.home-select__list {
+    position: absolute;
+    z-index: 5;
+    inset-inline: 0;
+    inset-block-start: calc(100% + 0.4rem);
+    margin: 0;
+    padding: 0.35rem;
+    list-style: none;
+    border: 1px solid rgba(212, 175, 106, 0.45);
     border-radius: 0.5rem;
-    padding: 0.55rem 1.25rem;
-    font-weight: 600;
-    text-decoration: none;
+    background: linear-gradient(180deg, #1e1915, #11100e);
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(243, 214, 140, 0.1);
+    outline: none;
+    animation: home-list-in 0.16s ease-out;
 }
-
-.home-anon__link--primary {
-    color: #fff;
-    background: var(--primary);
+.home-select__list[hidden] { display: none; }
+.home-select__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 0.35rem;
+    color: var(--text);
+    cursor: pointer;
 }
+.home-select__option.is-active { background: rgba(212, 175, 106, 0.14); color: #ecd08e; }
+.home-select__option[aria-selected="true"] { color: var(--brass-2); font-weight: 700; }
+/* A brass tick beside the chosen language. */
+.home-select__option[aria-selected="true"]::after {
+    content: "";
+    inline-size: 0.45rem;
+    block-size: 0.8rem;
+    margin-inline-end: 0.2rem;
+    border: solid var(--brass);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    translate: 0 -0.1rem;
+}
+@keyframes home-list-in { from { opacity: 0; translate: 0 -4px; } }
+/* The open list hangs over the folder below it on a phone. */
+.home__card:has(.home-select.is-open) { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .home-select__list { animation: none; } }
 
 @media (max-width: 480px) {
-    .home {
-        padding-inline: 0.75rem;
-    }
+    .home__hero { padding-block: 0.5rem 2rem; }
+    .home__card { padding: 1.6rem 1.15rem 1.2rem; }
+}
 
-    .home__card {
-        padding: 1rem;
-    }
+/* ---------- Icons in the fields and on the buttons ---------- */
+/* A globe before the language, a key before the room code (and the brass arrow at the end of the list). */
+.home-select__button {
+    padding-inline-start: 2.7rem;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af6a' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23d4af6a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 1.15rem, 1rem;
+    background-position: left 0.95rem center, right 0.9rem center;
+}
+[dir="rtl"] .home-select__button { background-position: right 0.95rem center, left 0.9rem center; }
+.home-select.is-open .home-select__button {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4af6a' stroke-width='1.8'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z'/%3E%3C/svg%3E"),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 10l4-4 4 4' fill='none' stroke='%23d4af6a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.home__input {
+    padding-inline: 2.7rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3873f' stroke-width='1.9' stroke-linecap='round'%3E%3Ccircle cx='7.5' cy='16.5' r='3.5'/%3E%3Cpath d='M10 14l9-9M16 8l2.5 2.5M18.5 5.5 21 8'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: 1.15rem;
+    background-position: left 0.95rem center;
+}
+
+.home__btn { gap: 0.6rem; min-height: 3.1rem; font-size: 1.02rem; }
+.home__btn svg { flex: none; inline-size: 1.2rem; block-size: 1.2rem; fill: currentColor; }
+.home__btn .home__icon-stroke { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .home__btn .home__icon-stroke { scale: -1 1; }
+
+/* The second button: dark leather with a brass edge and a warm glow inside. */
+.home__card .home__btn:not(.home__btn--primary) {
+    border-color: rgba(212, 175, 106, 0.6);
+    background: rgba(212, 175, 106, 0.05);
+    color: var(--brass-2);
+    box-shadow: none;
+}
+.home__card .home__btn:not(.home__btn--primary):hover,
+.home__card .home__btn:not(.home__btn--primary):focus-visible {
+    color: #ecd08e;
+    border-color: var(--brass);
+    background: rgba(212, 175, 106, 0.12);
+    box-shadow: 0 0 0 3px rgba(212, 175, 106, 0.12);
+}
+
+/* The gold button: a polished brass plate. */
+.home__card .home__btn--primary {
+    border-color: #e6c27a;
+    background: linear-gradient(180deg, #e6c27a, var(--brass) 70%, #b3873f);
+    color: var(--on-brass);
+    text-shadow: none;
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.4), 0 6px 16px rgba(0, 0, 0, 0.4);
+}
+.home__card .home__btn--primary:hover,
+.home__card .home__btn--primary:focus-visible {
+    color: var(--on-brass);
+    background: linear-gradient(180deg, #ecd08e, var(--brass-2) 70%, var(--brass));
+    box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.45), 0 0 0 4px rgba(212, 175, 106, 0.16), 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Arabic ----------
+   Arabic letters reach further below the line (the title's gradient cut them off), read badly
+   slanted, and look smaller than Latin at the same size. */
+:lang(ar) .home__title { line-height: 1.45; padding-block: 0.05em 0.15em; margin-block: 0.3rem 0.2rem; }
+:lang(ar) .home__tagline { font-style: normal; font-size: 1.2rem; }
+:lang(ar) .home__player-text > span { font-size: 1.05rem; }
+:lang(ar) .home__card-title { font-size: 1.65rem; font-weight: 700; line-height: 1.4; }
+:lang(ar) .home__card-text { font-size: 1.05rem; line-height: 1.7; }
+:lang(ar) .home-select__button, :lang(ar) .home-select__option { font-size: 1.05rem; }
+
+@media (prefers-reduced-motion: reduce) {
+    .home-room *, .home__hero, .home__card { animation: none !important; }
+    .home__card:hover, .home__card:focus-within, .home__btn--primary:hover { translate: none; }
+    .home__card:hover::before { translate: none; }
 }

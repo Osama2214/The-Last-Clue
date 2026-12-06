@@ -3,7 +3,14 @@
     ViewData["Title"] = T["Game"];
 }
 
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
+
+@* The same dark desk under a lamp as the other pages. *@
+<div class="home-room" aria-hidden="true">
+    <div class="home-room__desk"></div>
+    <div class="home-room__glow"></div>
+</div>
 
 <section class="game" data-testid="game"
          data-game-id="@Model.GameId"
@@ -11,10 +18,10 @@
     <header class="game__header">
         <h1 class="game__title">@T["The Last Clue"]</h1>
         <p class="game__meta">
-            <span data-testid="game-round">@T["Round {0}", 1]</span>
-            <span class="game__phase" data-testid="game-phase">@T["Loading…"]</span>
+            <span class="game__chip" data-testid="game-round">@T["Round {0}", 1]</span>
+            <span class="game__chip game__phase" data-testid="game-phase">@T["Loading…"]</span>
             <span class="game__timer" data-testid="game-timer" dir="ltr">--:--</span>
-            <span data-testid="accusations-remaining"></span>
+            <span class="game__chip game__chip--quiet" data-testid="accusations-remaining"></span>
             <span class="game__spectator-badge" data-testid="spectator-badge" hidden></span>
             <span class="game__hub" data-testid="game-hub-state" data-state="connecting" role="status" aria-live="polite">@T["Connecting…"]</span>
             <button type="button" class="game__button game__button--leave" data-testid="leave-button"
@@ -29,7 +36,8 @@
     </header>
 
     <div class="game__layout">
-        <section class="game__panel game__panel--private" data-testid="private-panel" aria-labelledby="private-title">
+        <section class="game__panel game__panel--private surface" data-testid="private-panel" aria-labelledby="private-title">
+            <span class="stamp game__stamp">@T["Confidential"]</span>
             <h2 id="private-title" class="game__panel-title">@T["Your private panel"]</h2>
             <p class="game__role">
                 <span data-testid="private-role"></span>
@@ -41,25 +49,30 @@
             <ul class="game__clues" data-testid="private-clues"></ul>
         </section>
 
-        <section class="game__panel game__panel--board" data-testid="public-board" aria-labelledby="board-title">
+        <section class="game__panel game__panel--board surface" data-testid="public-board" aria-labelledby="board-title">
             <h2 id="board-title" class="game__panel-title">@T["Public board"]</h2>
             <h3 class="game__sub-title">@T["Briefing"]</h3>
             <p class="game__briefing" data-testid="game-briefing">@T["Loading…"]</p>
             <h3 class="game__sub-title">@T["Players"]</h3>
             <ul class="game__players" data-testid="public-players"></ul>
             <p class="game__arrest-banner" data-testid="arrest-banner" role="status" aria-live="polite" hidden></p>
+            <h3 class="game__sub-title" data-testid="incidents-title" hidden>@T["What happened"]</h3>
+            <ul class="game__list game__incidents" data-testid="incidents" hidden></ul>
             <h3 class="game__sub-title">@T["Public clues"]</h3>
             <ul class="game__clues" data-testid="public-clues"></ul>
             <h3 class="game__sub-title">@T["Statements"]</h3>
             <ul class="game__list" data-testid="public-statements"></ul>
             <h3 class="game__sub-title">@T["Questions"]</h3>
             <ul class="game__list" data-testid="public-questions"></ul>
+            <h3 class="game__sub-title" data-testid="investigation-log-title" hidden>@T["Investigation log"]</h3>
+            <ul class="game__list game__inv-log" data-testid="investigation-log" hidden></ul>
         </section>
 
-        <section class="game__panel game__panel--actions" data-testid="actions" aria-labelledby="actions-title">
+        <section class="game__panel game__panel--actions surface" data-testid="actions" aria-labelledby="actions-title">
             <h2 id="actions-title" class="game__panel-title">@T["Actions"]</h2>
             <p class="game__placeholder" data-testid="actions-placeholder">@T["Actions arrive with the gameplay phase."]</p>
             <div class="game__actions-host" data-testid="actions-host"></div>
+            <div class="game__investigation" data-testid="investigation" hidden></div>
         </section>
     </div>
 </section>
@@ -78,13 +91,21 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" data-testid="cancel-leave">@T["Stay"]</button>
-                <button type="button" class="btn btn-danger" data-testid="confirm-leave">@T["Leave game"]</button>
+                <button type="button" class="btn btn-primary" data-testid="confirm-leave">@T["Leave game"]</button>
             </div>
         </div>
     </div>
 </div>
 
+<div class="game-stage" data-stage data-testid="game-stage" hidden
+     data-closed-src="@Url.Content("~/img/case-closed-" + (System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "ar" : "en") + ".webp")">
+    <div class="game-stage__card" role="dialog" aria-modal="true" tabindex="-1" data-stage-card></div>
+</div>
+<div class="game-toasts" aria-live="polite" data-toasts></div>
+
 <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>
 <script src="~/js/api.js" asp-append-version="true"></script>
 <script src="~/js/game-connection.js" asp-append-version="true"></script>
+<script src="~/js/custom-select.js" asp-append-version="true"></script>
+<script src="~/js/game-moments.js" asp-append-version="true"></script>
 <script src="~/js/game.js" asp-append-version="true"></script>

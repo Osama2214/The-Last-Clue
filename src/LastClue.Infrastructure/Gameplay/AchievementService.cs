@@ -1,6 +1,7 @@
 using LastClue.Application.Domain;
 using LastClue.Application.Gameplay;
 using LastClue.Application.Interfaces;
+using LastClue.Application.Progress;
 
 namespace LastClue.Infrastructure.Gameplay;
 
@@ -48,13 +49,7 @@ internal sealed class AchievementService(IAchievementRepository repository) : IA
                     continue;
 
                 var criteria = AchievementCriteriaParser.Parse(definition.CriteriaJson);
-                var metric = criteria.Metric switch
-                {
-                    "completedGames" => rows.Count,
-                    "detectiveWins" => rows.Count(row => row.Outcome == Outcome.DetectivesWin && row.Role == GameRole.Detective),
-                    "criminalWins" => rows.Count(row => row.Outcome == Outcome.CriminalWin && row.Role == GameRole.Criminal),
-                    _ => 0
-                };
+                var metric = AchievementMetrics.Measure(criteria.Metric, rows);
                 if (metric < criteria.Minimum)
                     continue;
 

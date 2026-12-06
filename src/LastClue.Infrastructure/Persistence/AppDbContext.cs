@@ -2,6 +2,7 @@ using LastClue.Application.Domain;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace LastClue.Infrastructure.Persistence;
 
@@ -25,11 +26,15 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Question> Questions => Set<Question>();
     public DbSet<AccusationVote> AccusationVotes => Set<AccusationVote>();
     public DbSet<Arrest> Arrests => Set<Arrest>();
+    public DbSet<AccusationTrial> AccusationTrials => Set<AccusationTrial>();
+    public DbSet<GameInvestigation> GameInvestigations => Set<GameInvestigation>();
+    public DbSet<GameIncident> GameIncidents => Set<GameIncident>();
     public DbSet<PendingScoreEvent> PendingScoreEvents => Set<PendingScoreEvent>();
     public DbSet<ScoreEntry> ScoreEntries => Set<ScoreEntry>();
     public DbSet<RankDefinition> RankDefinitions => Set<RankDefinition>();
     public DbSet<AchievementDefinition> AchievementDefinitions => Set<AchievementDefinition>();
     public DbSet<PlayerAchievement> PlayerAchievements => Set<PlayerAchievement>();
+    public DbSet<PlayerXp> PlayerXp => Set<PlayerXp>();
     public DbSet<AdminAudit> AdminAudit => Set<AdminAudit>();
     public DbSet<ActionReceipt> ActionReceipts => Set<ActionReceipt>();
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
@@ -37,8 +42,13 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {
         base.ConfigureConventions(configurationBuilder);
-        configurationBuilder.Properties<DateTime>().HavePrecision(3);
+        // Every time is stored in UTC; reading it back (nullable ones too) marks it as UTC, so it goes out with a "Z"
+        // and a browser in another time zone does not take it for local time (the phase timer did).
+        configurationBuilder.Properties<DateTime>().HavePrecision(3).HaveConversion<UtcDateTimeConverter>();
     }
+
+    private sealed class UtcDateTimeConverter() : ValueConverter<DateTime, DateTime>(
+        value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -46,6 +56,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
         builder.Entity<AppUser>(user =>
         {
             user.Property(x => x.DisplayName).HasMaxLength(80);
+            user.Property(x => x.TitleCode).HasColumnType("varchar(40)");
             user.Property(x => x.AvatarSeed).HasMaxLength(80);
         });
         // Limit Identity provider and role keys so their composite indexes fit SQL Server.

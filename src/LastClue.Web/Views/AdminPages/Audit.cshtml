@@ -8,7 +8,7 @@
 }
 else
 {
-    <div class="table-responsive">
+    <div class="table-responsive table-wrap admin-page">
         <table class="table table-sm align-middle" data-testid="admin-audit">
             <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Details</th></tr></thead>
             <tbody>
@@ -16,9 +16,9 @@ else
                 {
                     <tr>
                         <td>@entry.OccurredAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
-                        <td><code>@entry.ActorId[..Math.Min(8, entry.ActorId.Length)]</code></td>
+                        <td>@(entry.ActorName ?? "Unknown user")<code class="audit-id" title="@entry.ActorId">@entry.ActorId[..Math.Min(8, entry.ActorId.Length)]</code></td>
                         <td>@entry.Action</td>
-                        <td>@entry.EntityType <code>@entry.EntityId[..Math.Min(8, entry.EntityId.Length)]</code></td>
+                        <td>@(entry.EntityName ?? entry.EntityType)<code class="audit-id" title="@entry.EntityType @entry.EntityId">@entry.EntityType @entry.EntityId[..Math.Min(8, entry.EntityId.Length)]</code></td>
                         <td><code>@entry.SafeDetailsJson</code></td>
                     </tr>
                 }

@@ -20,6 +20,7 @@ internal sealed class CaseLibraryService(
     IAuditService audit,
     AppDbContext database,
     CaseValidator validator,
+    CaseConsistencyChecker consistency,
     TimeProvider clock) : ICaseLibraryService
 {
     private const int RequiredFamilies = 5;
@@ -231,6 +232,16 @@ internal sealed class CaseLibraryService(
             {
                 var report = validator.Validate(variant.PayloadJson, variant.Language, variant.PlayerCount);
                 var payload = report.IsValid ? CasePayloadParser.Parse(variant.PayloadJson) : null;
+                // A well-formed case can still be broken as a story (unsolvable, wrong language...).
+                var storyErrors = payload is null ? [] : consistency.Check(payload).Errors.Select(issue => issue.Code).ToArray();
+                if (storyErrors.Length > 0)
+                {
+                    variant.IsValidated = false;
+                    variantIssues.Add(new CaseVariantIssues(variant.PlayerCount, variant.Language,
+                        storyErrors.Distinct(StringComparer.Ordinal).ToArray()));
+                    continue;
+                }
+
                 variant.IsValidated = payload is not null;
                 if (payload is null)
                 {
@@ -480,6 +491,10 @@ internal sealed class CaseLibraryService(
                 var payload = CasePayloadParser.Parse(variant.PayloadJson)
                     ?? throw new ValidationException(
                         $"Variant {family.CaseKey}/{variant.PlayerCount}-{variant.Language} could not be parsed.");
+                var storyErrors = consistency.Check(payload).Errors.Select(issue => issue.Code).Distinct().ToArray();
+                if (storyErrors.Length > 0)
+                    throw new ValidationException(
+                        $"Variant {family.CaseKey}/{variant.PlayerCount}-{variant.Language} failed the story check: {string.Join(", ", storyErrors)}.");
 
                 if (!coverage.Add((variant.PlayerCount, variant.Language)))
                 {

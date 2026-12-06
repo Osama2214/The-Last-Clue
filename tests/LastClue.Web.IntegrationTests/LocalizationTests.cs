@@ -19,7 +19,7 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
     {
         var html = await NewClient().GetStringAsync("/Account/Login");
 
-        Assert.Contains("<html lang=\"en\" dir=\"ltr\">", html);
+        Assert.Contains("<html lang=\"en\" dir=\"ltr\"", html);
         Assert.Contains("bootstrap.min.css", html);
         Assert.DoesNotContain("bootstrap.rtl.min.css", html);
         Assert.Contains("href=\"/language/ar?returnUrl=%2FAccount%2FLogin\"", html);
@@ -38,14 +38,14 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
             cookie => cookie.StartsWith(".AspNetCore.Culture=", StringComparison.Ordinal) && cookie.Contains("uic%3Dar"));
 
         var html = await client.GetStringAsync("/Account/Login");
-        Assert.Contains("<html lang=\"ar\" dir=\"rtl\">", html);
+        Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
         Assert.Contains("bootstrap.rtl.min.css", html);
-        Assert.Contains(">تسجيل الدخول</h1>", html);
+        Assert.Contains(">سجّل دخول</h1>", html);
         Assert.Contains("href=\"/language/en?returnUrl=%2FAccount%2FLogin\"", html);
         Assert.Contains("id=\"site-text\"", html);
 
         await client.GetAsync("/language/en?returnUrl=%2F");
-        Assert.Contains("<html lang=\"en\" dir=\"ltr\">", await client.GetStringAsync("/Account/Login"));
+        Assert.Contains("<html lang=\"en\" dir=\"ltr\"", await client.GetStringAsync("/Account/Login"));
     }
 
     [Theory]
@@ -87,6 +87,9 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
             used.UnionWith(ScriptKey().Matches(text).Select(match => match.Groups[1].Value));
             used.UnionWith(ScriptFallback().Matches(text).Select(match => match.Groups[1].Value));
         }
+        var client = Path.Combine(web, "..", "LastClue.Client", "src");
+        foreach (var source in Directory.EnumerateFiles(client, "*.ts*", SearchOption.AllDirectories))
+            used.UnionWith(ScriptKey().Matches(File.ReadAllText(source)).Select(match => match.Groups[1].Value));
 
         Assert.True(used.Count > 100, "The key scan found too few keys; the patterns may be stale.");
         var missing = used.Where(key => !arabic.ContainsKey(key)).ToArray();

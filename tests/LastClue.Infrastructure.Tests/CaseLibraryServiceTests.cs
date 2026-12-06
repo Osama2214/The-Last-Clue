@@ -18,7 +18,7 @@ public sealed class CaseLibraryServiceTests
         var repository = new FakeCaseRepository();
         var unitOfWork = new FakeUnitOfWork();
         var admin = new FakeAuditService();
-        var service = new CaseLibraryService(repository, unitOfWork, admin, null!, new CaseValidator(), TimeProvider.System);
+        var service = new CaseLibraryService(repository, unitOfWork, admin, null!, new CaseValidator(), new CaseConsistencyChecker(), TimeProvider.System);
 
         var result = await service.BootstrapAsync(ValidRequest(), "admin-1");
 
@@ -37,7 +37,7 @@ public sealed class CaseLibraryServiceTests
     {
         var repository = new FakeCaseRepository { LibraryEmpty = false };
         var unitOfWork = new FakeUnitOfWork();
-        var service = new CaseLibraryService(repository, unitOfWork, new FakeAuditService(), null!, new CaseValidator(), TimeProvider.System);
+        var service = new CaseLibraryService(repository, unitOfWork, new FakeAuditService(), null!, new CaseValidator(), new CaseConsistencyChecker(), TimeProvider.System);
 
         await Assert.ThrowsAsync<DuplicateException>(() =>
             service.BootstrapAsync(ValidRequest(), "admin-1"));
@@ -56,7 +56,7 @@ public sealed class CaseLibraryServiceTests
         });
         var repository = new FakeCaseRepository();
         var unitOfWork = new FakeUnitOfWork();
-        var service = new CaseLibraryService(repository, unitOfWork, new FakeAuditService(), null!, new CaseValidator(), TimeProvider.System);
+        var service = new CaseLibraryService(repository, unitOfWork, new FakeAuditService(), null!, new CaseValidator(), new CaseConsistencyChecker(), TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidationException>(() =>
             service.BootstrapAsync(request, "admin-1"));
@@ -72,7 +72,7 @@ public sealed class CaseLibraryServiceTests
         var request = ValidRequest(family => family.Variants.RemoveAt(0));
         var service = new CaseLibraryService(
             new FakeCaseRepository(), new FakeUnitOfWork(), new FakeAuditService(), null!,
-            new CaseValidator(), TimeProvider.System);
+            new CaseValidator(), new CaseConsistencyChecker(), TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidationException>(() =>
             service.BootstrapAsync(request, "admin-1"));
@@ -93,7 +93,7 @@ public sealed class CaseLibraryServiceTests
         });
         var service = new CaseLibraryService(
             new FakeCaseRepository(), new FakeUnitOfWork(), new FakeAuditService(), null!,
-            new CaseValidator(), TimeProvider.System);
+            new CaseValidator(), new CaseConsistencyChecker(), TimeProvider.System);
 
         await Assert.ThrowsAsync<ValidationException>(() =>
             service.BootstrapAsync(request, "admin-1"));
@@ -119,33 +119,41 @@ public sealed class CaseLibraryServiceTests
         return new BootstrapRequest(families);
     }
 
+    private static readonly string[] Names = ["Adam", "Basma", "Celine", "Dina", "Emad", "Fady", "Gamal", "Hoda"];
+    private static readonly string[] ArabicNames = ["آدم", "بسمة", "سيلين", "دينا", "عماد", "فادي", "جمال", "هدى"];
+    private static readonly string[] ArabicRoles = ["الحارس", "الرسام", "الطباخ", "السواق", "البواب", "الجنايني", "الكاتب", "المدرس"];
+    private static readonly string[] Roles = ["Keeper", "Painter", "Cook", "Driver", "Guard", "Gardener", "Clerk", "Tutor"];
+
     internal static string Payload(int playerCount, string language, string criminal = "criminal")
     {
+        var ar = language == "ar";
+        var names = ar ? ArabicNames : Names;
+        var roles = ar ? ArabicRoles : Roles;
         var suspectCount = CaseRules.SuspectCount(playerCount);
         var characters = Enumerable.Range(1, suspectCount)
             .Select(index => new
             {
                 key = index == 1 ? criminal : "suspect-" + index,
-                name = "Name " + index,
-                roleDescription = "Role " + index
+                name = names[index - 1] + (ar ? " حسن" : " Test"),
+                roleDescription = roles[index - 1] + (ar ? " في البيت." : " of the house.")
             })
             .ToArray();
-        var scripts = characters.ToDictionary(character => character.key, character => "Script " + character.key);
+        var scripts = characters.ToDictionary(character => character.key, character => (ar ? "دي حكايتك يا " : "Script ") + character.key);
         var payload = new
         {
             language,
             playerCount,
-            briefing = "Briefing",
+            briefing = ar ? "حاجة مهمة اختفت من البيت." : "Briefing",
             characters,
             criminalKey = criminal,
             scripts,
-            timeline = new[] { new { time = "08:00", @event = "Event" } },
-            solution = "Solution",
+            timeline = new[] { new { time = "08:00", @event = names[0] + (ar ? " بياخد الحاجة." : " takes the item.") } },
+            solution = names[0] + (ar ? " خد الحاجة." : " took the item."),
             clues = new[]
             {
-                new { key = "clue-1", round = 1, audience = "Public", body = "Body 1" },
-                new { key = "clue-2", round = 2, audience = "Detectives", body = "Body 2" },
-                new { key = "clue-3", round = 3, audience = "Public", body = "Body 3" }
+                new { key = "clue-1", round = 1, audience = "Public", body = ar ? "الباب كان مقفول." : "Body 1" },
+                new { key = "clue-2", round = 2, audience = "Detectives", body = (ar ? "شاهد شاف " : "A witness saw ") + names[0] + (ar ? " جنب الصندوق." : " near the case.") },
+                new { key = "clue-3", round = 3, audience = "Public", body = names[0] + (ar ? " كان معاه المفتاح الوحيد." : " had the only key.") }
             }
         };
 

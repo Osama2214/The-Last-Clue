@@ -11,7 +11,27 @@ namespace LastClue.Application.Settings;
 /// </summary>
 public static class SettingsValidator
 {
-    public static readonly string[] Metrics = ["completedGames", "detectiveWins", "criminalWins"];
+    /// <summary>
+    /// What an achievement can count. completedGames, detectiveWins, criminalWins and innocentWins
+    /// count games; quickCatches are wins on the detectives' side with one accusation used;
+    /// narrowEscapes are criminal wins after at least two accusations; totalPoints sums the
+    /// player's points; winStreak is the longest run of wins in a row; rolesWon counts the
+    /// different roles won with.
+    /// </summary>
+    public static readonly string[] Metrics =
+    [
+        "completedGames", "detectiveWins", "criminalWins", "innocentWins", "quickCatches",
+        "narrowEscapes", "totalPoints", "winStreak", "rolesWon",
+        "blackoutWins", "tipWins", "contradictionsFound", "abilityWins"
+    ];
+
+    /// <summary>
+    /// Metrics that were dropped. Settings saved before then may still list them: those
+    /// achievements are left out when the settings are read, and can never be earned.
+    /// </summary>
+    public static readonly string[] RetiredMetrics = ["weeklyPodium"];
+
+    public static bool IsRetired(string? metric) => RetiredMetrics.Contains(metric, StringComparer.Ordinal);
 
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
@@ -37,6 +57,11 @@ public static class SettingsValidator
 
         if (settings is null)
             throw new ValidationException("Settings must be a JSON object.");
+        if (settings.Achievements?.Any(achievement => IsRetired(achievement?.Criteria?.Metric)) == true)
+            settings = settings with
+            {
+                Achievements = settings.Achievements.Where(achievement => !IsRetired(achievement?.Criteria?.Metric)).ToArray()
+            };
 
         var errors = Validate(settings);
         if (errors.Count > 0)

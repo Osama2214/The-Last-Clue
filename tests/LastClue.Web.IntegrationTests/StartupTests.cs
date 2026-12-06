@@ -325,11 +325,13 @@ public sealed class StartupTests(StartupTestDatabase database) : IClassFixture<S
         foreach (var player in players)
         {
             var client = room.ClientByUserId[player.UserId];
-            var state = Text(await client.GetStringAsync($"/api/v1/games/{start.GameId}/state"));
+            var stateJson = await client.GetStringAsync($"/api/v1/games/{start.GameId}/state");
+            var state = Text(stateJson);
             foreach (var other in players.Where(other => other.UserId != player.UserId && other.PrivateScript.Length > 0))
                 Assert.DoesNotContain(other.PrivateScript, state, StringComparison.Ordinal);
             // The criminal may read the solution, which quotes the evidence, so look past it.
-            var withoutSolution = player.Role == GameRole.Criminal ? state.Replace(solution, "", StringComparison.Ordinal) : state;
+            // Its character names are swapped for player names, so skip the field, not the stored text.
+            var withoutSolution = player.Role == GameRole.Criminal ? Text(stateJson, skipSolution: true) : state;
             foreach (var clue in hiddenClues)
                 Assert.DoesNotContain(clue, withoutSolution, StringComparison.Ordinal);
             if (player.Role != GameRole.Criminal)
@@ -363,7 +365,7 @@ public sealed class StartupTests(StartupTestDatabase database) : IClassFixture<S
         }
 
         // JSON escapes non-ASCII text, so compare against the decoded string values.
-        static string Text(string json)
+        static string Text(string json, bool skipSolution = false)
         {
             var values = new List<string>();
             Collect(JsonDocument.Parse(json).RootElement);
@@ -374,7 +376,11 @@ public sealed class StartupTests(StartupTestDatabase database) : IClassFixture<S
                 switch (element.ValueKind)
                 {
                     case JsonValueKind.String: values.Add(element.GetString()!); break;
-                    case JsonValueKind.Object: foreach (var property in element.EnumerateObject()) Collect(property.Value); break;
+                    case JsonValueKind.Object:
+                        foreach (var property in element.EnumerateObject())
+                            if (!skipSolution || property.Name != "solution")
+                                Collect(property.Value);
+                        break;
                     case JsonValueKind.Array: foreach (var item in element.EnumerateArray()) Collect(item); break;
                 }
             }

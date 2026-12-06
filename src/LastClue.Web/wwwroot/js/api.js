@@ -22,6 +22,47 @@ function t(key, ...args) {
     return text.replace(/\{(\d+)\}/g, (match, index) => index < args.length ? String(args[index]) : match);
 }
 
+// A player's picture. The seed is the key of the picture they chose, or the random seed they got at
+// sign-up, which maps to a picture the same way the server does (LocalAvatarService).
+function avatarUrl(seed) {
+    let keys = window.__lastClueAvatars;
+    if (!keys) {
+        try {
+            keys = JSON.parse(document.getElementById("avatar-set")?.textContent || "[]");
+        } catch {
+            keys = [];
+        }
+        window.__lastClueAvatars = keys;
+    }
+    const value = String(seed || "");
+    if (keys.includes(value)) return "/img/avatars/" + value + ".webp";
+    if (!keys.length || !/^[0-9a-f]{32}$/i.test(value)) return null;
+    return "/img/avatars/" + keys[parseInt(value.slice(0, 8), 16) % keys.length] + ".webp";
+}
+
+// The same avatar markup as the _Avatar partial: initials under the picture.
+function avatarElement(name, seed, extraClass) {
+    const avatar = document.createElement("span");
+    avatar.className = "avatar" + (extraClass ? " " + extraClass : "");
+    avatar.setAttribute("aria-hidden", "true");
+    const letters = document.createElement("span");
+    letters.className = "avatar-initials";
+    const text = String(name || "").trim();
+    letters.textContent = text ? Array.from(text)[0].toUpperCase() : "?";
+    avatar.appendChild(letters);
+    const source = avatarUrl(seed);
+    if (source) {
+        const image = document.createElement("img");
+        image.src = source;
+        image.alt = "";
+        image.width = 40;
+        image.height = 40;
+        image.addEventListener("error", () => { image.hidden = true; });
+        avatar.appendChild(image);
+    }
+    return avatar;
+}
+
 // The message for an API error: the translated server message, else the translated text for its
 // error code, else the server message as sent, else the caller's fallback.
 function apiMessage(problem, fallback) {

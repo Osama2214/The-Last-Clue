@@ -42,6 +42,7 @@ public static class InfrastructureRegistration
         services.AddScoped<IOutboxWriter, OutboxWriter>();
 
         services.AddSingleton<CaseValidator>();
+        services.AddSingleton<CaseConsistencyChecker>();
         services.AddSingleton<IRandom, SecureRandom>();
         services.AddSingleton<IStateViewBuilder, StateViewBuilder>();
         services.AddSingleton<ICaseProvider>(services => new SemanticKernelGeminiProvider(
@@ -64,19 +65,24 @@ public static class InfrastructureRegistration
             services.GetRequiredService<AccusationResolutionService>());
         services.AddScoped<IAccusationOutcomeService>(services =>
             services.GetRequiredService<AccusationResolutionService>());
+        services.AddScoped<ITrialStepper>(services =>
+            services.GetRequiredService<AccusationResolutionService>());
+        services.AddScoped<ITrialService, TrialService>();
+        services.AddScoped<IInvestigationService, InvestigationService>();
+        services.AddScoped<IncidentService>();
         services.AddScoped<IFinalizationService, FinalizationService>();
         services.AddScoped<IGameCancellationService, GameCancellationService>();
         services.AddScoped<IDepartureService, DepartureService>();
         services.AddScoped<IGamePresenceService, GamePresenceService>();
         services.AddScoped<IRecoveryService, RecoveryService>();
         services.AddScoped<IAchievementService, AchievementService>();
+        services.AddScoped<Progress.XpService>();
         services.AddScoped<IResultService, ResultService>();
         services.AddScoped<LastClue.Application.Admin.IAuditService, Admin.AuditService>();
         services.AddScoped<LastClue.Application.Admin.IAdminUserService, Admin.AdminUserService>();
         services.AddScoped<LastClue.Application.Admin.IAdminGameMonitor, Admin.AdminGameMonitor>();
         services.AddScoped<LastClue.Application.Admin.IAdminSettingsService, Admin.AdminSettingsService>();
         services.AddScoped<LastClue.Application.Progress.IProfileService, Progress.ProfileService>();
-        services.AddScoped<LastClue.Application.Progress.ILeaderboardService, Progress.LeaderboardService>();
         services.AddScoped<IPhaseTimerProcessor, PhaseTimerProcessor>();
         return services;
     }

@@ -7,33 +7,76 @@
    GET /api/v1/rooms/{roomId} (member-only) and keeps it current through
    LobbyUpdated events on /hubs/game. The shell itself carries no room data. *@
 
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/lobby.css" asp-append-version="true" />
 
-<section class="lobby" data-testid="lobby"
+@* The same dark desk under a lamp as the home page. *@
+<div class="home-room" aria-hidden="true">
+    <div class="home-room__desk"></div>
+    <div class="home-room__glow"></div>
+</div>
+
+<section class="lobby dossier-page" data-testid="lobby"
          data-room-id="@Model.RoomId"
          data-user-id="@Model.CurrentUserId">
+  @* The new case as a file on the desk: the players' photos pinned inside as they arrive. *@
+  <article class="home__card dossier lobby__file">
+    <span class="lobby__sheets" aria-hidden="true"></span>
+    <img class="dossier__clip" src="~/img/binder-clip.webp" asp-append-version="true" alt="" aria-hidden="true" width="240" height="219" />
+
     <header class="lobby__header">
+        <p class="lobby__kicker">@T["Waiting for players"]</p>
         <h1 class="lobby__title">@T["Room lobby"]</h1>
-        <p class="lobby__meta">
-            <span class="lobby__meta-item">@T["Code:"]</span>
-            <code class="lobby__code" data-testid="room-code" dir="ltr">&hellip;</code>
-            <span class="lobby__language" data-testid="room-language"></span>
-            <span class="lobby__hub" data-testid="hub-state" data-state="connecting" role="status" aria-live="polite">@T["Connecting…"]</span>
-        </p>
+        <div class="lobby__meta">
+            <span class="lobby__tag">
+                <span class="lobby__tag-label">@T["Code:"]</span>
+                <code class="lobby__code" data-testid="room-code" dir="ltr">&hellip;</code>
+                <button type="button" class="lobby__copy" data-copy-code aria-label="@T["Copy code"]" title="@T["Copy code"]">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+                </button>
+                <span class="lobby__copied" data-copied role="status" aria-live="polite"></span>
+            </span>
+            <span class="lobby__pill lobby__language" data-testid="room-language"></span>
+            <span class="lobby__pill lobby__hub" data-testid="hub-state" data-state="connecting" role="status" aria-live="polite">@T["Connecting…"]</span>
+        </div>
     </header>
 
-    <p class="lobby__status" data-testid="start-status" aria-live="polite">@T["Loading the room…"]</p>
+    <div class="lobby__body">
+        <div class="lobby__count" aria-hidden="true">
+            <span class="lobby__count-label">@T["Players"]</span>
+            <span class="lobby__count-value" data-seat-count dir="ltr">0 / 8</span>
+            <span class="lobby__seats" data-seat-meter></span>
+            <span class="lobby__count-note">@T["At least 4 to start"]</span>
+        </div>
 
-    <ul class="lobby__members" data-testid="member-list" role="list" aria-label="@T["Room members"]"></ul>
+        <p class="lobby__status" data-testid="start-status" aria-live="polite">@T["Loading the room…"]</p>
 
-    <div class="lobby__actions">
-        <button type="button" class="lobby__btn" data-testid="ready-btn" aria-pressed="false" disabled>@T["Ready"]</button>
-        <button type="button" class="lobby__btn lobby__btn--danger" data-testid="leave-btn" disabled>@T["Leave"]</button>
-        <button type="button" class="lobby__btn lobby__btn--primary" data-testid="start-btn" hidden disabled>@T["Start"]</button>
+        @* The players' photos; lobby.js adds blank frames for the seats still free. *@
+        <div class="lobby__board">
+            <ul class="lobby__members" data-testid="member-list" role="list" aria-label="@T["Room members"]"></ul>
+            <div class="lobby__empty" data-empty-seats aria-hidden="true"></div>
+        </div>
+
+        <div class="lobby__actions">
+            <button type="button" class="home__btn lobby__btn lobby__btn--ready" data-testid="ready-btn" aria-pressed="false" disabled>
+                <svg class="lobby__btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>
+                <span data-label>@T["Ready"]</span>
+            </button>
+            <button type="button" class="home__btn lobby__btn lobby__btn--start home__btn--primary" data-testid="start-btn" hidden disabled>
+                <svg class="lobby__btn-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>
+                <span>@T["Start the investigation"]</span>
+            </button>
+            <button type="button" class="home__btn lobby__btn lobby__btn--leave" data-testid="leave-btn" disabled>
+                <svg class="lobby__btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg>
+                <span>@T["Leave"]</span>
+            </button>
+        </div>
+
+        <p class="lobby__notice" data-testid="lobby-notice" role="status" hidden></p>
+        <p class="lobby__error" data-testid="lobby-error" role="alert" hidden></p>
     </div>
-
-    <p class="lobby__notice" data-testid="lobby-notice" role="status" hidden></p>
-    <p class="lobby__error" data-testid="lobby-error" role="alert" hidden></p>
+  </article>
 </section>
 
 <script src="~/lib/signalr/signalr.min.js" asp-append-version="true"></script>

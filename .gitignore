@@ -441,3 +441,6 @@ coverage/
 artifacts/
 playwright-report/
 blob-report/
+
+# The React client builds its bundle into the web project
+src/LastClue.Web/wwwroot/app/

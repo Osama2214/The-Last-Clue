@@ -25,6 +25,8 @@ internal sealed class PhaseTimerProcessor(
     IEnumerable<IAccusationOutcomeService> outcomes,
     IFinalizationService finalization,
     IDepartureService departure,
+    ITrialStepper trials,
+    IncidentService incidents,
     IClock clock) : IPhaseTimerProcessor
 {
     private const int BatchSize = 100;
@@ -170,6 +172,23 @@ internal sealed class PhaseTimerProcessor(
         var machine = GameStateMachine.For(game);
         var transition = machine.Next(game, now);
 
+        // A trial in progress owns the Accusation clock: its stages end before the phase does.
+        if (game.Phase == Phase.Accusation && (transition.RoundsExhausted || transition.LeftAccusation))
+        {
+            var step = await trials.StepAsync(game, now, nextVersion, cancellationToken);
+            if (step is not null)
+            {
+                return new GameCommandChange(
+                    step.Response ?? new GameCommandResponse(200, JsonSerializer.SerializeToElement(new
+                    {
+                        advanced = false,
+                        trial = true,
+                        stateVersion = nextVersion
+                    }, JsonOptions)),
+                    step.Events);
+            }
+        }
+
         if (transition.RoundsExhausted)
         {
             // Round three Accusation ended without a catch. The criminal wins; the game is
@@ -227,6 +246,9 @@ internal sealed class PhaseTimerProcessor(
         {
             await clueRelease.ReleaseCurrentRoundAsync(game, nextVersion, now, cancellationToken);
         }
+
+        // The round's random event, if this phase is the one it waits for.
+        events.AddRange(await incidents.FireDueAsync(game, now, nextVersion, cancellationToken));
 
         return new GameCommandChange(
             new GameCommandResponse(200, JsonSerializer.SerializeToElement(new

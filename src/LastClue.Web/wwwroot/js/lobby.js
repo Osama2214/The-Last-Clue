@@ -60,12 +60,16 @@ function newIdempotencyKey() {
     });
 }
 
-function initials(name) {
-    const text = String(name || "").trim();
-    return text ? Array.from(text)[0].toUpperCase() : "?";
-}
+const MAX_SEATS = 8;
+const MIN_PLAYERS = 4;
+const emptySeats = document.querySelector("[data-empty-seats]");
+const seatCount = document.querySelector("[data-seat-count]");
+const seatMeter = document.querySelector("[data-seat-meter]");
+const pinUrl = "/img/pin-upright.webp";
 
-function renderMember(member, hostUserId) {
+// A pinned photo for each player: their picture as a print, their name on the paper, a gold
+// "ready" stamp once they are ready, and a faded print while they are away.
+function renderMember(member, hostUserId, index) {
     const item = document.createElement("li");
     item.className = "lobby-member";
     item.dataset.testid = "member";
@@ -73,14 +77,24 @@ function renderMember(member, hostUserId) {
     item.dataset.ready = member.isReady ? "true" : "false";
     item.dataset.connected = member.isConnected ? "true" : "false";
     item.dataset.host = member.userId === hostUserId ? "true" : "false";
+    item.dataset.me = member.userId === currentUserId ? "true" : "false";
+    item.style.setProperty("--tilt", [-2.5, 1.8, -1.2, 2.6, 1.4, -2.2, 2.1, -1.6][index % 8] + "deg");
 
-    const avatar = document.createElement("span");
-    avatar.className = "lobby-member__avatar";
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = initials(member.name);
+    const photo = document.createElement("span");
+    photo.className = "lobby-member__photo";
+    const pin = document.createElement("img");
+    pin.className = "lobby-member__pin";
+    pin.src = pinUrl;
+    pin.alt = "";
+    pin.setAttribute("aria-hidden", "true");
+    photo.appendChild(pin);
+    photo.appendChild(avatarElement(member.name, member.avatarSeed, "lobby-member__avatar"));
 
-    const body = document.createElement("span");
-    body.className = "lobby-member__body";
+    const stamp = document.createElement("span");
+    stamp.className = "lobby-member__stamp";
+    stamp.setAttribute("aria-hidden", "true");
+    stamp.textContent = member.isReady ? t("Ready") : t("Not ready");
+    photo.appendChild(stamp);
 
     const name = document.createElement("span");
     name.className = "lobby-member__name";
@@ -88,6 +102,7 @@ function renderMember(member, hostUserId) {
     name.textContent = member.userId === currentUserId
         ? t("{0} (you)", member.name)
         : member.name;
+    photo.appendChild(name);
 
     const badges = document.createElement("span");
     badges.className = "lobby-member__badges";
@@ -109,11 +124,37 @@ function renderMember(member, hostUserId) {
     connection.textContent = member.isConnected ? t("Connected") : t("Offline");
     badges.appendChild(connection);
 
-    body.appendChild(name);
-    body.appendChild(badges);
-    item.appendChild(avatar);
-    item.appendChild(body);
+    item.appendChild(photo);
+    item.appendChild(badges);
     return item;
+}
+
+// Blank frames for the seats still free, and the count above them.
+function renderSeats(count) {
+    if (emptySeats) {
+        const frames = [];
+        for (let seat = count; seat < MAX_SEATS; seat++) {
+            const frame = document.createElement("span");
+            frame.className = "lobby-seat" + (seat < MIN_PLAYERS ? " is-needed" : "");
+            frame.innerHTML = '<span class="lobby-seat__frame"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></span>';
+            const label = document.createElement("span");
+            label.className = "lobby-seat__label";
+            label.textContent = t("Empty seat");
+            frame.appendChild(label);
+            frames.push(frame);
+        }
+        emptySeats.replaceChildren(...frames);
+    }
+    if (seatCount) seatCount.textContent = count + " / " + MAX_SEATS;
+    if (seatMeter) {
+        const dots = [];
+        for (let seat = 0; seat < MAX_SEATS; seat++) {
+            const dot = document.createElement("span");
+            dot.className = "lobby__seat" + (seat < count ? " is-taken" : "") + (seat === MIN_PLAYERS - 1 ? " is-minimum" : "");
+            dots.push(dot);
+        }
+        seatMeter.replaceChildren(...dots);
+    }
 }
 
 function startMessage(value, isHost) {
@@ -131,7 +172,8 @@ function renderRoom(value) {
 
     if (roomCode) roomCode.textContent = room.code;
     if (roomLanguage) roomLanguage.textContent = room.language === "ar" ? t("Arabic") : t("English");
-    if (memberList) memberList.replaceChildren(...room.members.map(member => renderMember(member, room.hostUserId)));
+    if (memberList) memberList.replaceChildren(...room.members.map((member, index) => renderMember(member, room.hostUserId, index)));
+    renderSeats(room.members.length);
 
     const me = room.members.find(member => member.userId === currentUserId);
     const isHost = room.hostUserId === currentUserId;
@@ -141,7 +183,8 @@ function renderRoom(value) {
     const locked = inFlight || Boolean(pendingGameId);
     if (readyButton) {
         readyButton.disabled = locked || !me;
-        readyButton.textContent = me?.isReady ? t("Not ready") : t("Ready");
+        const label = readyButton.querySelector("[data-label]") ?? readyButton;
+        label.textContent = me?.isReady ? t("Not ready") : t("Ready");
         readyButton.setAttribute("aria-pressed", me?.isReady ? "true" : "false");
     }
     if (leaveButton) leaveButton.disabled = locked;
@@ -349,6 +392,25 @@ async function connectHub() {
         showHubState("offline");
     }
 }
+
+// Copies the room code to share it, and says so for a moment next to it.
+const copyButton = document.querySelector("[data-copy-code]");
+const copiedNote = document.querySelector("[data-copied]");
+let copiedTimer = 0;
+copyButton?.addEventListener("click", async () => {
+    const code = room?.code || roomCode?.textContent?.trim();
+    if (!code || !navigator.clipboard) return;
+    try {
+        await navigator.clipboard.writeText(code);
+    } catch {
+        return;
+    }
+    if (!copiedNote) return;
+    copiedNote.textContent = t("Copied");
+    copyButton.classList.add("is-copied");
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => { copiedNote.textContent = ""; copyButton.classList.remove("is-copied"); }, 1800);
+});
 
 readyButton?.addEventListener("click", toggleReady);
 leaveButton?.addEventListener("click", leaveRoom);
