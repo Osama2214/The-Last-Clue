@@ -18,6 +18,10 @@ public sealed class HomeController(IRoomService rooms, IUserRepository users) : 
         return View(new HomeIndexViewModel(membership, profile));
     }
 
+    public IActionResult Privacy() => View();
+
+    public IActionResult Terms() => View();
+
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

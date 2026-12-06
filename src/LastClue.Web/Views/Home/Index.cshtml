@@ -13,16 +13,24 @@
 
 @if (User.Identity?.IsAuthenticated == true)
 {
+    @* The same dark desk under a lamp as the sign-in pages. *@
+    <div class="home-room" aria-hidden="true">
+        <div class="home-room__desk"></div>
+        <div class="home-room__glow"></div>
+    </div>
     <section class="home" data-testid="home">
         <header class="home__hero">
-            <p class="kicker">@T["Case file open"]</p>
+            <p class="home__kicker">@T["Case file open"]</p>
             <h1 class="home__title">@T["The Last Clue"]</h1>
             <p class="home__tagline">@T["One of you is lying. Find out who."]</p>
             @if (Model.Profile is not null)
             {
+                @* The player's badge. *@
                 <div id="profile" class="home__player" data-testid="profile">
                     <partial name="_Avatar" model="Model.Profile" />
-                    <span dir="auto">@Model.Profile.DisplayName</span>
+                    <span class="home__player-text">
+                        <span dir="auto">@Model.Profile.DisplayName</span>
+                    </span>
                 </div>
             }
         </header>
@@ -30,24 +38,30 @@
         @if (membership is null)
         {
             <div class="home__grid">
-                <div class="home__card surface" data-testid="create-card">
-                    <h2 class="home__card-title">@T["Create a room"]</h2>
+                <div class="home__card" data-testid="create-card">
+                    <span class="home__tab" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><span dir="ltr">01</span></span>
+                    <img class="home__print" src="~/img/logo-mark.webp" alt="" aria-hidden="true" width="200" height="263" />
+                    <img class="home__clip" src="~/img/paperclip.webp" asp-append-version="true" alt="" aria-hidden="true" width="198" height="260" />
+                    <h2 class="home__card-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20c0-4 3.1-6.6 7-6.6s7 2.6 7 6.6z"/><path class="home__icon-line" d="M19 8.5v6M16 11.5h6"/></svg>@T["Create a room"]</h2>
                     <p class="home__card-text">@T["Pick the question language; you become the host."]</p>
                     <label class="home__label" for="createLanguage">@T["Language"]</label>
                     <select class="home__select" id="createLanguage" data-testid="create-language" autocomplete="off">
                         <option value="en" selected>@T["English"]</option>
                         <option value="ar">@T["Arabic"]</option>
                     </select>
-                    <button type="button" class="home__btn home__btn--primary" data-testid="create-submit">@T["Create room"]</button>
+                    <button type="button" class="home__btn home__btn--primary" data-testid="create-submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2 2.5 10.6l1.2 1.5L5 11.1V20h5.2v-5.4h3.6V20H19v-8.9l1.3 1 1.2-1.5z"/></svg><span>@T["Create room"]</span></button>
                 </div>
 
-                <div class="home__card surface" data-testid="join-card">
-                    <h2 class="home__card-title">@T["Join by code"]</h2>
+                <div class="home__card" data-testid="join-card">
+                    <span class="home__tab" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M17.5 12v3.5M20.5 12v2.5"/></svg><span dir="ltr">02</span></span>
+                    <img class="home__print" src="~/img/logo-mark.webp" alt="" aria-hidden="true" width="200" height="263" />
+                    <img class="home__clip" src="~/img/paperclip.webp" asp-append-version="true" alt="" aria-hidden="true" width="198" height="260" />
+                    <h2 class="home__card-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.5" cy="8" r="3.4"/><path d="M1.8 20c0-3.9 3-6.4 6.7-6.4s6.7 2.5 6.7 6.4z"/><circle cx="16.8" cy="8.6" r="2.7"/><path d="M15.9 13.7c3.6-.3 6.3 2 6.3 6.3h-4.6c0-2.6-.6-4.6-1.7-6.3z"/></svg>@T["Join by code"]</h2>
                     <p class="home__card-text">@T["Ask the host for the six-character room code."]</p>
                     <label class="home__label" for="joinCode">@T["Room code"]</label>
                     <input class="home__input" id="joinCode" data-testid="join-code" autocomplete="off"
                            spellcheck="false" maxlength="12" placeholder="7YK2QD" dir="ltr" />
-                    <button type="button" class="home__btn" data-testid="join-submit">@T["Join room"]</button>
+                    <button type="button" class="home__btn" data-testid="join-submit"><svg class="home__icon-stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14"/><path d="M3.5 12H14M10 8l4 4-4 4"/></svg><span>@T["Join room"]</span></button>
                 </div>
             </div>
         }
@@ -57,7 +71,7 @@
             var resumeHref = gameReady
                 ? "/games/" + membership.GameId
                 : "/rooms/" + membership.RoomId + "/lobby";
-            <div class="home__card home__card--resume surface" data-testid="resume-card">
+            <div class="home__card home__card--resume" data-testid="resume-card">
                 <span class="stamp">@T["Active case"]</span>
                 <h2 class="home__card-title">@(gameReady ? T["Game in progress"] : T["You are in a room"])</h2>
                 <p class="home__card-text">
@@ -68,17 +82,17 @@
         }
 
         <p class="home__error" data-testid="home-error" role="alert" hidden></p>
-        <div class="home__footer">
-            <button type="button" class="home__btn home__btn--ghost" data-testid="signout-btn">@T["Sign out"]</button>
-        </div>
     </section>
 
     @* Scripts render at the end of the body, so they work with any layout. *@
     <script src="~/js/api.js" asp-append-version="true"></script>
+    <script src="~/js/custom-select.js" asp-append-version="true"></script>
     <script src="~/js/home.js" asp-append-version="true"></script>
 }
 else
 {
     ViewData["FullBleed"] = true;
+    ViewData["Landing"] = true;
+    ViewData["Cursor"] = true;
     <partial name="_ReactPage" model="@("landing")" />
 }

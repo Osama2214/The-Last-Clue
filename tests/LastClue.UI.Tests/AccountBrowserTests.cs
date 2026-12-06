@@ -43,11 +43,11 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
             await page.WaitForLoadStateAsync(LoadState.Load);
 
             await page.GetByLabel("Email").FillAsync(email);
-            await page.GetByLabel("Password").FillAsync("Incorrect8");
+            await page.GetByLabel("Password", new() { Exact = true }).FillAsync("Incorrect8");
             await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
             await Expect(page.GetByText("Invalid email or password.", new() { Exact = true })).ToBeVisibleAsync();
 
-            await page.GetByLabel("Password").FillAsync(BrowserApplication.Password);
+            await page.GetByLabel("Password", new() { Exact = true }).FillAsync(BrowserApplication.Password);
             await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
             await Expect(page.GetByText("Test Investigator", new() { Exact = true })).ToBeVisibleAsync();
             await Expect(page.Locator(".avatar-initials")).ToHaveTextAsync("TI");
@@ -57,7 +57,7 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
 
             await page.GetByRole(AriaRole.Navigation, new() { Name = "Main navigation" })
                 .GetByRole(AriaRole.Button, new() { Name = "Sign out" }).ClickAsync();
-            await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Sign in" })).ToHaveAttributeAsync("href", "/Account/Login");
+            await Expect(page.GetByRole(AriaRole.Navigation, new() { Name = "Main navigation" }).GetByRole(AriaRole.Link, new() { Name = "Sign in" })).ToHaveAttributeAsync("href", "/Account/Login");
             await Expect(page.GetByRole(AriaRole.Link, new() { Name = "Enter the investigation" })).ToHaveAttributeAsync("href", "/Account/Register");
         }
         finally
@@ -79,16 +79,16 @@ public sealed class AccountBrowserTests : IClassFixture<BrowserApplication>
 
             await Expect(page.Locator("html")).ToHaveAttributeAsync("dir", "rtl");
             await Expect(page.Locator("html")).ToHaveAttributeAsync("lang", "ar");
-            await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "تسجيل الدخول" })).ToBeVisibleAsync();
+            await Expect(page.GetByRole(AriaRole.Heading, new() { Name = "سجّل دخول" })).ToBeVisibleAsync();
 
             // The server message is English; the page script shows the Arabic translation.
-            await page.GetByLabel("البريد الإلكتروني").FillAsync("admin@example.test");
-            await page.GetByLabel("كلمة المرور").FillAsync("Incorrect8");
-            await page.GetByRole(AriaRole.Button, new() { Name = "تسجيل الدخول" }).ClickAsync();
-            await Expect(page.GetByText("البريد الإلكتروني أو كلمة المرور غير صحيحة.", new() { Exact = true })).ToBeVisibleAsync();
+            await page.GetByLabel("الإيميل").FillAsync("admin@example.test");
+            await page.GetByLabel("الباسورد", new() { Exact = true }).FillAsync("Incorrect8");
+            await page.GetByRole(AriaRole.Button, new() { Name = "سجّل دخول" }).ClickAsync();
+            await Expect(page.GetByText("الإيميل أو الباسورد غلط.", new() { Exact = true })).ToBeVisibleAsync();
 
-            await page.GetByLabel("كلمة المرور").FillAsync(BrowserApplication.Password);
-            await page.GetByRole(AriaRole.Button, new() { Name = "تسجيل الدخول" }).ClickAsync();
+            await page.GetByLabel("الباسورد", new() { Exact = true }).FillAsync(BrowserApplication.Password);
+            await page.GetByRole(AriaRole.Button, new() { Name = "سجّل دخول" }).ClickAsync();
             await Expect(page.GetByTestId("nav-profile")).ToHaveTextAsync("الملف الشخصي");
             Assert.True(await page.EvaluateAsync<bool>("document.documentElement.scrollWidth <= innerWidth"));
 

@@ -81,8 +81,11 @@ public sealed class AccessibilityBrowserTests : IClassFixture<BrowserApplication
         var detective = await _driver.RefreshAsync(players[detectiveIndex].Page, gameId);
         await Expect(detective.Locator("[data-testid='game-announcer']")).ToHaveTextAsync("Round 1: Questioning",
             new() { Timeout = ExpectTimeoutMs });
-        await TabToAsync(detective, "[data-testid='question-target']");
+        // The suspect picker is the site's own list: its button takes the focus, the arrow opens
+        // the list and Enter picks the highlighted suspect.
+        await TabToAsync(detective, "#question-target-button");
         await detective.Keyboard.PressAsync("ArrowDown");
+        await detective.Keyboard.PressAsync("Enter");
         Assert.NotEqual("", await detective.Locator("[data-testid='question-target']").InputValueAsync());
         await TabToAsync(detective, "[data-testid='question-text']");
         await detective.Keyboard.TypeAsync("Where were you at nine?");
@@ -95,9 +98,16 @@ public sealed class AccessibilityBrowserTests : IClassFixture<BrowserApplication
         await _driver.SetPhaseAsync(gameId, Phase.Accusation);
         detective = await _driver.RefreshAsync(detective, gameId);
         var criminalId = await _driver.CriminalIdAsync(gameId);
-        await TabToAsync(detective, "[data-testid='vote-target']");
+        await TabToAsync(detective, "#vote-target-button");
         for (var step = 0; step < 8 && await detective.Locator("[data-testid='vote-target']").InputValueAsync() != criminalId; step++)
+        {
+            // Open the list (it highlights the current choice), move one down once a choice exists, pick.
+            var chosen = await detective.Locator("[data-testid='vote-target']").InputValueAsync() != "";
             await detective.Keyboard.PressAsync("ArrowDown");
+            if (chosen)
+                await detective.Keyboard.PressAsync("ArrowDown");
+            await detective.Keyboard.PressAsync("Enter");
+        }
         Assert.Equal(criminalId, await detective.Locator("[data-testid='vote-target']").InputValueAsync());
         await TabToAsync(detective, "[data-testid='vote-submit']");
         await detective.Keyboard.PressAsync("Enter");
@@ -161,7 +171,7 @@ public sealed class AccessibilityBrowserTests : IClassFixture<BrowserApplication
         await _driver.WaitForStatusAsync(gameId, GameStatus.Completed);
 
         var after = await detective.Context.NewPageAsync();
-        foreach (var path in new[] { "/games/" + gameId + "/result", "/profile", "/leaderboard" })
+        foreach (var path in new[] { "/games/" + gameId + "/result", "/profile" })
         {
             await after.GotoAsync(BaseUrl + path);
             violations.AddRange(await ScanAsync(after, path));
@@ -185,7 +195,7 @@ public sealed class AccessibilityBrowserTests : IClassFixture<BrowserApplication
     // Presses Tab until the element is focused and checks that the focus is visible.
     private static async Task TabToAsync(IPage page, string selector)
     {
-        for (var press = 0; press < 60; press++)
+        for (var press = 0; press < 150; press++)
         {
             if (await page.EvaluateAsync<bool>("selector => document.activeElement?.matches(selector) ?? false", selector))
             {

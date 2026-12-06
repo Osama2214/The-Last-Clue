@@ -1,5 +1,6 @@
 @using Microsoft.AspNetCore.Antiforgery
 @inject IAntiforgery Antiforgery
+@inject LastClue.Web.Avatars.IAvatarService Avatars
 @{
     var language = SiteLanguages.Current;
     var otherLanguage = language == SiteLanguages.Arabic ? SiteLanguages.English : SiteLanguages.Arabic;
@@ -13,7 +14,9 @@
     <meta charset="utf-8" />
     <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f1218" />
+    <meta name="theme-color" content="#0b0907" />
+    <link rel="icon" href="~/favicon.ico" asp-append-version="true" sizes="any" />
+    <link rel="apple-touch-icon" href="~/img/icon-180.png" />
     <title>@ViewData["Title"] - @T["The Last Clue"]</title>
     @if (SiteLanguages.IsRightToLeft)
     {
@@ -25,19 +28,26 @@
     }
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <script type="application/json" id="site-text">@Json.Serialize(SiteLanguages.ClientText(T))</script>
+    <script type="application/json" id="avatar-set">@Json.Serialize(Avatars.Keys)</script>
 </head>
 <body>
-    <header class="site-header@(fullBleed ? " site-header--flush" : null)">
+    <header class="site-header@(fullBleed ? " site-header--flush" : null)@(ViewData["Landing"] is true ? " site-header--overlay" : null)" data-site-header>
         <nav class="container site-nav" aria-label="@T["Main navigation"]">
             <a class="site-brand" asp-controller="Home" asp-action="Index">
-                <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15 15l6 6" stroke="#e0574d" stroke-width="3" stroke-linecap="round"/></svg>
-                <span>@T["The Last Clue"]</span>
+                <img src="~/img/logo.webp" asp-append-version="true" width="126" height="42" alt="@T["The Last Clue"]" />
             </a>
-            <a class="site-nav__link" asp-controller="Home" asp-action="Index">@T["Home"]</a>
+            @if (ViewData["Landing"] is true)
+            {
+                <a class="site-nav__link site-nav__link--landing" href="#how-to-play">@T["How to play"]</a>
+                <a class="site-nav__link site-nav__link--landing" href="#features">@T["Features"]</a>
+            }
+            else
+            {
+                <a class="site-nav__link" asp-controller="Home" asp-action="Index">@T["Home"]</a>
+            }
             @if (User.Identity?.IsAuthenticated == true)
             {
                 <a class="site-nav__link" href="/profile" data-testid="nav-profile">@T["Profile"]</a>
-                <a class="site-nav__link" href="/leaderboard" data-testid="nav-leaderboard">@T["Leaderboard"]</a>
                 @if (User.IsInRole("Admin"))
                 {
                     <a class="site-nav__link" href="/admin" data-testid="nav-admin">@T["Admin"]</a>
@@ -53,6 +63,11 @@
                 <a class="btn btn-outline-primary btn-sm btn-pill" data-testid="language-switch"
                    href="/language/@otherLanguage?returnUrl=@Uri.EscapeDataString(returnUrl)"
                    lang="@otherLanguage" hreflang="@otherLanguage">@(otherLanguage == SiteLanguages.Arabic ? "العربية" : "English")</a>
+                @if (User.Identity?.IsAuthenticated != true && ViewData["Landing"] is true)
+                {
+                    <a class="btn btn-outline-secondary btn-sm" href="/Account/Login">@T["Sign in"]</a>
+                    <a class="btn btn-play btn-sm" href="/Account/Register">@T["Play now"]<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+                }
             </div>
         </nav>
     </header>
@@ -60,10 +75,65 @@
         <p class="field-error" role="alert" data-global-error hidden></p>
         @RenderBody()
     </main>
-    <footer class="site-footer@(fullBleed ? " site-footer--flush" : null)"><div class="container">@T["The Last Clue Project Team"]</div></footer>
+    <footer class="site-footer@(fullBleed ? " site-footer--flush" : null)">
+        <div class="container site-footer__inner">
+            <div class="site-footer__brand">
+                <a href="/" aria-label="@T["The Last Clue"]"><img src="~/img/logo.webp" asp-append-version="true" width="96" height="32" alt="" /></a>            </div>
+            <div class="site-footer__meta">
+                <p class="site-footer__copy">&copy; <span dir="ltr">2026</span> @T["The Last Clue"]. @T["All rights reserved."]</p>
+                <nav class="site-footer__links" aria-label="@T["Legal"]">
+                    <a href="/Home/Privacy">@T["Privacy Policy"]</a>
+                    <a href="/Home/Terms">@T["Terms of Service"]</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/api.js" asp-append-version="true"></script>
     <script src="~/js/auth.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
+    @if (ViewData["Cursor"] is true)
+    {
+        <script src="~/js/cursor.js" asp-append-version="true"></script>
+    }
+    @* Pages whose header lies on the backdrop give it a solid bar once the page scrolls under it. *@
+    <script>
+        (() => {
+            const header = document.querySelector("[data-site-header]");
+            if (!header) return;
+            let frame = 0;
+            const update = () => {
+                frame = 0;
+                header.classList.toggle("is-scrolled", window.scrollY > 24);
+            };
+            update();
+            window.addEventListener("scroll", () => { frame ||= requestAnimationFrame(update); }, { passive: true });
+        })();
+    </script>
+    @if (ViewData["Landing"] is true)
+    {
+        <script>
+            (() => {
+                // Light the header link of the section in view. The sections mount later (React), so wait for them.
+                const links = [...document.querySelectorAll(".site-nav__link--landing")];
+                const watch = () => {
+                    const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+                    if (sections.length < links.length) return false;
+                    const seen = new Map();
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach((entry) => seen.set(entry.target, entry.isIntersecting));
+                        const current = sections.find((section) => seen.get(section));
+                        links.forEach((link) => link.classList.toggle("is-active", current !== undefined && link.getAttribute("href") === "#" + current.id));
+                    }, { rootMargin: "-45% 0px -45% 0px" });
+                    sections.forEach((section) => observer.observe(section));
+                    return true;
+                };
+                if (!watch()) {
+                    const wait = new MutationObserver(() => { if (watch()) wait.disconnect(); });
+                    wait.observe(document.body, { childList: true, subtree: true });
+                }
+            })();
+        </script>
+    }
 </body>
 </html>

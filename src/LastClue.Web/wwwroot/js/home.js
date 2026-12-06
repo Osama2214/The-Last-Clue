@@ -59,3 +59,6 @@ document.querySelector("[data-testid='signout-btn']")?.addEventListener("click",
         button.disabled = false;
     }
 });
+
+// The language picker's list is drawn by the page (custom-select.js), so it matches the case folders.
+for (const select of document.querySelectorAll("select.home__select")) customSelect(select);

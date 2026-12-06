@@ -1,26 +1,51 @@
-@{ ViewData["Title"] = T["Create an account"]; }
-<section class="account-panel surface">
-    <h1>@T["Create an account"]</h1>
-    <p class="account-panel__lead">@T["Join the investigation."]</p>
-    <form data-auth-form="register" method="post">
-        <p class="field-error" role="alert" data-form-error hidden></p>
-        <div class="mb-3">
-            <label for="displayName" class="form-label">@T["Display name"]</label>
-            <input id="displayName" name="displayName" autocomplete="nickname" maxlength="80" required class="form-control" dir="auto" aria-describedby="display-name-error" />
-            <span id="display-name-error" class="field-error" data-field-error="displayName"></span>
-        </div>
-        <div class="mb-3">
-            <label for="email" class="form-label">@T["Email"]</label>
-            <input id="email" name="email" type="email" autocomplete="username" maxlength="256" required class="form-control" dir="ltr" aria-describedby="email-error" />
-            <span id="email-error" class="field-error" data-field-error="email"></span>
-        </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">@T["Password"]</label>
-            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required class="form-control" dir="ltr" aria-describedby="password-help password-error" />
-            <div id="password-help" class="form-text">@T["Use at least 8 characters and include a digit."]</div>
-            <span id="password-error" class="field-error" data-field-error="password"></span>
-        </div>
-        <button class="btn btn-primary" type="submit">@T["Create account"]</button>
-    </form>
-    <p class="account-panel__switch"><a asp-action="Login">@T["Already have an account? Sign in"]</a></p>
-</section>
+@{
+    ViewData["Title"] = T["Create an account"];
+    ViewData["Cursor"] = true;
+}
+<link rel="preload" as="image" href="~/img/desk.webp" fetchpriority="high" />
+<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+
+<div class="account-room" aria-hidden="true">
+    <div class="account-room__desk"></div>
+    <div class="account-room__glow"></div>
+    <div class="account-room__grain"></div>
+</div>
+<div class="account">
+    <div class="account__scene"><partial name="_Lineup" /></div>
+    <section class="account-panel">
+        <img class="account-panel__mark" src="~/img/logo-mark.webp" asp-append-version="true" width="56" height="64" alt="" />
+        <h1>@T["Create an account"]</h1>
+        <p class="account-panel__lead">@T["Join the investigation."]</p>
+        <form data-auth-form="register" method="post" novalidate>
+            <div class="mb-3">
+                <label for="displayName" class="form-label">@T["Display name"]</label>
+                <input id="displayName" name="displayName" autocomplete="nickname" maxlength="80" required class="form-control" dir="auto" aria-describedby="display-name-error"
+                       data-missing="@T["Enter a display name."]" />
+                <span id="display-name-error" class="field-error" data-field-error="displayName"></span>
+            </div>
+            <div class="mb-3">
+                <label for="email" class="form-label">@T["Email"]</label>
+                <input id="email" name="email" type="email" autocomplete="username" maxlength="256" required class="form-control" dir="ltr" aria-describedby="email-error"
+                       data-missing="@T["Enter your email address."]" data-invalid="@T["Enter a valid email address."]" data-suggest="@T["Psst… did you mean {0}?"]" data-suggest-yes="@T["Yes, fix it"]" data-suggest-close="@T["Close"]" />
+                <span id="email-error" class="field-error" data-field-error="email"></span>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">@T["Password"]</label>
+                <div class="password-field">
+                    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required class="form-control" dir="ltr" aria-describedby="password-help password-error"
+                           data-missing="@T["Enter your password."]" data-short="@T["Use at least 8 characters and include a digit."]" />
+                    <partial name="_PasswordToggle" />
+                </div>
+                <div id="password-help" class="form-text">@T["Use at least 8 characters and include a digit."]</div>
+                <span id="password-error" class="field-error" data-field-error="password"></span>
+            </div>
+            <p class="field-error account-panel__form-error" role="alert" data-form-error hidden></p>
+            <button class="btn btn-primary" type="submit" data-busy-text="@T["Creating account..."]">@T["Create account"]</button>
+        </form>
+        <p class="account-panel__switch"><a asp-action="Login">@T["Already have an account? Sign in"]</a></p>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/account.js" asp-append-version="true"></script>
+}

@@ -14,39 +14,10 @@ export const Fingerprint = ({ className }: { className?: string }) => (
   </svg>
 );
 
-export const ArrowUpRight = () => (
-  <svg className="landing-btn__arrow" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M7 17L17 7M8 7h9v9" />
-  </svg>
-);
-
 export const Lock = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <rect x="5" y="11" width="14" height="10" rx="2" />
     <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-  </svg>
-);
-
-export const People = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="9" cy="8" r="4" />
-    <path d="M2 21a7 7 0 0 1 14 0" />
-    <path d="M16 4a4 4 0 0 1 0 8" />
-    <path d="M22 21a7 7 0 0 0-4-6.3" />
-  </svg>
-);
-
-export const Clock = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7v5l3 2" />
-  </svg>
-);
-
-export const Eye = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" />
-    <circle cx="12" cy="12" r="3" />
   </svg>
 );
 
@@ -64,16 +35,9 @@ export const Target = () => (
   </svg>
 );
 
-export const Sparkle = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-    <path d="M19 17v4M17 19h4" />
+export const Play = ({ className }: { className?: string }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M7 4.5v15l12-7.5z" />
   </svg>
 );
 
-export const Magnifier = () => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <circle cx="10" cy="10" r="6.5" />
-    <path d="M15 15l6 6" />
-  </svg>
-);

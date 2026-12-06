@@ -1,0 +1,217 @@
+@* The suspects' line-up beside the sign-in and register forms. They watch what the visitor types,
+   look away from passwords, and react to the result (account.js sets data-mood on the svg).
+   Each face gets drawn eyes that follow the pointer. *@
+@using System.Globalization
+@{
+    // SVG numbers are always written with a dot, whatever the page language.
+    static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    // The hooded one's eyes: two glowing points in the dark of the hood, with a pupil that looks around.
+    void Eye(double x, double y, double tilt, string extra = "")
+    {
+        // Slanted almond, inner corner low: the hooded one glares.
+        var a = tilt * Math.PI / 180;
+        string P(double dx, double dy) => $"{N(x + dx * Math.Cos(a) - dy * Math.Sin(a))} {N(y + dx * Math.Sin(a) + dy * Math.Cos(a))}";
+        var almond = $"M{P(-2.9, 0.2)} Q{P(-0.6, -2.5)} {P(2.9, -0.2)} Q{P(0.4, 2.0)} {P(-2.9, 0.2)}Z";
+        <g class="eye @extra">
+            <path class="eye__white" d="@almond" />
+            <ellipse class="eye__pupil" cx="@N(x)" cy="@N(y)" rx="0.75" ry="0.95" />
+            <path class="eye__shut" d="M@(P(-2.9, 0.2)) Q@(P(0, 1.6)) @(P(2.9, -0.2))" />
+        </g>
+    }
+
+    // An eye painted into one of the faces: an almond-shaped white, a lid in the face's own skin
+    // that covers its top (lid = how much of it), the shade of the lid and the hat, and an iris that
+    // looks around inside it (CSS moves .eye__look). tilt turns the eye about its middle; the left
+    // and right eye get opposite tilts, so a positive tilt lowers the inner corners into a frown.
+    var eyeCount = 0;
+    void LitEye(double x, double y, double rx, double ry, double tilt, double lid, string extra = "")
+    {
+        var clip = $"lineup-eye-{++eyeCount}";
+        var almond = $"M{N(x - rx)} {N(y)} Q{N(x)} {N(y - ry * 2)} {N(x + rx)} {N(y)} Q{N(x)} {N(y + ry * 1.7)} {N(x - rx)} {N(y)}Z";
+        var lidY = y - ry + 2 * ry * lid;
+        @* The socket's shadow and the brow stay put when the eye blinks or shuts. *@
+        <g class="eye__frame" style="rotate: @(N(tilt))deg">
+            <ellipse class="eye__socket" cx="@N(x)" cy="@N(y - ry * 0.1)" rx="@N(rx * 1.55)" ry="@N(ry * 1.5)" />
+            <path class="eye__brow" d="M@(N(x - rx * 1.3)) @N(y - ry * 1.3) Q@(N(x)) @(N(y - ry * 2.6)) @(N(x + rx * 1.3)) @N(y - ry * 1.5)" />
+        </g>
+        <g class="eye eye--lit @extra" style="rotate: @(N(tilt))deg">
+            <clipPath id="@clip"><path d="@almond" /></clipPath>
+            <g class="eye__open">
+                <path class="eye__white" d="@almond" />
+                <g clip-path="url(#@clip)">
+                    <g class="eye__look">
+                        <circle class="eye__iris" cx="@N(x)" cy="@N(y)" r="@N(ry * 0.82)" />
+                        <circle class="eye__pupil" cx="@N(x)" cy="@N(y)" r="@N(ry * 0.38)" />
+                        <circle class="eye__glint" cx="@N(x - ry * 0.28)" cy="@N(y - ry * 0.3)" r="@N(ry * 0.16)" />
+                    </g>
+                    <path class="eye__shade" d="@almond" fill="url(#lineup-eye-shade)" />
+                    <ellipse class="eye__lid-skin" cx="@N(x)" cy="@N(lidY - ry * 1.3)" rx="@N(rx * 1.6)" ry="@N(ry * 1.3)" />
+                </g>
+                <path class="eye__lid" d="M@(N(x - rx * 1.05)) @N(y + ry * 0.05) Q@(N(x)) @(N(y - ry * 2.05)) @(N(x + rx * 1.05)) @N(y + ry * 0.05)" />
+                <path class="eye__under" d="M@(N(x - rx * 0.85)) @N(y + ry * 0.55) Q@(N(x)) @(N(y + ry * 1.75)) @(N(x + rx * 0.85)) @N(y + ry * 0.55)" />
+            </g>
+            <path class="eye__shut" d="M@(N(x - rx)) @N(y) Q@(N(x)) @(N(y + ry * 0.9)) @(N(x + rx)) @N(y)" />
+        </g>
+    }
+
+    // A suspect's two poses, with their shadows on the wall and the floor; the shadow moves away from the lamp as
+    // it swings. The figures themselves keep their painted light.
+    void Body(int n, double x, double y, double w, double h, double cx, double cy, double cw, double ch)
+    {
+        var mid = x + w / 2;
+        var pose = $"/img/lineup/suspect-{n}.webp";
+        var caught = $"/img/lineup/suspect-{n}-caught.webp";
+        @* The shadows come ready blurred (a pose's -shadow image has 9 units of margin all round). *@
+        <image class="suspect__wall" href="/img/lineup/suspect-@(n)-shadow.webp" x="@N(x - 9)" y="@N(y - 9)" width="@N(w + 18)" height="@N(h + 18)" preserveAspectRatio="none" />
+        <image class="suspect__wall suspect__wall--caught" href="/img/lineup/suspect-@(n)-caught-shadow.webp" x="@N(cx - 9)" y="@N(cy - 9)" width="@N(cw + 18)" height="@N(ch + 18)" preserveAspectRatio="none" />
+        <ellipse class="suspect__floor" cx="@N(mid)" cy="485.5" rx="@N(w * 0.5)" ry="7" fill="url(#lineup-floor-shadow)" />
+        <image class="suspect__pose" href="@pose" x="@N(x)" y="@N(y)" width="@N(w)" height="@N(h)" />
+        <image class="suspect__pose suspect__pose--caught" href="@caught" x="@N(cx)" y="@N(cy)" width="@N(cw)" height="@N(ch)" />
+    }
+
+    // The suspect's number: a worn plaque pinned to the chest, a little crooked.
+    void Card(double x, double y, string number, double tilt)
+    {
+        <g class="suspect__card" style="rotate: @(N(tilt))deg; transform-origin: @(N(x))px @(N(y))px">
+            <image href="/img/lineup/card-@(number).webp" x="@N(x - 12)" y="@N(y)" width="24" height="11.46" />
+            <circle class="suspect__card-pin" cx="@N(x)" cy="@N(y + 0.9)" r="0.9" />
+        </g>
+    }
+}
+<svg class="lineup" data-lineup data-mood="idle" data-clue-count="@T["Clue {0} of {1}"]" data-culprit="3" data-accuse="@T["Accuse a suspect"]" data-accuse-pick="@T["Bring the gavel down on the culprit · Esc to cancel"]" data-guilty="@T["Guilty"]" data-innocent="@T["Innocent"]" data-closed="@T["Case closed"]" viewBox="0 0 459 502" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
+    <defs>
+        <linearGradient id="lineup-eye-shade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#1a0f07" stop-opacity="0.85" />
+            <stop offset="0.55" stop-color="#1a0f07" stop-opacity="0.15" />
+            <stop offset="1" stop-color="#1a0f07" stop-opacity="0.3" />
+        </linearGradient>
+        @* Soft shapes are drawn with gradients rather than blur filters, which are redrawn every frame. *@
+        <radialGradient id="lineup-floor-shadow">
+            <stop offset="0" stop-color="#000" stop-opacity="1" />
+            <stop offset="0.6" stop-color="#000" stop-opacity="0.85" />
+            <stop offset="1" stop-color="#000" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="lineup-bulb">
+            <stop offset="0" stop-color="rgb(255,214,150)" stop-opacity="1" />
+            <stop offset="0.45" stop-color="rgb(255,200,120)" stop-opacity="0.55" />
+            <stop offset="1" stop-color="rgb(255,200,120)" stop-opacity="0" />
+        </radialGradient>
+        @* The dark of the room, with a soft lit oval where the lamp points (x 222, y 300). *@
+        <radialGradient id="lineup-dark" gradientUnits="userSpaceOnUse" cx="222" cy="300" r="380" gradientTransform="matrix(0.6316 0 0 1 81.79 0)">
+            <stop offset="0" stop-color="#040201" stop-opacity="0" />
+            <stop offset="0.25" stop-color="#040201" stop-opacity="0" />
+            <stop offset="0.45" stop-color="#040201" stop-opacity="0.25" />
+            <stop offset="0.62" stop-color="#040201" stop-opacity="0.5" />
+            <stop offset="0.8" stop-color="#040201" stop-opacity="0.82" />
+            <stop offset="1" stop-color="#040201" stop-opacity="1" />
+        </radialGradient>
+        <radialGradient id="lineup-iris" cx="0.5" cy="0.55" r="0.6">
+            <stop offset="0" stop-color="#fff3b0" />
+            <stop offset="0.45" stop-color="#ffc63d" />
+            <stop offset="1" stop-color="#c06a10" />
+        </radialGradient>
+        <radialGradient id="lineup-glow">
+            <stop offset="0" stop-color="rgb(255,206,140)" stop-opacity="0.9" />
+            <stop offset="0.5" stop-color="rgb(255,190,110)" stop-opacity="0.3" />
+            <stop offset="1" stop-color="rgb(255,190,110)" stop-opacity="0" />
+        </radialGradient>
+        @* What only the magnifying glass shows: one clue on each suspect. *@
+        <g id="lineup-clues">
+            <g class="clue" data-clue="1" data-x="116" data-y="344" data-name="@T["A train ticket punched at 11:40 pm — he was out of town at midnight"]">
+                <g style="rotate: -24deg; transform-origin: 116px 344px">
+                    <path d="M111.5 342 h8.5 v4.6 h-8.5 l0.7 -0.8 -0.7 -0.7 0.7 -0.8 -0.7 -0.8 0.7 -0.8z" fill="#d9c69a" stroke="#6b5532" stroke-width="0.2" />
+                    <line x1="113.6" y1="342.6" x2="113.6" y2="346" stroke="#6b5532" stroke-width="0.15" stroke-dasharray="0.3 0.3" />
+                    <rect x="114.4" y="342.9" width="4.6" height="0.55" fill="#8a2a1a" />
+                    <rect x="114.4" y="344.1" width="3.4" height="0.35" fill="#4a3a22" />
+                    <rect x="114.4" y="344.9" width="4" height="0.35" fill="#4a3a22" />
+                </g>
+            </g>
+            <g class="clue" data-clue="2" data-x="211" data-y="351" data-name="@T["Fresh ink on his cuff — he really was writing all night"]">
+                <path d="M208.6 349.6 q1.4 -1.3 2.9 -0.4 q1.6 -0.6 2 0.9 q0.9 1.3 -0.6 2 q-0.8 1.4 -2.4 0.6 q-1.7 0.5 -2 -0.9 q-1.1 -0.9 0.1 -2.2z" fill="#14244e" opacity="0.88" />
+                <circle cx="214.6" cy="353.4" r="0.45" fill="#14244e" opacity="0.85" />
+                <circle cx="207.6" cy="352.6" r="0.3" fill="#14244e" opacity="0.8" />
+                <circle cx="210.2" cy="349.4" r="0.5" fill="#3a5aa8" opacity="0.5" />
+            </g>
+            <g class="clue" data-clue="3" data-x="303" data-y="350" data-name="@T["A small brass key — it opens the stolen safe!"]">
+                <g style="rotate: 62deg; transform-origin: 303px 350px" fill="#c9a04a" stroke="#5a3d12" stroke-width="0.2">
+                    <circle cx="300.4" cy="350" r="1.5" fill="none" stroke="#c9a04a" stroke-width="0.7" />
+                    <rect x="301.8" y="349.65" width="4.6" height="0.7" />
+                    <rect x="304.6" y="350.3" width="0.6" height="1" />
+                    <rect x="305.8" y="350.3" width="0.6" height="0.7" />
+                </g>
+            </g>
+            <g class="clue" data-clue="4" data-x="371" data-y="398" data-name="@T["A red thread from the cloak — nothing like it at the scene"]">
+                <path d="M368.5 392.5 q2.6 2 0.8 4.2 q-1.6 2 1 3.6 q2.4 1.4 0.6 4" fill="none" stroke="#b3241a" stroke-width="0.45" stroke-linecap="round" />
+                <path d="M368.5 392.5 q1.4 -0.5 2.4 0.4" fill="none" stroke="#b3241a" stroke-width="0.35" stroke-linecap="round" />
+            </g>
+        </g>
+    </defs>
+
+    @* The wall runs on past the frame on every side, so the scene fills any shape of box. *@
+    <image id="lineup-wall" class="lineup__wall" href="/img/lineup/wall.webp" x="-714.79" y="-454.87" width="1975.35" height="1021.61" preserveAspectRatio="none" />
+    <rect class="lineup__dark" x="-700" y="-455" width="1976" height="1022" fill="url(#lineup-dark)" />
+
+    @* The lamp hangs from the ceiling and swings; its beam, the dark of the room, the pool on the
+       floor and the suspects' shadows follow it (account.js moves them; CSS does it from --swing without script). *@
+    <ellipse class="lamp__pool" cx="222" cy="478" rx="165" ry="26" fill="url(#lineup-glow)" />
+    <g class="lineup__lamp" data-lamp>
+        <image class="lamp__beam" href="/img/lineup/beam.webp" x="-101" y="80" width="646" height="495" preserveAspectRatio="none" />
+        @* The painted lamp's twisted cord, carried on up to the ceiling. *@
+        <line class="lamp__cord" x1="222" y1="-455" x2="222" y2="-81" />
+        <line class="lamp__cord-twist" x1="222" y1="-455" x2="222" y2="-81" />
+        <image class="lamp__fixture" href="/img/lineup/lamp.webp" x="188.33" y="-85.77" width="67.34" height="195.94" />
+        <ellipse class="lamp__bulb" cx="222" cy="98" rx="11" ry="10.5" fill="url(#lineup-bulb)" />
+    </g>
+
+    <g id="lineup-cast" class="lineup__cast">
+        @* 1 — the man in the fedora *@
+        <g class="suspect suspect--1" data-act data-protest="@T["Me? I was on the 11:40 train. Do your homework, detective."]" data-lines="@T["Spent the night at the station. Ask the desk sergeant… if he's awake."]|@T["That light's in my eyes. Is this an interrogation or a photo shoot?"]|@T["A trench coat in summer makes me odd, detective. Not guilty."]|@T["Got evidence? No? Then we're done talking."]|@T["…Fine. I was there. But it wasn't me. I swear on my hat."]" style="--i: 0; --cx: 93.9">
+            @{ Body(1, 48.36, 205.4, 91.08, 280.6, 46.16, 205.4, 94.01, 280.09); }
+            <g class="suspect__face suspect__face--lit">
+                @{ LitEye(87.78, 228.9, 1.85, 1.0, 4, 0.24); LitEye(97.25, 228.9, 1.85, 1.0, -4, 0.24, "eye--b"); }
+            </g>
+            @{ Card(94.3, 272, "01", -3); }
+        </g>
+
+        @* 2 — the tall one in round glasses *@
+        <g class="suspect suspect--2" data-act data-protest="@T["I-I was writing all night! Look at my sleeve!"]" data-lines="@T["M-me? I was at the library! Reading… a book. About… books."]|@T["I'm not sweating from fear. My glasses are sweating."]|@T["The librarian can vouch for me! She left at nine, but… she believes in me."]|@T["I returned a book two days late once. I still can't sleep over it."]|@T["Please, move the light… I'll confess to anything, even what I didn't do!"]" style="--i: 1; --cx: 183.2">
+            @{ Body(2, 142.59, 186, 81.22, 300, 132.15, 186.3, 102.4, 299.73); }
+            <g class="suspect__face suspect__face--lit">
+                @{ LitEye(177.43, 210.94, 1.95, 1.05, -2, 0.15); LitEye(188.43, 210.94, 1.95, 1.05, 2, 0.15, "eye--b"); }
+            </g>
+            <path class="suspect__sweat" d="M199 200 Q202 205.5 199 208 Q196 205.5 199 200 Z" />
+            @{ Card(182.5, 262, "02", 2.5); }
+        </g>
+
+        @* 3 — the short, stout one in the bowler *@
+        <g class="suspect suspect--3" data-act data-protest="@T["That's… that's my house key! …All right, it isn't."]" data-lines="@T["I'm a respectable businessman, sir! Ask anyone at the market."]|@T["My shop was closed that night. A coincidence… lots of those lately."]|@T["A cigar, detective? A gift. Not a bribe. A gift!"]|@T["I was having dinner. A big one. Look at me, I'm the evidence."]|@T["All right, all right! I saw someone in a hood… with glowing eyes!"]" style="--i: 2; --cx: 285.6">
+            @{ Body(3, 227.26, 236.8, 116.68, 249.2, 223.35, 237.24, 124.83, 249.09); }
+            <g class="suspect__face suspect__face--lit">
+                @{ LitEye(280.1, 261.6, 2.4, 1.6, 3, 0.1); LitEye(291.94, 261.5, 2.4, 1.6, -3, 0.1, "eye--b"); }
+            </g>
+            @{ Card(285.2, 300, "03", -2); }
+        </g>
+
+        @* 4 — the hooded one, only the eyes showing *@
+        <g class="suspect suspect--4" data-act data-protest="@T["…Wrong."]" data-lines="@T["…"]|@T["You're asking the wrong questions."]|@T["The dark isn't afraid of your little lamp, detective."]|@T["I was here before you came… and I'll be here after you leave."]|@T["The last clue is closer than you think. Look behind you."]" style="--i: 3; --cx: 400.7">
+            @{ Body(4, 351.11, 207.7, 99.17, 278.3, 342.69, 207.8, 119.02, 278.53); }
+            <g class="suspect__face suspect__face--glow">
+                @{ Eye(397.5, 238, 14); Eye(405.9, 238, -14, "eye--b"); }
+            </g>
+            @{ Card(401.2, 290, "04", 3); }
+        </g>
+    </g>
+
+    @* What the site's magnifying-glass pointer sees: the scene bigger under its lens, with the hidden
+       clues showing (account.js keeps it under the pointer and sizes it to the cursor's lens). *@
+    <g class="lineup__lens" data-lens hidden>
+        <clipPath id="lineup-lens-clip"><circle class="lens__clip" r="14" /></clipPath>
+        <g clip-path="url(#lineup-lens-clip)">
+            <circle class="lens__back" r="40" />
+            @* account.js puts copies of the wall, the suspects and the clues in here while it shows. *@
+            <g class="lens__zoom"></g>
+            <circle class="lens__shine" r="40" />
+        </g>
+    </g>
+</svg>

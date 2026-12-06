@@ -15,7 +15,31 @@ public sealed record PlayerScoreDto(
     [property: JsonPropertyName("role")] string Role,
     [property: JsonPropertyName("characterKey")] string? CharacterKey,
     [property: JsonPropertyName("total")] int Total,
-    [property: JsonPropertyName("entries")] IReadOnlyList<ScoreEntryDto> Entries);
+    [property: JsonPropertyName("entries")] IReadOnlyList<ScoreEntryDto> Entries,
+    [property: JsonPropertyName("characterName")] string? CharacterName = null,
+    [property: JsonPropertyName("characterRole")] string? CharacterRole = null);
+
+/// <summary>One line of the case's hidden timeline, shown once the case is closed.</summary>
+public sealed record TimelineEntryDto(
+    [property: JsonPropertyName("time")] string Time,
+    [property: JsonPropertyName("event")] string Event);
+
+/// <summary>A clue that was released during the game, in the order it came out.</summary>
+public sealed record RevealedClueDto(
+    [property: JsonPropertyName("round")] int Round,
+    [property: JsonPropertyName("audience")] string Audience,
+    [property: JsonPropertyName("body")] string Body);
+
+/// <summary>What one player did during the game, for the closing awards.</summary>
+public sealed record PlayerStatsDto(
+    [property: JsonPropertyName("userId")] string UserId,
+    [property: JsonPropertyName("words")] int Words,
+    [property: JsonPropertyName("statements")] int Statements,
+    [property: JsonPropertyName("questionsAsked")] int QuestionsAsked,
+    [property: JsonPropertyName("questionsReceived")] int QuestionsReceived,
+    [property: JsonPropertyName("unanswered")] int Unanswered,
+    [property: JsonPropertyName("votedCriminalRound")] int? VotedCriminalRound,
+    [property: JsonPropertyName("wasArrested")] bool WasArrested);
 
 /// <summary>
 /// The terminal result of a completed game. The solution is included here and nowhere else; it is
@@ -31,7 +55,10 @@ public sealed record CompletedResultDto(
     [property: JsonPropertyName("round")] int Round,
     [property: JsonPropertyName("myUserId")] string MyUserId,
     [property: JsonPropertyName("myTotal")] int MyTotal,
-    [property: JsonPropertyName("players")] IReadOnlyList<PlayerScoreDto> Players);
+    [property: JsonPropertyName("players")] IReadOnlyList<PlayerScoreDto> Players,
+    [property: JsonPropertyName("timeline")] IReadOnlyList<TimelineEntryDto>? Timeline = null,
+    [property: JsonPropertyName("clues")] IReadOnlyList<RevealedClueDto>? Clues = null,
+    [property: JsonPropertyName("stats")] IReadOnlyList<PlayerStatsDto>? Stats = null);
 
 /// <summary>
 /// The result of a cancelled game: the safe reason and a zero score effect. It never carries the

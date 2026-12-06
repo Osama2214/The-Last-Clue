@@ -62,7 +62,7 @@ builder.Services.Configure<WebEncoderOptions>(options =>
 builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute()));
 builder.Services.AddAccountIdentity(builder.Configuration["DataProtection:KeysPath"]);
-builder.Services.AddSingleton<LastClue.Web.Avatars.IAvatarService, LastClue.Web.Avatars.DiceBearAvatarService>();
+builder.Services.AddSingleton<LastClue.Web.Avatars.IAvatarService, LastClue.Web.Avatars.LocalAvatarService>();
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("PlayerOnly", policy => policy.RequireRole(AccountIdentity.Player));

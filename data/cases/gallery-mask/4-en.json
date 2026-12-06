@@ -6,17 +6,29 @@
     {
       "key": "restorer",
       "name": "Khalil",
-      "roleDescription": "The restorer who cleaned the mask."
+      "roleDescription": "The restorer who cleaned the mask.",
+      "ability": {
+        "kind": "examine",
+        "name": "A restorer's eye"
+      }
     },
     {
       "key": "curator",
       "name": "Yasmine",
-      "roleDescription": "The curator who arranged the display."
+      "roleDescription": "The curator who arranged the display.",
+      "ability": {
+        "kind": "testify",
+        "name": "Lecture notes"
+      }
     },
     {
       "key": "guard",
       "name": "Mustafa",
-      "roleDescription": "The guard at the gallery door."
+      "roleDescription": "The guard at the gallery door.",
+      "ability": {
+        "kind": "testify",
+        "name": "Door log"
+      }
     }
   ],
   "criminalKey": "restorer",
@@ -61,7 +73,8 @@
       "key": "case-lock",
       "round": 1,
       "audience": "Public",
-      "body": "The display case shows no forced entry. The restorer's key was used."
+      "body": "The display case shows no forced entry. It was opened with a key.",
+      "detail": "Under a lamp, the lock's pins show one set of fresh marks only: a single key, turned once, opened and closed the case. Only staff keys fit this lock."
     },
     {
       "key": "door-log",
@@ -81,7 +94,8 @@
       "key": "mold-seam",
       "round": 2,
       "audience": "Detectives",
-      "body": "The plaster copy has a fresh mold seam and weighs less than the bronze original."
+      "body": "The plaster copy has a fresh mold seam and weighs less than the bronze original.",
+      "detail": "Traces of fresh plaster sit in the seam, the same white plaster as the bag in the restoration workshop."
     },
     {
       "key": "restorer-key",
@@ -94,7 +108,56 @@
       "key": "bronze-dust",
       "round": 3,
       "audience": "Public",
-      "body": "The cleaning crate contains bronze dust and a patina fragment matching the original."
+      "body": "The cleaning crate contains bronze dust and a patina fragment matching the original.",
+      "detail": "The crate is the restoration workshop's own, tagged for the mask's final cleaning."
+    }
+  ],
+  "contradictions": [
+    {
+      "clues": [
+        "case-lock",
+        "bronze-dust"
+      ],
+      "reveal": "The case opened with the restorer's key, and the original's dust lies in the restorer's own crate. The mask never left the cleaning circle."
+    },
+    {
+      "clues": [
+        "mold-seam",
+        "bronze-dust"
+      ],
+      "reveal": "A copy made from workshop plaster, and the original's dust in the workshop crate: the swap was done from inside the workshop."
+    }
+  ],
+  "events": [
+    {
+      "key": "cloakroom-witness",
+      "kind": "witness",
+      "round": 1,
+      "text": "The cloakroom attendant speaks up: \"Mustafa never left the door. I watched him check every badge from a quarter past six.\""
+    },
+    {
+      "key": "gallery-blackout",
+      "kind": "blackout",
+      "round": 1,
+      "text": "The gallery lights flicker and die for a full minute. In the dark, someone hurries past the display case."
+    },
+    {
+      "key": "folded-note",
+      "kind": "message",
+      "round": 2,
+      "text": "A folded note in your pocket: \"Ask who carried the cleaning crate out of the hall, and when.\""
+    },
+    {
+      "key": "plaster-bag",
+      "kind": "clue",
+      "round": 2,
+      "text": "A torn bag of white plaster turns up behind the restoration workshop door, half empty."
+    },
+    {
+      "key": "photographer-witness",
+      "kind": "witness",
+      "round": 3,
+      "text": "The event photographer checks her shots: at 18:25 the case lid is open and no one from the stage is in frame."
     }
   ]
 }

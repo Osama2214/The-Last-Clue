@@ -22,7 +22,9 @@ public sealed class GamesController(
     IAnswerService answers,
     IVoteService votes,
     IResultService results,
-    IDepartureService departures) : ApiControllerBase
+    IDepartureService departures,
+    ITrialService trials,
+    IInvestigationService investigations) : ApiControllerBase
 {
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
@@ -71,6 +73,27 @@ public sealed class GamesController(
     public async Task<IActionResult> Vote(
         Guid gameId, [FromBody] VoteInput input, CancellationToken cancellationToken) =>
         CommandResult(await votes.VoteAsync(
+            gameId, UserId, IdempotencyFilterAttribute.GetRequestId(HttpContext), input, cancellationToken));
+
+    [HttpPost("{gameId:guid}/trial/notes")]
+    [IdempotencyFilter]
+    public async Task<IActionResult> AddTrialNote(
+        Guid gameId, [FromBody] TrialNoteInput input, CancellationToken cancellationToken) =>
+        CommandResult(await trials.AddNoteAsync(
+            gameId, UserId, IdempotencyFilterAttribute.GetRequestId(HttpContext), input, cancellationToken));
+
+    [HttpPost("{gameId:guid}/trial/ballots")]
+    [IdempotencyFilter]
+    public async Task<IActionResult> CastTrialBallot(
+        Guid gameId, [FromBody] TrialBallotInput input, CancellationToken cancellationToken) =>
+        CommandResult(await trials.CastBallotAsync(
+            gameId, UserId, IdempotencyFilterAttribute.GetRequestId(HttpContext), input, cancellationToken));
+
+    [HttpPost("{gameId:guid}/investigations")]
+    [IdempotencyFilter]
+    public async Task<IActionResult> Investigate(
+        Guid gameId, [FromBody] InvestigationInput input, CancellationToken cancellationToken) =>
+        CommandResult(await investigations.ActAsync(
             gameId, UserId, IdempotencyFilterAttribute.GetRequestId(HttpContext), input, cancellationToken));
 
     [HttpGet("{gameId:guid}/result")]

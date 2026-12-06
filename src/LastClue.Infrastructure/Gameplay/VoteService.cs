@@ -5,6 +5,7 @@ using LastClue.Application.Exceptions;
 using LastClue.Application.Gameplay;
 using LastClue.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
 
 namespace LastClue.Infrastructure.Gameplay;
 
@@ -34,6 +35,8 @@ internal sealed class VoteService(
             userId, idempotencyKey, "vote", gameId, input.ExpectedStateVersion, new
             {
                 targetUserId = input.TargetUserId,
+                evidenceKeys = input.EvidenceKeys,
+                reason = input.Reason,
                 round = input.Round,
                 phase = input.Phase,
                 expectedStateVersion = input.ExpectedStateVersion
@@ -45,6 +48,9 @@ internal sealed class VoteService(
             (game, now, token) => GuardAsync(game, userId, input, phase, now, token),
             async (game, now, nextVersion, token) =>
             {
+                // Accusations belong to the Accusation phase only.
+                if (game.Phase != Phase.Accusation)
+                    throw new ConflictException(DomainErrorCode.PhaseChanged, game.StateVersion);
                 if (string.IsNullOrWhiteSpace(input.TargetUserId))
                     throw new ValidationException("Select an active suspect.");
 
@@ -63,6 +69,36 @@ internal sealed class VoteService(
                     throw new ConflictException(DomainErrorCode.Duplicate);
                 if (game.Arrests.Any(arrest => arrest.Round == game.Round))
                     throw new ConflictException(DomainErrorCode.Duplicate);
+                // One trial per round: once the accusation is filed, the table decides.
+                if (game.Trials.Any(trial => trial.Round == game.Round))
+                    throw new ConflictException(DomainErrorCode.Duplicate);
+
+                var evidence = (input.EvidenceKeys ?? [])
+                    .Where(key => !string.IsNullOrWhiteSpace(key))
+                    .Select(key => key.Trim())
+                    .Distinct(StringComparer.Ordinal)
+                    .ToArray();
+                if (evidence.Length > TrialRules.MaximumEvidence)
+                    throw new ValidationException($"Attach at most {TrialRules.MaximumEvidence} clues.");
+                if (evidence.Length > 0)
+                {
+                    // Only clues already out, that a detective can see.
+                    var visible = await database.GameClues
+                        .Where(clue => clue.GameId == game.Id
+                            && clue.ReleasedAt != null
+                            && (clue.Audience == ClueAudience.Public || clue.Audience == ClueAudience.Detectives))
+                        .Select(clue => clue.ClueKey)
+                        .ToListAsync(token);
+                    if (evidence.Any(key => !visible.Contains(key)))
+                        throw new ValidationException("Attach only clues you have seen.");
+                    // A doubted clue cannot back an accusation until a detective examines it.
+                    var disputed = InvestigationRules.Disputed(game);
+                    if (evidence.Any(disputed.Contains))
+                        throw new ValidationException("A disputed clue cannot be evidence. Examine it first.");
+                }
+                var reason = string.IsNullOrWhiteSpace(input.Reason)
+                    ? null
+                    : GameActionRules.RequireText(input.Reason, TrialRules.ReasonMaxLength, "Reason");
 
                 var vote = new AccusationVote
                 {
@@ -70,7 +106,9 @@ internal sealed class VoteService(
                     Round = game.Round,
                     DetectiveId = userId,
                     TargetId = target.UserId,
-                    SubmittedAt = now
+                    SubmittedAt = now,
+                    EvidenceJson = TrialRules.Write(evidence),
+                    Reason = reason
                 };
                 database.AccusationVotes.Add(vote);
                 if (!game.Votes.Contains(vote))

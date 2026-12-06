@@ -58,6 +58,7 @@ public static class AccountIdentity
         });
 
         services.AddScoped<IAuthService, IdentityAuthService>();
+        services.AddScoped<IAccountProfileService, AccountProfileService>();
         services.AddScoped<IdentitySeeder>();
         return services;
     }

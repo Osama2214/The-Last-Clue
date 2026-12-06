@@ -1,71 +1,339 @@
 @model LastClue.Web.Models.ProfilePageViewModel
+@inject LastClue.Web.Avatars.IAvatarService Avatars
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment WebHost
 @{
     ViewData["Title"] = T["Profile"];
     var profile = Model.Profile;
     var history = Model.History;
+    var currentAvatar = System.IO.Path.GetFileNameWithoutExtension(Avatars.GetUrl(profile.AvatarSeed) ?? string.Empty);
+    // Rank and achievement names come from the game settings; the default ones have translations.
+    var rankText = profile.RankName is null ? T["No rank yet"].Value : T[profile.RankName].Value;
+    var fileNumber = profile.UserId.Length >= 6 ? profile.UserId[..6].ToUpperInvariant() : profile.UserId;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    var progression = profile.Progression;
+    var level = progression?.Level ?? 1;
+    // What the next levels open: the nearest title and picture still locked.
+    var nextTitle = progression?.Titles.Where(t => !t.Unlocked && t.Level is not null).OrderBy(t => t.Level).FirstOrDefault();
+    var nextAvatar = LastClue.Application.Progress.AvatarUnlocks.Levels.Where(a => a.Value > level).OrderBy(a => a.Value).Select(a => (KeyValuePair<string, int>?)a).FirstOrDefault();
+    // Long numbers are shortened (12.5K, 3.4M, 51T) so they stay on one line in their card.
+    string Compact(long n)
+    {
+        if (Math.Abs(n) < 100_000) return n.ToString("N0", inv);
+        string[] units = ["K", "M", "B", "T", "Q"];
+        double v = n;
+        var i = -1;
+        while (Math.Abs(v) >= 1000 && i < units.Length - 1) { v /= 1000; i++; }
+        return v.ToString(Math.Abs(v) < 100 ? "0.#" : "0", inv) + units[i];
+    }
 }
 
-<section class="progress-page" data-testid="profile-page">
-    <div class="profile-card surface">
-        <partial name="_Avatar" model="new AvatarViewModel(profile.DisplayName, profile.AvatarSeed)" />
-        <div>
-            <p class="kicker">@T["Detective file"]</p>
-            <h1 class="h3" dir="auto">@profile.DisplayName</h1>
-            <p class="rank-badge mb-0" data-testid="profile-rank">@(profile.RankName ?? T["No rank yet"])</p>
-        </div>
-    </div>
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
 
-    <dl class="progress-stats">
+@* The same dark desk under a lamp as the home page. *@
+<div class="home-room" aria-hidden="true">
+    <div class="home-room__desk"></div>
+    <div class="home-room__glow"></div>
+</div>
+
+@{
+    var catalogNames = (Model.Catalog ?? []).GroupBy(info => info.Code).ToDictionary(g => g.Key, g => g.First().Name);
+    var catalogSecret = (Model.Catalog ?? []).Where(info => info.Secret && profile.Achievements.All(a => a.Code != info.Code))
+        .Select(info => info.Code).ToHashSet();
+}
+<section class="progress-page dossier-page" data-testid="profile-page">
+    <article class="home__card dossier">
+        <span class="dossier__papers" aria-hidden="true"></span>
+        <img class="home__clip dossier__pin" src="~/img/paperclip.webp" asp-append-version="true" alt="" aria-hidden="true" width="198" height="260" />
+        <img class="dossier__clip"src="~/img/binder-clip.webp" asp-append-version="true" alt="" aria-hidden="true" width="240" height="219" />
+        <span class="home__tab" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5V6a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v1.5"/><path d="M3 9.5h18l-1.6 9a2 2 0 0 1-2 1.5H6.6a2 2 0 0 1-2-1.5z"/></svg><span>@T["Detective file"]</span><span class="dossier__no" dir="ltr">No. @fileNumber</span></span>
+
+        <div class="dossier__head">
+            <div class="dossier__photo">
+                <partial name="_Avatar" model="new AvatarViewModel(profile.DisplayName, profile.AvatarSeed)" />
+            </div>
+            <div class="dossier__id">
+                <h1 class="dossier__name"><bdi>@profile.DisplayName</bdi></h1>
+                @if (progression?.TitleName is not null)
+                {
+                    <p class="dossier__title" data-testid="profile-title">@T[progression.TitleName]</p>
+                }
+                <p class="dossier__rank" data-testid="profile-rank">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 8.8l6-.7z"/></svg>
+                    <span>@rankText</span>
+                </p>
+                @if (progression is not null)
+                {
+                    <div class="dossier-level" data-testid="profile-level">
+                        <span class="dossier-level__badge" aria-hidden="true"><small>@T["Lv."]</small><bdi dir="ltr">@level</bdi></span>
+                        <div class="dossier-level__body">
+                            <span class="dossier-level__head">
+                                <strong>@T["Level {0}", level]</strong>
+                                <span class="dossier-level__xp">
+                                    @if (progression.IsMaxLevel)
+                                    {
+                                        @T["Top level"]
+                                    }
+                                    else
+                                    {
+                                        <bdi dir="ltr">@((progression.Xp - progression.LevelStartXp).ToString("N0", inv)) / @((progression.NextLevelXp - progression.LevelStartXp).ToString("N0", inv))</bdi> @T["XP"]
+                                    }
+                                </span>
+                            </span>
+                            <span class="dossier-level__bar" role="progressbar" aria-label="@T["Progress to the next level"]"
+                                  aria-valuemin="0" aria-valuemax="100" aria-valuenow="@progression.Percent"><span style="--done: @progression.Percent%"></span></span>
+                            @if (nextTitle is not null || nextAvatar is not null)
+                            {
+                                <span class="dossier-level__next">
+                                    @if (nextTitle is not null)
+                                    {
+                                        <span class="dossier-level__lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>@T["Title “{0}” at level {1}", T[nextTitle.Name].Value, nextTitle.Level!]</span>
+                                    }
+                                    @if (nextAvatar is { } pic)
+                                    {
+                                        <span class="dossier-level__pic"><img src="/img/avatars/@(pic.Key).webp" width="22" height="22" alt="" />@T["New picture at level {0}", pic.Value]</span>
+                                    }
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+            <button type="button" class="dossier__edit-btn" data-profile-edit
+                    aria-expanded="false" aria-controls="profileEdit" data-testid="profile-edit">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                <span>@T["Edit profile"]</span>
+            </button>
+        </div>
+
+        <form id="profileEdit" class="profile-edit" hidden novalidate data-testid="profile-edit-form">
+            <div class="profile-edit__field">
+                <label class="home__label" for="profileName">@T["Display name"]</label>
+                <input id="profileName" name="displayName" class="home__input" type="text" required
+                       maxlength="@LastClue.Application.Security.InputRules.DisplayNameMaxLength" autocomplete="nickname"
+                       dir="auto" value="@profile.DisplayName" />
+            </div>
+            @if (progression is not null)
+            {
+                <fieldset class="profile-edit__titles" data-testid="profile-titles">
+                    <legend class="home__label">@T["Your title"]</legend>
+                    <div class="profile-edit__title-list">
+                        <label class="profile-edit__title">
+                            <input type="radio" name="title" value="" checked="@(progression.TitleCode is null)" />
+                            <span>@T["No title"]</span>
+                        </label>
+                        @foreach (var title in progression.Titles)
+                        {
+                            var need = title.Level is not null ? T["Level {0}", title.Level].Value : T["Secret"].Value;
+                            if (title.AchievementCode is not null && !title.Unlocked && catalogSecret.Contains(title.AchievementCode)) { need = T["Secret"].Value; }
+                            else if (title.AchievementCode is not null) { need = T["Achievement: {0}", T[catalogNames.GetValueOrDefault(title.AchievementCode, title.AchievementCode)].Value].Value; }
+                            <label class="profile-edit__title @(title.Unlocked ? "" : "is-locked")" title="@(title.Unlocked ? "" : need)">
+                                <input type="radio" name="title" value="@title.Code" checked="@(title.Code == progression.TitleCode)" disabled="@(!title.Unlocked)" />
+                                <span>@(title.Unlocked || !catalogSecret.Contains(title.AchievementCode ?? "") ? T[title.Name].Value : "???")</span>
+                                @if (!title.Unlocked)
+                                {
+                                    <small><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>@need</small>
+                                }
+                            </label>
+                        }
+                    </div>
+                </fieldset>
+            }
+            <fieldset class="profile-edit__avatars">
+                <legend class="home__label">@T["Choose your picture"]</legend>
+                <div class="profile-edit__grid">
+                    @for (var i = 0; i < Avatars.Keys.Count; i++)
+                    {
+                        var key = Avatars.Keys[i];
+                        var needLevel = LastClue.Application.Progress.AvatarUnlocks.LevelOf(key);
+                        var locked = needLevel > level && key != currentAvatar;
+                        <label class="profile-edit__avatar @(locked ? "is-locked" : "")" title="@(locked ? T["Unlocks at level {0}", needLevel] : T["Picture {0}", i + 1])">
+                            <input type="radio" name="avatar" value="@key" checked="@(key == currentAvatar)" disabled="@locked"
+                                   aria-label="@(locked ? T["Picture {0}, unlocks at level {1}", i + 1, needLevel] : T["Picture {0}", i + 1])" />
+                            <img src="/img/avatars/@(key).webp" width="64" height="64" alt="" />
+                            @if (locked)
+                            {
+                                <span class="profile-edit__lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><bdi dir="ltr">@needLevel</bdi></span>
+                            }
+                        </label>
+                    }
+                </div>
+            </fieldset>
+            <p class="profile-edit__error" role="alert" hidden></p>
+            <div class="profile-edit__actions">
+                <button type="submit" class="home__btn home__btn--primary">@T["Save"]</button>
+                <button type="button" class="home__btn" data-profile-cancel>@T["Cancel"]</button>
+            </div>
+        </form>
+    </article>
+
+    <dl class="dossier-stats">
         <div>
+            <span class="dossier-stats__medal" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="5.1"/><circle class="dossier-stats__fill" cx="12" cy="12" r="1.9"/></svg></span>
             <dt>@T["Total points"]</dt>
-            <dd data-testid="profile-points"><bdi dir="ltr">@profile.TotalPoints</bdi></dd>
+            <dd data-testid="profile-points" title="@profile.TotalPoints.ToString("N0", inv)"><bdi dir="ltr">@Compact(profile.TotalPoints)</bdi></dd>
         </div>
         <div>
+            <span class="dossier-stats__medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8l7.4 2.9v5.6c0 4.7-3.1 8.4-7.4 10-4.3-1.6-7.4-5.3-7.4-10V5.7z"/><path class="dossier-stats__fill" d="M12 7.6l1.25 2.6 2.85.35-2.1 1.95.55 2.8L12 13.9l-2.55 1.4.55-2.8-2.1-1.95 2.85-.35z"/></svg></span>
             <dt>@T["Rank"]</dt>
-            <dd>@(profile.RankName ?? "-")</dd>
+            <dd>@(profile.RankName is null ? "-" : rankText)</dd>
         </div>
         <div>
+            <span class="dossier-stats__medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.5 2.8h7.8l4.2 4.2v12.6a1.6 1.6 0 0 1-1.6 1.6H6.5a1.6 1.6 0 0 1-1.6-1.6V4.4a1.6 1.6 0 0 1 1.6-1.6z"/><path d="M14 2.8v4.6h4.5"/><path d="M8.4 11.6h7.2M8.4 14.6h7.2M8.4 17.6h4.6"/></svg></span>
             <dt>@T["Games finished"]</dt>
-            <dd data-testid="profile-games">@history.TotalCount</dd>
+            <dd data-testid="profile-games" title="@history.TotalCount.ToString("N0", inv)"><bdi dir="ltr">@Compact(history.TotalCount)</bdi></dd>
         </div>
+        @if (progression is not null)
+        {
+            <div>
+                <span class="dossier-stats__medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5h6.2l-1.2 8L18.5 10.5h-6.2z"/></svg></span>
+                <dt>@T["Experience"]</dt>
+                <dd data-testid="profile-xp" title="@progression.Xp.ToString("N0", inv)"><bdi dir="ltr">@Compact(progression.Xp)</bdi></dd>
+            </div>
+        }
     </dl>
 
-    <h2 class="section-title">@T["Achievements"]</h2>
-    @if (profile.Achievements.Count == 0)
+    @{
+        // Every achievement the game offers, earned or not; earned ones the catalog lacks (older settings) follow.
+        var earnedByCode = profile.Achievements.GroupBy(a => a.Code).ToDictionary(g => g.Key, g => g.First());
+        var catalog = Model.Catalog ?? [];
+        var shown = catalog.Select(info => (info.Code, info.Name, Metric: (string?)info.Metric, info.Minimum, info.Progress))
+            .Concat(profile.Achievements.Where(a => catalog.All(info => info.Code != a.Code))
+                .Select(a => (a.Code, a.Name, Metric: (string?)null, Minimum: 0, Progress: 0L)))
+            .ToList();
+    }
+    <h2 class="section-title dossier-section"><svg class="gold-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 14.1 7.2 21.2 12 18.8l4.8 2.4-1.4-7.1"/><circle cx="12" cy="9" r="6.3"/><path class="gold-icon__fill" d="M12 5.7l1 2.1 2.3.3-1.7 1.6.4 2.3-2-1.1-2 1.1.4-2.3-1.7-1.6 2.3-.3z"/></svg>@T["Achievements"]@if (shown.Count > 0) {<span class="dossier-section__count" dir="ltr">@earnedByCode.Count / @shown.Count</span>}</h2>
+    @if (shown.Count == 0)
     {
-        <p class="empty-note" data-testid="achievements-empty">@T["No achievements yet. Finish games to earn them."]</p>
+        <p class="empty-note dossier-empty" data-testid="achievements-empty"><svg class="gold-icon dossier-empty__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 3.4h9.6v5.4a4.8 4.8 0 0 1-9.6 0z"/><path d="M7.2 5.4H4.1v1.5a3.6 3.6 0 0 0 3.5 3.7M16.8 5.4h3.1v1.5a3.6 3.6 0 0 1-3.5 3.7"/><path d="M12 13.6v3.6M9 17.2h6M7.8 20.8h8.4v-1.6a2 2 0 0 0-2-2H9.8a2 2 0 0 0-2 2z"/></svg><span>@T["No achievements yet. Finish games to earn them."]</span></p>
     }
     else
     {
-        <ul class="achievement-list" data-testid="achievements">
-            @foreach (var achievement in profile.Achievements)
+        <ul class="dossier-achievements" data-testid="achievements">
+            @foreach (var item in shown)
             {
-                <li class="achievement" title="@T["Earned {0} UTC", achievement.AwardedAt.ToString("yyyy-MM-dd")]">@achievement.Name</li>
+                var earned = earnedByCode.GetValueOrDefault(item.Code);
+                var icon = item.Metric switch
+                {
+                    "completedGames" => "M10.5 4a6.5 6.5 0 1 0 4.1 11.55L20 21M10.5 7.2v6.6M7.2 10.5h6.6",
+                    "detectiveWins" => "M12 2.8l7.4 2.9v5.6c0 4.7-3.1 8.4-7.4 10-4.3-1.6-7.4-5.3-7.4-10V5.7zM8.6 12l2.4 2.4 4.6-4.8",
+                    "criminalWins" => "M3 8.5c2.6-1.5 5.6-1.5 9 0 3.4-1.5 6.4-1.5 9 0-.3 5.2-3 8.5-6.3 8.5-1.2 0-2-.8-2.7-2-.7 1.2-1.5 2-2.7 2C6 17 3.3 13.7 3 8.5zM7.2 11.2l2.3.6M16.8 11.2l-2.3.6",
+                    "innocentWins" => "M12 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM5 20.5c0-3.6 3.1-6 7-6s7 2.4 7 6M8.5 2.6c2.2-.9 4.8-.9 7 0",
+                    "quickCatches" => "M13.5 2.5 5 13.5h6.2l-1.2 8L18.5 10.5h-6.2z",
+                    "narrowEscapes" => "M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M3.5 12H14M10 8l4 4-4 4",
+                    "totalPoints" => "M12 4c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 7v5c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12v5c0 1.7 3.6 3 8 3s8-1.3 8-3v-5",
+                    "winStreak" => "M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.9 1.6 1.9 2.4 2.9 2.7.3-2.7 1-4.9 2.6-6.4.6 3.4 3.9 5.4 3.9 10 0 4.6-2.6 8.2-6.5 8.2z",
+                    "rolesWon" => "M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2.5 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 11a2.6 2.6 0 1 0 0-5.2M17.5 14.6c2.4.4 4 2.3 4 5.4",
+                    "blackoutWins" => "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3zM4 4l16 16",
+                    "tipWins" => "M4 6.5h16v10H9l-5 4zM8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01",
+                    "contradictionsFound" => "M9 15l6-6M10.5 6.5l1.8-1.8a3.6 3.6 0 0 1 5 5l-1.8 1.8M13.5 17.5l-1.8 1.8a3.6 3.6 0 0 1-5-5l1.8-1.8",
+                    "abilityWins" => "M12 3l2.2 5.6L20 9.3l-4.4 3.9 1.3 5.8L12 16l-4.9 3 1.3-5.8L4 9.3l5.8-.7zM12 8.5v4",
+                    _ => "M12 2.5l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 8.8l6-.7z"
+                };
+                var goal = item.Metric switch
+                {
+                    "completedGames" => T["Finish {0} games.", item.Minimum].Value,
+                    "detectiveWins" => T["Win {0} games as a detective.", item.Minimum].Value,
+                    "criminalWins" => T["Win {0} games as the criminal.", item.Minimum].Value,
+                    "innocentWins" => T["Win {0} games as an innocent.", item.Minimum].Value,
+                    "quickCatches" => T["Catch the criminal with the first accusation {0} times.", item.Minimum].Value,
+                    "narrowEscapes" => T["Win as the criminal after surviving two accusations {0} times.", item.Minimum].Value,
+                    "totalPoints" => T["Reach {0} points.", item.Minimum].Value,
+                    "winStreak" => T["Win {0} games in a row.", item.Minimum].Value,
+                    "rolesWon" => T["Win with {0} different roles.", item.Minimum].Value,
+                    "blackoutWins" => T["Win a game in which the lights went out."].Value,
+                    "tipWins" => T["Win as the criminal after sending an anonymous tip."].Value,
+                    "contradictionsFound" => T["Expose {0} contradictions between clues.", item.Minimum].Value,
+                    "abilityWins" => T["Win a game after using your character's ability."].Value,
+                    _ => null
+                };
+                // Awards are given when a game ends, so a goal already met waits for the next one.
+                var ready = earned is null && item.Metric is not null && item.Progress >= item.Minimum;
+                var showBar = earned is null && !ready && item.Metric is not null && item.Minimum > 1;
+                var percent = item.Minimum <= 0 ? 0 : (int)Math.Clamp(item.Progress * 100 / item.Minimum, 0, 100);
+                var secret = item.Metric is not null && LastClue.Application.Gameplay.AchievementMetrics.IsSecret(item.Metric);
+                if (secret && earned is null)
+                {
+                    // A secret stays a sealed envelope: no name, no goal, no progress.
+                    <li class="dossier-achievement is-locked is-secret" data-testid="achievement" data-secret>
+                        <span class="medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3.5 6.5h17v11h-17zM3.5 6.5 12 13l8.5-6.5"/><circle class="medal__seal" cx="12" cy="13" r="2.2"/></svg></span>
+                        <span class="dossier-achievement__text">
+                            <strong>@T["Secret achievement"]</strong>
+                            <span class="dossier-achievement__goal">@T["Its goal stays sealed until you earn it."]</span>
+                            <small class="dossier-achievement__state"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>@T["Not earned yet"]</small>
+                        </span>
+                    </li>
+                    continue;
+                }
+                <li class="dossier-achievement @(earned is not null ? "is-earned" : ready ? "is-ready" : "is-locked") @(secret ? "is-secret" : "")" data-testid="achievement">
+                    @if (System.IO.File.Exists(System.IO.Path.Combine(WebHost.WebRootPath, "img", "achievements", item.Code + ".webp")))
+                    {
+                        <img class="dossier-achievement__medal" src="~/img/achievements/@(item.Code).webp" asp-append-version="true" width="192" height="192" alt="" aria-hidden="true" loading="lazy" />
+                    }
+                    else
+                    {
+                        <span class="medal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="@icon"/></svg></span>
+                    }
+                    <span class="dossier-achievement__text">
+                        <strong>@T[item.Name]@if (secret) {<span class="dossier-achievement__tag">@T["Secret"]</span>}</strong>
+                        @if (goal is not null) { <span class="dossier-achievement__goal">@goal</span> }
+                        @if (earned is not null)
+                        {
+                            <small class="dossier-achievement__state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>@T["Earned on"] <bdi dir="ltr">@earned.AwardedAt.ToString("yyyy-MM-dd")</bdi></small>
+                        }
+                        else if (ready)
+                        {
+                            <small class="dossier-achievement__state"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></svg>@T["Unlocks when your next game ends"]</small>
+                        }
+                        else if (showBar)
+                        {
+                            <span class="dossier-achievement__progress">
+                                <span class="dossier-achievement__bar" style="--done: @percent%"></span>
+                                <bdi dir="ltr">@Math.Min(item.Progress, item.Minimum) / @item.Minimum</bdi>
+                            </span>
+                        }
+                        else
+                        {
+                            <small class="dossier-achievement__state"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>@T["Not earned yet"]</small>
+                        }
+                    </span>
+                </li>
             }
         </ul>
     }
 
-    <h2 class="section-title">@T["Game history"]</h2>
+    <h2 class="section-title dossier-section" id="history"><svg class="gold-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.8"/><path d="M12 7v5l3.4 2.1"/></svg>@T["Game history"]</h2>
     @if (history.TotalCount == 0)
     {
-        <p class="empty-note" data-testid="history-empty">@T["You have not finished a game yet. Your completed games will show up here."]</p>
+        <p class="empty-note dossier-empty" data-testid="history-empty"><svg class="gold-icon dossier-empty__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h4M8 9v4"/><path d="M17.32 5H6.68a4 4 0 0 0-3.98 3.59l-.02.15C2.6 9.42 2 14.46 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.41-1.41A2 2 0 0 1 9.83 16h4.34a2 2 0 0 1 1.41.59L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.55-.6-6.58-.69-7.26l-.02-.15A4 4 0 0 0 17.32 5z"/><circle class="gold-icon__fill" cx="15" cy="12" r="1.15"/><circle class="gold-icon__fill" cx="18" cy="10" r="1.15"/></svg><span>@T["You have not finished a game yet. Your completed games will show up here."]</span></p>
     }
     else
     {
-        <div class="table-responsive table-wrap">
+        // Line icons for the table: the head of each column, each role and each side that won.
+        // Small line versions of the role badges (img/roles/*.webp), for the column head and the pills.
+        const string hatIcon = "<ellipse cx=\"12\" cy=\"16.2\" rx=\"10\" ry=\"3.2\"/><path d=\"M6.6 15.2 8 7.6c.2-1.1 1.2-1.6 2.2-1.2l1.8.8 1.8-.8c1-.4 2 .1 2.2 1.2l1.4 7.6\"/>";
+        const string maskIcon = "<path d=\"M2.4 6.2c3.4 0 6.6 1.4 9.6 3.4 3-2 6.2-3.4 9.6-3.4.7 6.4-1.9 11.6-6.2 11.6-1.8 0-2.6-1.6-3.4-1.6s-1.6 1.6-3.4 1.6c-4.3 0-6.9-5.2-6.2-11.6z\"/><path d=\"M5.8 12.2c1.3-1.6 3.4-1.6 4.5 0-1.1 1.3-3.2 1.3-4.5 0zM13.7 12.2c1.1-1.6 3.2-1.6 4.5 0-1.3 1.3-3.4 1.3-4.5 0z\"/>";
+        <div class="table-responsive table-wrap dossier-history">
             <table class="table align-middle" data-testid="history">
                 <thead>
-                    <tr><th scope="col">@T["Finished (UTC)"]</th><th scope="col">@T["Role"]</th><th scope="col">@T["Outcome"]</th><th scope="col">@T["Points"]</th><th scope="col"><span class="visually-hidden">@T["Result"]</span></th></tr>
+                    <tr>
+                        <th scope="col"><span class="dossier-history__th"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>@T["Finished (UTC)"]</span></th>
+                        <th scope="col"><span class="dossier-history__th"><img src="~/img/roles/hat-line.webp" alt="" width="20" height="20" />@T["Role"]</span></th>
+                        <th scope="col"><span class="dossier-history__th"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>@T["Outcome"]</span></th>
+                        <th scope="col"><span class="dossier-history__th"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16M18 17V9M13 17V5M8 17v-3"/></svg>@T["Points"]</span></th>
+                        <th scope="col">@T["Actions"]</th>
+                    </tr>
                 </thead>
                 <tbody>
                     @foreach (var entry in history.Items)
                     {
+                        var won = entry.Outcome switch { "DetectivesWin" => "detectives", "CriminalWin" => "criminal", _ => "none" };
                         <tr data-testid="history-row">
-                            <td><bdi dir="ltr">@entry.CompletedAt.ToString("yyyy-MM-dd HH:mm")</bdi></td>
-                            <td>@T[entry.Role]</td>
-                            <td class="outcome @(entry.Outcome switch { "DetectivesWin" => "outcome--detectives", "CriminalWin" => "outcome--criminal", _ => "" })">@T[ResultPageViewModel.DescribeOutcome(entry.Outcome)]</td>
+                            <td class="dossier-history__date"><bdi dir="ltr">@entry.CompletedAt.ToString("yyyy-MM-dd HH:mm")</bdi></td>
+                            <td><span class="dossier-history__role"><img src="~/img/roles/@(entry.Role.ToLowerInvariant()).webp" alt="" width="32" height="32" />@T[entry.Role]</span></td>
+                            <td><span class="dossier-history__outcome dossier-history__outcome--@won">@if (won != "none") {<svg viewBox="0 0 24 24" aria-hidden="true">@Html.Raw(won == "criminal" ? maskIcon : hatIcon)</svg>}@T[ResultPageViewModel.DescribeOutcome(entry.Outcome)]</span></td>
                             <td class="points"><bdi dir="ltr">@entry.Points</bdi></td>
-                            <td><a href="@entry.ResultUrl">@T["View result"]</a></td>
+                            <td><a class="dossier-history__view" href="@entry.ResultUrl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>@T["View result"]</a></td>
                         </tr>
                     }
                 </tbody>
@@ -73,17 +341,53 @@
         </div>
         @if (Model.PageCount > 1)
         {
-            <nav aria-label="@T["History pages"]" class="pager">
+            // Page numbers: the first, the last and two either side of the current one, with "…" between.
+            var pages = Enumerable.Range(1, Model.PageCount)
+                .Where(n => n == 1 || n == Model.PageCount || Math.Abs(n - history.Page) <= 2)
+                .ToList();
+            const string arrow = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m9 6 6 6-6 6\"/></svg>";
+            <nav aria-label="@T["History pages"]" class="dossier-pager">
                 @if (history.Page > 1)
                 {
-                    <a class="btn btn-outline-primary btn-sm" href="/profile?page=@(history.Page - 1)">@T["Newer"]</a>
+                    <a class="dossier-pager__step dossier-pager__step--prev" href="/profile?page=@(history.Page - 1)#history">@Html.Raw(arrow)@T["Newer"]</a>
                 }
-                <span>@T["Page {0} of {1}", history.Page, Model.PageCount]</span>
+                else
+                {
+                    <span class="dossier-pager__step dossier-pager__step--prev is-disabled" aria-hidden="true">@Html.Raw(arrow)@T["Newer"]</span>
+                }
+                <ol class="dossier-pager__pages">
+                    @for (var i = 0; i < pages.Count; i++)
+                    {
+                        var n = pages[i];
+                        if (i > 0 && n - pages[i - 1] > 1)
+                        {
+                            <li class="dossier-pager__gap" aria-hidden="true">…</li>
+                        }
+                        <li>
+                            @if (n == history.Page)
+                            {
+                                <span class="dossier-pager__num is-current" aria-current="page"><bdi dir="ltr">@n</bdi></span>
+                            }
+                            else
+                            {
+                                <a class="dossier-pager__num" href="/profile?page=@n#history" aria-label="@T["Page {0} of {1}", n, Model.PageCount]"><bdi dir="ltr">@n</bdi></a>
+                            }
+                        </li>
+                    }
+                </ol>
                 @if (history.Page < Model.PageCount)
                 {
-                    <a class="btn btn-outline-primary btn-sm" href="/profile?page=@(history.Page + 1)">@T["Older"]</a>
+                    <a class="dossier-pager__step dossier-pager__step--next" href="/profile?page=@(history.Page + 1)#history">@T["Older"]@Html.Raw(arrow)</a>
+                }
+                else
+                {
+                    <span class="dossier-pager__step dossier-pager__step--next is-disabled" aria-hidden="true">@T["Older"]@Html.Raw(arrow)</span>
                 }
             </nav>
         }
     }
 </section>
+
+@section Scripts {
+    <script src="~/js/profile.js" asp-append-version="true"></script>
+}

@@ -13,17 +13,14 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="(you)" xml:space="preserve">
-    <value>(أنت)</value>
-  </data>
   <data name="A real-time multiplayer detective game for 4 to 8 players. Sign in to create or join a room, question suspects and find the criminal." xml:space="preserve">
-    <value>لعبة تحقيق جماعية مباشرة من 4 إلى 8 لاعبين. سجّل الدخول لتنشئ غرفة أو تنضم لواحدة، استجوب المشتبه بهم واكتشف المجرم.</value>
+    <value>لعبة تحقيق جماعية أونلاين من 4 لـ 8 لاعيبة. سجّل دخولك عشان تعمل أوضة أو تدخل واحدة، استجوب المشتبه فيهم واكشف المجرم.</value>
   </data>
   <data name="Accusation" xml:space="preserve">
     <value>الاتهام</value>
   </data>
   <data name="Accuse a suspect" xml:space="preserve">
-    <value>اتهم مشتبهًا به</value>
+    <value>اتّهم مشتبه فيه</value>
   </data>
   <data name="Achievements" xml:space="preserve">
     <value>الإنجازات</value>
@@ -32,31 +29,28 @@
     <value>الإجراءات</value>
   </data>
   <data name="Actions arrive with the gameplay phase." xml:space="preserve">
-    <value>الإجراءات تظهر مع مرحلة اللعب.</value>
+    <value>الإجراءات بتظهر مع مرحلة اللعب.</value>
   </data>
   <data name="Actions open when the case is ready." xml:space="preserve">
-    <value>تفتح الإجراءات عندما تجهز القضية.</value>
+    <value>الإجراءات هتتفتح لما القضية تجهز.</value>
   </data>
   <data name="Admin" xml:space="preserve">
     <value>الإدارة</value>
   </data>
-  <data name="All completed games." xml:space="preserve">
-    <value>كل الألعاب المكتملة.</value>
-  </data>
   <data name="Already have an account? Sign in" xml:space="preserve">
-    <value>عندك حساب بالفعل؟ سجّل الدخول</value>
+    <value>عندك حساب؟ سجّل دخولك</value>
   </data>
   <data name="An essential player did not reconnect in time." xml:space="preserve">
-    <value>لم يُعد لاعب أساسي الاتصال في الوقت المحدد.</value>
+    <value>لاعب أساسي مارجعش في الوقت.</value>
   </data>
   <data name="An essential player left the game." xml:space="preserve">
-    <value>غادر لاعب أساسي اللعبة.</value>
+    <value>لاعب أساسي خرج من اللعبة.</value>
   </data>
   <data name="An essential player lost connection again." xml:space="preserve">
-    <value>فقد لاعب أساسي الاتصال مرة أخرى.</value>
+    <value>لاعب أساسي فصل تاني.</value>
   </data>
   <data name="Answer submitted." xml:space="preserve">
-    <value>تم إرسال الإجابة.</value>
+    <value>الإجابة اتبعتت.</value>
   </data>
   <data name="Answer: {0}" xml:space="preserve">
     <value>الإجابة: {0}</value>
@@ -68,19 +62,19 @@
     <value>مقبوض عليه</value>
   </data>
   <data name="Arrested: you can watch, your actions are closed" xml:space="preserve">
-    <value>مقبوض عليك: يمكنك المشاهدة، وإجراءاتك مغلقة</value>
+    <value>اتقبض عليك: تقدر تتفرج بس، وإجراءاتك مقفولة</value>
   </data>
   <data name="Ask a suspect" xml:space="preserve">
-    <value>اسأل مشتبهًا به</value>
+    <value>اسأل مشتبه فيه</value>
   </data>
   <data name="Ask question" xml:space="preserve">
-    <value>اطرح السؤال</value>
+    <value>اسأل</value>
   </data>
   <data name="Ask the host for the six-character room code." xml:space="preserve">
-    <value>اطلب من المضيف كود الغرفة المكوّن من ستة أحرف.</value>
+    <value>اطلب من صاحب الأوضة الكود اللي من 6 حروف.</value>
   </data>
   <data name="Back to lobby" xml:space="preserve">
-    <value>العودة إلى الردهة</value>
+    <value>ارجع للردهة</value>
   </data>
   <data name="Breakdown" xml:space="preserve">
     <value>التفاصيل</value>
@@ -89,22 +83,22 @@
     <value>الإحاطة</value>
   </data>
   <data name="Case closed" xml:space="preserve">
-    <value>أُغلقت القضية</value>
+    <value>القضية اتقفلت</value>
   </data>
   <data name="Check the registration fields." xml:space="preserve">
     <value>راجع بيانات التسجيل.</value>
   </data>
   <data name="Choose a suspect" xml:space="preserve">
-    <value>اختر مشتبهًا به</value>
+    <value>اختار مشتبه فيه</value>
   </data>
   <data name="Choose a suspect for the question." xml:space="preserve">
-    <value>اختر مشتبهًا به لتوجيه السؤال.</value>
+    <value>اختار مشتبه فيه عشان تسأله.</value>
   </data>
   <data name="Choose a suspect to accuse." xml:space="preserve">
-    <value>اختر مشتبهًا به لاتهامه.</value>
+    <value>اختار مشتبه فيه عشان تتّهمه.</value>
   </data>
   <data name="Close" xml:space="preserve">
-    <value>إغلاق</value>
+    <value>اقفل</value>
   </data>
   <data name="ClueRelease" xml:space="preserve">
     <value>كشف الأدلة</value>
@@ -113,112 +107,112 @@
     <value>الكود:</value>
   </data>
   <data name="Completed" xml:space="preserve">
-    <value>اكتملت</value>
+    <value>خلصت</value>
   </data>
   <data name="Confirm accusation" xml:space="preserve">
-    <value>تأكيد الاتهام</value>
+    <value>أكّد الاتهام</value>
   </data>
   <data name="Connected" xml:space="preserve">
     <value>متصل</value>
   </data>
   <data name="Connecting…" xml:space="preserve">
-    <value>جارٍ الاتصال…</value>
+    <value>بيتصل…</value>
   </data>
   <data name="Could not change readiness." xml:space="preserve">
-    <value>تعذّر تغيير حالة الجاهزية.</value>
+    <value>مقدرناش نغيّر حالة الاستعداد.</value>
   </data>
   <data name="Could not leave the game. Try again." xml:space="preserve">
-    <value>تعذّرت مغادرة اللعبة. حاول مرة أخرى.</value>
+    <value>مقدرناش نخرّجك من اللعبة. جرّب تاني.</value>
   </data>
   <data name="Could not leave the room." xml:space="preserve">
-    <value>تعذّرت مغادرة الغرفة.</value>
+    <value>مقدرناش نخرّجك من الأوضة.</value>
   </data>
   <data name="Could not load the game state. Retrying…" xml:space="preserve">
-    <value>تعذّر تحميل حالة اللعبة. جارٍ إعادة المحاولة…</value>
+    <value>مقدرناش نحمّل اللعبة. بنحاول تاني…</value>
   </data>
   <data name="Could not load the room. Try again." xml:space="preserve">
-    <value>تعذّر تحميل الغرفة. حاول مرة أخرى.</value>
+    <value>مقدرناش نحمّل الأوضة. جرّب تاني.</value>
   </data>
   <data name="Could not reach the server. Try again." xml:space="preserve">
-    <value>تعذّر الوصول إلى الخادم. حاول مرة أخرى.</value>
+    <value>مش قادرين نوصل للسيرفر. جرّب تاني.</value>
   </data>
   <data name="Could not start the game." xml:space="preserve">
-    <value>تعذّر بدء اللعبة.</value>
+    <value>مقدرناش نبدأ اللعبة.</value>
   </data>
   <data name="Could not submit the action. Try again." xml:space="preserve">
-    <value>تعذّر إرسال الإجراء. حاول مرة أخرى.</value>
+    <value>مقدرناش نبعت الإجراء. جرّب تاني.</value>
   </data>
   <data name="Create a room" xml:space="preserve">
-    <value>إنشاء غرفة</value>
+    <value>اعمل أوضة</value>
   </data>
   <data name="Create account" xml:space="preserve">
-    <value>إنشاء الحساب</value>
+    <value>اعمل الحساب</value>
   </data>
   <data name="Create an account" xml:space="preserve">
-    <value>إنشاء حساب</value>
+    <value>اعمل حساب</value>
   </data>
   <data name="Create room" xml:space="preserve">
-    <value>إنشاء الغرفة</value>
+    <value>اعمل الأوضة</value>
   </data>
   <data name="Criminal" xml:space="preserve">
     <value>مجرم</value>
   </data>
   <data name="Criminal win" xml:space="preserve">
-    <value>فوز المجرم</value>
+    <value>المجرم كسب</value>
   </data>
   <data name="Criminal wins" xml:space="preserve">
-    <value>فوز المجرم</value>
+    <value>المجرم كسب</value>
   </data>
   <data name="Detective" xml:space="preserve">
     <value>محقق</value>
   </data>
   <data name="Detectives win" xml:space="preserve">
-    <value>فوز المحققين</value>
+    <value>المحققين كسبوا</value>
   </data>
   <data name="Display name" xml:space="preserve">
-    <value>الاسم الظاهر</value>
+    <value>اسمك اللي بيظهر</value>
   </data>
   <data name="Earned {0} UTC" xml:space="preserve">
-    <value>حصلت عليه {0} UTC</value>
+    <value>خدته {0} UTC</value>
   </data>
   <data name="Email" xml:space="preserve">
-    <value>البريد الإلكتروني</value>
+    <value>الإيميل</value>
   </data>
   <data name="English" xml:space="preserve">
     <value>الإنجليزية</value>
   </data>
   <data name="Enter a display name." xml:space="preserve">
-    <value>اكتب اسمًا ظاهرًا.</value>
+    <value>اكتب اسم يظهر للناس.</value>
   </data>
   <data name="Enter a valid email address." xml:space="preserve">
-    <value>اكتب بريدًا إلكترونيًا صحيحًا.</value>
+    <value>اكتب إيميل صح.</value>
   </data>
   <data name="Everyone is ready. Start when you are." xml:space="preserve">
-    <value>الكل جاهز. ابدأ وقتما تريد.</value>
+    <value>الكل جاهز. ابدأ وقت ما تحب.</value>
   </data>
   <data name="Fallback case is invalid." xml:space="preserve">
-    <value>القضية الاحتياطية غير صالحة.</value>
+    <value>القضية الاحتياطية مش صالحة.</value>
   </data>
   <data name="Finished (UTC)" xml:space="preserve">
-    <value>انتهت (UTC)</value>
+    <value>خلصت (UTC)</value>
   </data>
   <data name="Game" xml:space="preserve">
     <value>اللعبة</value>
   </data>
   <data name="Game cancelled" xml:space="preserve">
-    <value>تم إلغاء اللعبة</value>
+    <value>اللعبة اتلغت</value>
   </data>
   <data name="Game history" xml:space="preserve">
     <value>سجل الألعاب</value>
   </data>
   <data name="Game in progress" xml:space="preserve">
-    <value>لعبة جارية</value>
+    <value>لعبة شغالة</value>
   </data>
   <data name="Game over" xml:space="preserve">
-    <value>انتهت اللعبة</value>
+    <value>اللعبة خلصت</value>
   </data>
   <data name="Games finished" xml:space="preserve">
-    <value>الألعاب المنتهية</value>
+    <value>الألعاب اللي خلصت</value>
   </data>
   <data name="History pages" xml:space="preserve">
     <value>صفحات السجل</value>
@@ -227,55 +221,49 @@
     <value>الرئيسية</value>
   </data>
   <data name="Host" xml:space="preserve">
-    <value>المضيف</value>
+    <value>صاحب الأوضة</value>
   </data>
   <data name="Inactive" xml:space="preserve">
-    <value>غير نشط</value>
+    <value>مش نشط</value>
   </data>
   <data name="Innocent" xml:space="preserve">
     <value>بريء</value>
   </data>
   <data name="Invalid email or password." xml:space="preserve">
-    <value>البريد الإلكتروني أو كلمة المرور غير صحيحة.</value>
+    <value>الإيميل أو الباسورد غلط.</value>
   </data>
   <data name="Join by code" xml:space="preserve">
-    <value>الانضمام بالكود</value>
+    <value>ادخل بالكود</value>
   </data>
   <data name="Join room" xml:space="preserve">
-    <value>انضم للغرفة</value>
+    <value>ادخل الأوضة</value>
   </data>
   <data name="Language" xml:space="preserve">
     <value>اللغة</value>
   </data>
-  <data name="Leaderboard" xml:space="preserve">
-    <value>لوحة المتصدرين</value>
-  </data>
-  <data name="Leaderboard period" xml:space="preserve">
-    <value>فترة لوحة المتصدرين</value>
-  </data>
   <data name="Leave" xml:space="preserve">
-    <value>مغادرة</value>
+    <value>اخرج</value>
   </data>
   <data name="Leave game" xml:space="preserve">
-    <value>مغادرة اللعبة</value>
+    <value>اخرج من اللعبة</value>
   </data>
   <data name="Leave this game?" xml:space="preserve">
-    <value>مغادرة هذه اللعبة؟</value>
+    <value>تخرج من اللعبة دي؟</value>
   </data>
   <data name="Leaving ends your participation in this session. The game may continue or be cancelled." xml:space="preserve">
-    <value>المغادرة تُنهي مشاركتك في هذه الجلسة. قد تستمر اللعبة أو تُلغى.</value>
+    <value>لو خرجت مشاركتك في الجلسة دي هتخلص. اللعبة ممكن تكمل أو تتلغي.</value>
   </data>
   <data name="Live" xml:space="preserve">
-    <value>مباشر</value>
+    <value>لايف</value>
   </data>
   <data name="Loading the case…" xml:space="preserve">
-    <value>جارٍ تحميل القضية…</value>
+    <value>بنحمّل القضية…</value>
   </data>
   <data name="Loading the room…" xml:space="preserve">
-    <value>جارٍ تحميل الغرفة…</value>
+    <value>بنحمّل الأوضة…</value>
   </data>
   <data name="Loading…" xml:space="preserve">
-    <value>جارٍ التحميل…</value>
+    <value>بيحمّل…</value>
   </data>
   <data name="Lobby" xml:space="preserve">
     <value>الردهة</value>
@@ -287,37 +275,34 @@
     <value>الأحدث</value>
   </data>
   <data name="No accusations left this game." xml:space="preserve">
-    <value>لم تتبقَّ اتهامات في هذه اللعبة.</value>
+    <value>مفيش اتهامات فاضلة في اللعبة دي.</value>
   </data>
   <data name="No achievements yet. Finish games to earn them." xml:space="preserve">
-    <value>لا توجد إنجازات بعد. أنهِ ألعابًا لتحصل عليها.</value>
+    <value>لسه مفيش إنجازات. خلّص ألعاب عشان تاخدها.</value>
   </data>
   <data name="No action for your role in this phase." xml:space="preserve">
-    <value>لا يوجد إجراء لدورك في هذه المرحلة.</value>
-  </data>
-  <data name="No completed games in this period yet." xml:space="preserve">
-    <value>لا توجد ألعاب مكتملة في هذه الفترة بعد.</value>
+    <value>مفيش حاجة لدورك في المرحلة دي.</value>
   </data>
   <data name="No points were awarded." xml:space="preserve">
-    <value>لم تُمنح أي نقاط.</value>
+    <value>محدش خد نقط.</value>
   </data>
   <data name="No questions left this round." xml:space="preserve">
-    <value>لا توجد أسئلة متبقية في هذه الجولة.</value>
+    <value>مفيش أسئلة فاضلة في الجولة دي.</value>
   </data>
   <data name="No rank yet" xml:space="preserve">
-    <value>لا توجد رتبة بعد</value>
+    <value>لسه مفيش رتبة</value>
   </data>
   <data name="No score events" xml:space="preserve">
-    <value>لا توجد أحداث نقاط</value>
+    <value>مفيش نقط</value>
   </data>
   <data name="No valid fallback case." xml:space="preserve">
-    <value>لا توجد قضية احتياطية صالحة.</value>
+    <value>مفيش قضية احتياطية صالحة.</value>
   </data>
   <data name="Not ready" xml:space="preserve">
-    <value>غير جاهز</value>
+    <value>مش جاهز</value>
   </data>
   <data name="Offline" xml:space="preserve">
-    <value>غير متصل</value>
+    <value>مش متصل</value>
   </data>
   <data name="Older" xml:space="preserve">
     <value>الأقدم</value>
@@ -325,38 +310,35 @@
   <data name="Outcome" xml:space="preserve">
     <value>النتيجة</value>
   </data>
-  <data name="Overall" xml:space="preserve">
-    <value>الكل</value>
-  </data>
   <data name="Page {0} of {1}" xml:space="preserve">
     <value>صفحة {0} من {1}</value>
   </data>
   <data name="Password" xml:space="preserve">
-    <value>كلمة المرور</value>
+    <value>الباسورد</value>
   </data>
   <data name="Paused" xml:space="preserve">
-    <value>متوقفة</value>
+    <value>واقفة</value>
   </data>
   <data name="Paused. Actions are closed while the phase time is frozen." xml:space="preserve">
-    <value>متوقفة مؤقتًا. الإجراءات مغلقة أثناء تجميد وقت المرحلة.</value>
+    <value>واقفة مؤقتًا. الإجراءات مقفولة لحد ما وقت المرحلة يرجع يمشي.</value>
   </data>
   <data name="Pick the question language; you become the host." xml:space="preserve">
-    <value>اختر لغة الأسئلة، وستكون أنت المضيف.</value>
+    <value>اختار لغة الأسئلة، وإنت هتبقى صاحب الأوضة.</value>
   </data>
   <data name="Player" xml:space="preserve">
     <value>اللاعب</value>
   </data>
   <data name="Players" xml:space="preserve">
-    <value>اللاعبون</value>
+    <value>اللاعيبة</value>
   </data>
   <data name="Please try again." xml:space="preserve">
-    <value>حاول مرة أخرى.</value>
+    <value>جرّب تاني.</value>
   </data>
   <data name="Points" xml:space="preserve">
-    <value>النقاط</value>
+    <value>النقط</value>
   </data>
   <data name="Preparing the case…" xml:space="preserve">
-    <value>جارٍ تجهيز القضية…</value>
+    <value>بنجهّز القضية…</value>
   </data>
   <data name="Profile" xml:space="preserve">
     <value>الملف الشخصي</value>
@@ -371,7 +353,7 @@
     <value>السؤال</value>
   </data>
   <data name="Question asked." xml:space="preserve">
-    <value>تم طرح السؤال.</value>
+    <value>السؤال اتبعت.</value>
   </data>
   <data name="Questioning" xml:space="preserve">
     <value>الاستجواب</value>
@@ -386,13 +368,13 @@
     <value>جاهز</value>
   </data>
   <data name="Reconnecting. Actions are closed until the connection returns." xml:space="preserve">
-    <value>جارٍ إعادة الاتصال. الإجراءات مغلقة حتى يعود الاتصال.</value>
+    <value>بنرجّع الاتصال. الإجراءات مقفولة لحد ما الاتصال يرجع.</value>
   </data>
   <data name="Reconnecting…" xml:space="preserve">
-    <value>جارٍ إعادة الاتصال…</value>
+    <value>بنرجّع الاتصال…</value>
   </data>
   <data name="Reconnecting… phase time paused." xml:space="preserve">
-    <value>جارٍ إعادة الاتصال… وقت المرحلة متوقف.</value>
+    <value>بنرجّع الاتصال… وقت المرحلة واقف.</value>
   </data>
   <data name="Reference:" xml:space="preserve">
     <value>المرجع:</value>
@@ -404,91 +386,88 @@
     <value>التنقل في النتيجة</value>
   </data>
   <data name="Resume" xml:space="preserve">
-    <value>استكمال</value>
+    <value>كمّل</value>
   </data>
   <data name="Return to the home page to find your next room." xml:space="preserve">
-    <value>ارجع إلى الصفحة الرئيسية لتجد غرفتك التالية.</value>
+    <value>ارجع للصفحة الرئيسية عشان تلاقي أوضتك الجاية.</value>
   </data>
   <data name="Revealed innocent" xml:space="preserve">
-    <value>ثبتت براءته</value>
+    <value>طلع بريء</value>
   </data>
   <data name="Role" xml:space="preserve">
     <value>الدور</value>
   </data>
   <data name="Room" xml:space="preserve">
-    <value>الغرفة</value>
+    <value>الأوضة</value>
   </data>
   <data name="Room code" xml:space="preserve">
-    <value>كود الغرفة</value>
+    <value>كود الأوضة</value>
   </data>
   <data name="Room lobby" xml:space="preserve">
-    <value>ردهة الغرفة</value>
+    <value>ردهة الأوضة</value>
   </data>
   <data name="Room members" xml:space="preserve">
-    <value>أعضاء الغرفة</value>
+    <value>اللي في الأوضة</value>
   </data>
   <data name="Round {0}" xml:space="preserve">
     <value>الجولة {0}</value>
   </data>
   <data name="Round {0} catch" xml:space="preserve">
-    <value>قبض صحيح في الجولة {0}</value>
+    <value>قبض صح في الجولة {0}</value>
   </data>
   <data name="Round {0} wrong arrest" xml:space="preserve">
-    <value>قبض خاطئ في الجولة {0}</value>
+    <value>قبض غلط في الجولة {0}</value>
   </data>
   <data name="Round {0}: {1}" xml:space="preserve">
     <value>الجولة {0}: {1}</value>
   </data>
   <data name="Scores" xml:space="preserve">
-    <value>النقاط</value>
+    <value>النقط</value>
   </data>
   <data name="Sign in" xml:space="preserve">
-    <value>تسجيل الدخول</value>
+    <value>سجّل دخول</value>
   </data>
   <data name="Sign in to continue." xml:space="preserve">
-    <value>سجّل الدخول للمتابعة.</value>
+    <value>سجّل دخولك عشان تكمّل.</value>
   </data>
   <data name="Sign out" xml:space="preserve">
-    <value>تسجيل الخروج</value>
+    <value>اخرج من الحساب</value>
   </data>
   <data name="Sign out failed. Try again." xml:space="preserve">
-    <value>فشل تسجيل الخروج. حاول مرة أخرى.</value>
+    <value>مقدرناش نخرّجك من الحساب. جرّب تاني.</value>
   </data>
   <data name="Solution" xml:space="preserve">
     <value>الحل</value>
   </data>
   <data name="Spectator view: public board only." xml:space="preserve">
-    <value>عرض المشاهد: اللوحة العامة فقط.</value>
+    <value>وضع المتفرج: اللوحة العامة بس.</value>
   </data>
   <data name="Spectator: public board only" xml:space="preserve">
-    <value>مشاهد: اللوحة العامة فقط</value>
+    <value>متفرج: اللوحة العامة بس</value>
   </data>
   <data name="Spectator: the public board stays visible, but actions are closed." xml:space="preserve">
-    <value>مشاهد: اللوحة العامة ظاهرة، لكن الإجراءات مغلقة.</value>
-  </data>
-  <data name="Start" xml:space="preserve">
-    <value>ابدأ</value>
+    <value>متفرج: اللوحة العامة ظاهرة، بس الإجراءات مقفولة.</value>
   </data>
   <data name="Startup cancelled." xml:space="preserve">
-    <value>تم إلغاء البدء.</value>
+    <value>البدء اتلغى.</value>
   </data>
   <data name="Statement submitted." xml:space="preserve">
-    <value>تم إرسال الإفادة.</value>
+    <value>الإفادة اتبعتت.</value>
   </data>
   <data name="Statements" xml:space="preserve">
     <value>الإفادات</value>
   </data>
   <data name="Stay" xml:space="preserve">
-    <value>البقاء</value>
+    <value>خليك</value>
   </data>
   <data name="Submit answer" xml:space="preserve">
-    <value>إرسال الإجابة</value>
+    <value>ابعت الإجابة</value>
   </data>
   <data name="Submit statement" xml:space="preserve">
-    <value>إرسال الإفادة</value>
+    <value>ابعت الإفادة</value>
   </data>
   <data name="That email is already registered." xml:space="preserve">
-    <value>هذا البريد الإلكتروني مسجّل بالفعل.</value>
+    <value>الإيميل ده متسجّل قبل كده.</value>
   </data>
   <data name="The Last Clue" xml:space="preserve">
     <value>الدليل الأخير</value>
@@ -497,163 +476,154 @@
     <value>فريق مشروع الدليل الأخير</value>
   </data>
   <data name="The action was rejected." xml:space="preserve">
-    <value>تم رفض الإجراء.</value>
+    <value>الإجراء اترفض.</value>
   </data>
   <data name="The arrest resolves when the phase ends." xml:space="preserve">
-    <value>يتحدد القبض عند انتهاء المرحلة.</value>
+    <value>القبض بيتحدد لما المرحلة تخلص.</value>
   </data>
   <data name="The case could not be loaded. The room is back in the lobby." xml:space="preserve">
-    <value>تعذّر تحميل القضية. رجعت الغرفة إلى الردهة.</value>
+    <value>مقدرناش نحمّل القضية. الأوضة رجعت للردهة.</value>
   </data>
   <data name="The case library is not ready. Try again later." xml:space="preserve">
-    <value>مكتبة القضايا غير جاهزة. حاول مرة أخرى لاحقًا.</value>
+    <value>مكتبة القضايا مش جاهزة. جرّب تاني بعدين.</value>
   </data>
   <data name="The confirmation does not reveal any role. You can rejoin only while your reconnect window is open." xml:space="preserve">
-    <value>التأكيد لا يكشف أي دور. يمكنك العودة فقط ما دامت مهلة إعادة الاتصال مفتوحة.</value>
+    <value>التأكيد مش بيكشف أي دور. تقدر ترجع بس طول ما مهلة الرجوع لسه مفتوحة.</value>
   </data>
   <data name="The game could not be recovered safely." xml:space="preserve">
-    <value>تعذّر استرجاع اللعبة بأمان.</value>
+    <value>مقدرناش نرجّع اللعبة بأمان.</value>
   </data>
   <data name="The game has already ended. Reloading the current state." xml:space="preserve">
-    <value>اللعبة انتهت بالفعل. جارٍ تحميل الحالة الحالية.</value>
+    <value>اللعبة خلصت خلاص. بنحمّل الحالة دلوقتي.</value>
   </data>
   <data name="The game has ended." xml:space="preserve">
-    <value>انتهت اللعبة.</value>
+    <value>اللعبة خلصت.</value>
   </data>
   <data name="The game phase has changed. Reload the current state." xml:space="preserve">
-    <value>تغيّرت مرحلة اللعبة. أعد تحميل الحالة الحالية.</value>
+    <value>مرحلة اللعبة اتغيرت. حمّل الحالة من جديد.</value>
   </data>
   <data name="The game was cancelled." xml:space="preserve">
-    <value>تم إلغاء اللعبة.</value>
+    <value>اللعبة اتلغت.</value>
   </data>
   <data name="The game was cancelled. No points were awarded." xml:space="preserve">
-    <value>تم إلغاء اللعبة. لم تُمنح أي نقاط.</value>
+    <value>اللعبة اتلغت. محدش خد نقط.</value>
   </data>
   <data name="The phase changed or the action was already submitted. Reloading the current state." xml:space="preserve">
-    <value>تغيّرت المرحلة أو تم إرسال الإجراء من قبل. جارٍ تحميل الحالة الحالية.</value>
+    <value>المرحلة اتغيرت أو الإجراء اتبعت قبل كده. بنحمّل الحالة دلوقتي.</value>
   </data>
   <data name="The request conflicts with the current state." xml:space="preserve">
-    <value>الطلب يتعارض مع الحالة الحالية.</value>
+    <value>الطلب ده مش ماشي مع الحالة دلوقتي.</value>
   </data>
   <data name="The request could not be completed." xml:space="preserve">
-    <value>تعذّر إكمال الطلب.</value>
+    <value>مقدرناش نكمّل الطلب.</value>
   </data>
   <data name="The request is invalid." xml:space="preserve">
-    <value>الطلب غير صالح.</value>
+    <value>الطلب مش صالح.</value>
   </data>
   <data name="The request is too large." xml:space="preserve">
-    <value>الطلب كبير جدًا.</value>
+    <value>الطلب كبير أوي.</value>
   </data>
   <data name="The requested resource was not found." xml:space="preserve">
-    <value>العنصر المطلوب غير موجود.</value>
+    <value>الحاجة اللي بتدور عليها مش موجودة.</value>
   </data>
   <data name="The result is being prepared." xml:space="preserve">
-    <value>جارٍ تجهيز النتيجة.</value>
+    <value>بنجهّز النتيجة.</value>
   </data>
   <data name="The result is not available yet." xml:space="preserve">
-    <value>النتيجة غير متاحة بعد.</value>
+    <value>النتيجة لسه مش جاهزة.</value>
   </data>
   <data name="The room has more than 8 players." xml:space="preserve">
-    <value>الغرفة فيها أكثر من 8 لاعبين.</value>
+    <value>الأوضة فيها أكتر من 8 لاعيبة.</value>
   </data>
   <data name="The service is temporarily unavailable." xml:space="preserve">
-    <value>الخدمة غير متاحة مؤقتًا.</value>
+    <value>الخدمة واقفة شوية.</value>
   </data>
   <data name="This action was already submitted." xml:space="preserve">
-    <value>تم إرسال هذا الإجراء من قبل.</value>
+    <value>الإجراء ده اتبعت قبل كده.</value>
   </data>
   <data name="This content type is not supported." xml:space="preserve">
-    <value>نوع المحتوى هذا غير مدعوم.</value>
+    <value>نوع المحتوى ده مش مدعوم.</value>
   </data>
   <data name="This game did not start." xml:space="preserve">
-    <value>هذه اللعبة لم تبدأ.</value>
+    <value>اللعبة دي لسه مابدأتش.</value>
   </data>
   <data name="This game is not available, or you are no longer a member." xml:space="preserve">
-    <value>هذه اللعبة غير متاحة، أو لم تعد عضوًا فيها.</value>
+    <value>اللعبة دي مش متاحة، أو إنت مبقيتش فيها.</value>
   </data>
   <data name="This game is not available." xml:space="preserve">
-    <value>هذه اللعبة غير متاحة.</value>
+    <value>اللعبة دي مش متاحة.</value>
   </data>
   <data name="This request ID was used for a different request." xml:space="preserve">
-    <value>معرّف الطلب هذا استُخدم لطلب مختلف.</value>
+    <value>رقم الطلب ده اتستخدم في طلب تاني.</value>
   </data>
   <data name="This request method is not allowed." xml:space="preserve">
-    <value>طريقة الطلب هذه غير مسموحة.</value>
+    <value>طريقة الطلب دي مش مسموحة.</value>
   </data>
   <data name="This room is full." xml:space="preserve">
-    <value>هذه الغرفة ممتلئة.</value>
+    <value>الأوضة دي مليانة.</value>
   </data>
   <data name="This room is no longer accepting players." xml:space="preserve">
-    <value>هذه الغرفة لم تعد تستقبل لاعبين.</value>
-  </data>
-  <data name="This week" xml:space="preserve">
-    <value>هذا الأسبوع</value>
+    <value>الأوضة دي مبقتش بتستقبل لاعيبة.</value>
   </data>
   <data name="Too many requests. Try again later." xml:space="preserve">
-    <value>طلبات كثيرة. حاول مرة أخرى لاحقًا.</value>
+    <value>طلبات كتير. جرّب تاني بعدين.</value>
   </data>
   <data name="Total" xml:space="preserve">
     <value>المجموع</value>
   </data>
   <data name="Total points" xml:space="preserve">
-    <value>مجموع النقاط</value>
+    <value>مجموع النقط</value>
   </data>
   <data name="Unable to complete the request" xml:space="preserve">
-    <value>تعذّر إكمال الطلب</value>
+    <value>مقدرناش نكمّل الطلب</value>
   </data>
   <data name="Unanswered" xml:space="preserve">
-    <value>بدون إجابة</value>
+    <value>من غير إجابة</value>
   </data>
   <data name="Use at least 8 characters and include a digit." xml:space="preserve">
-    <value>استخدم 8 أحرف على الأقل وفيها رقم واحد على الأقل.</value>
+    <value>استخدم 8 حروف على الأقل وفيهم رقم واحد على الأقل.</value>
   </data>
   <data name="View result" xml:space="preserve">
-    <value>عرض النتيجة</value>
+    <value>شوف النتيجة</value>
   </data>
   <data name="Waiting for every player to mark ready." xml:space="preserve">
-    <value>في انتظار أن يضغط كل اللاعبين جاهز.</value>
+    <value>مستنيين كل اللاعيبة يدوسوا جاهز.</value>
   </data>
   <data name="Waiting for every player to reconnect." xml:space="preserve">
-    <value>في انتظار عودة اتصال كل اللاعبين.</value>
+    <value>مستنيين اتصال كل اللاعيبة يرجع.</value>
   </data>
   <data name="Waiting for the host to start." xml:space="preserve">
-    <value>في انتظار أن يبدأ المضيف.</value>
+    <value>مستنيين صاحب الأوضة يبدأ.</value>
   </data>
   <data name="Waiting for your partner's vote." xml:space="preserve">
-    <value>في انتظار صوت زميلك.</value>
-  </data>
-  <data name="Week:" xml:space="preserve">
-    <value>الأسبوع:</value>
-  </data>
-  <data name="Weeks start Monday 00:00 UTC." xml:space="preserve">
-    <value>يبدأ الأسبوع يوم الاثنين 00:00 بتوقيت UTC.</value>
+    <value>مستنيين صوت زميلك.</value>
   </data>
   <data name="Write a question before submitting." xml:space="preserve">
-    <value>اكتب سؤالًا قبل الإرسال.</value>
+    <value>اكتب سؤال الأول.</value>
   </data>
   <data name="Write a statement before submitting." xml:space="preserve">
-    <value>اكتب إفادة قبل الإرسال.</value>
+    <value>اكتب إفادة الأول.</value>
   </data>
   <data name="Write an answer before submitting." xml:space="preserve">
-    <value>اكتب إجابة قبل الإرسال.</value>
+    <value>اكتب إجابة الأول.</value>
   </data>
   <data name="You" xml:space="preserve">
-    <value>أنت</value>
+    <value>إنت</value>
   </data>
   <data name="You already belong to a room." xml:space="preserve">
-    <value>أنت بالفعل عضو في غرفة.</value>
+    <value>إنت أصلًا في أوضة.</value>
   </data>
   <data name="You are in a room" xml:space="preserve">
-    <value>أنت داخل غرفة</value>
+    <value>إنت جوه أوضة</value>
   </data>
   <data name="You cannot perform this action." xml:space="preserve">
-    <value>لا يمكنك تنفيذ هذا الإجراء.</value>
+    <value>مينفعش تعمل الإجراء ده.</value>
   </data>
   <data name="You have not finished a game yet. Your completed games will show up here." xml:space="preserve">
-    <value>لم تُنهِ أي لعبة بعد. ستظهر ألعابك المكتملة هنا.</value>
+    <value>لسه ماخلصتش ولا لعبة. ألعابك اللي خلصت هتظهر هنا.</value>
   </data>
   <data name="You left the game." xml:space="preserve">
-    <value>لقد غادرت اللعبة.</value>
+    <value>إنت خرجت من اللعبة.</value>
   </data>
   <data name="Your answer" xml:space="preserve">
     <value>إجابتك</value>
@@ -665,7 +635,7 @@
     <value>لوحتك الخاصة</value>
   </data>
   <data name="Your private panel opens when the case is ready." xml:space="preserve">
-    <value>تفتح لوحتك الخاصة عندما تجهز القضية.</value>
+    <value>لوحتك الخاصة هتتفتح لما القضية تجهز.</value>
   </data>
   <data name="Your script" xml:space="preserve">
     <value>دورك المكتوب</value>
@@ -674,13 +644,13 @@
     <value>إفادتك</value>
   </data>
   <data name="Your vote is final and cannot be changed." xml:space="preserve">
-    <value>صوتك نهائي ولا يمكن تغييره.</value>
+    <value>صوتك نهائي ومينفعش يتغير.</value>
   </data>
   <data name="Your vote is locked on {0}." xml:space="preserve">
-    <value>تم تثبيت صوتك على {0}.</value>
+    <value>صوتك اتثبت على {0}.</value>
   </data>
   <data name="Your vote is locked." xml:space="preserve">
-    <value>تم تثبيت صوتك.</value>
+    <value>صوتك اتثبت.</value>
   </data>
   <data name="a player" xml:space="preserve">
     <value>لاعب</value>
@@ -689,55 +659,55 @@
     <value>بشخصية {0}</value>
   </data>
   <data name="asked {0}:" xml:space="preserve">
-    <value>سأل {0}:</value>
+    <value>{0} سأل:</value>
   </data>
   <data name="error:INVALID_INPUT" xml:space="preserve">
-    <value>الطلب غير صالح.</value>
+    <value>الطلب مش صالح.</value>
   </data>
   <data name="error:NOT_FOUND" xml:space="preserve">
-    <value>العنصر المطلوب غير موجود.</value>
+    <value>الحاجة اللي بتدور عليها مش موجودة.</value>
   </data>
   <data name="error:RATE_LIMITED" xml:space="preserve">
-    <value>طلبات كثيرة. حاول مرة أخرى لاحقًا.</value>
+    <value>طلبات كتير. جرّب تاني بعدين.</value>
   </data>
   <data name="pick up where you left off." xml:space="preserve">
-    <value>كمّل من حيث توقفت.</value>
+    <value>كمّل من مكان ما وقفت.</value>
   </data>
   <data name="{0} (you)" xml:space="preserve">
-    <value>{0} (أنت)</value>
+    <value>{0} (إنت)</value>
   </data>
   <data name="{0} accusations left" xml:space="preserve">
-    <value>الاتهامات المتبقية: {0}</value>
+    <value>الاتهامات الفاضلة: {0}</value>
   </data>
   <data name="{0} accusations left." xml:space="preserve">
-    <value>الاتهامات المتبقية: {0}.</value>
+    <value>الاتهامات الفاضلة: {0}.</value>
   </data>
   <data name="{0} of at least 4 players are in the room." xml:space="preserve">
-    <value>في الغرفة {0} من 4 لاعبين على الأقل.</value>
+    <value>في الأوضة {0} من 4 لاعيبة على الأقل.</value>
   </data>
   <data name="{0} was arrested and revealed innocent." xml:space="preserve">
-    <value>تم القبض على {0} وثبتت براءته.</value>
+    <value>{0} اتقبض عليه وطلع بريء.</value>
   </data>
   <data name="{0} was arrested." xml:space="preserve">
-    <value>تم القبض على {0}.</value>
+    <value>{0} اتقبض عليه.</value>
   </data>
   <data name="Welcome back, detective." xml:space="preserve">
-    <value>أهلاً بعودتك أيها المحقق.</value>
+    <value>نوّرت تاني يا محقق.</value>
   </data>
   <data name="Join the investigation." xml:space="preserve">
-    <value>انضم إلى التحقيق.</value>
+    <value>انضم للتحقيق.</value>
   </data>
   <data name="Case file open" xml:space="preserve">
     <value>ملف القضية مفتوح</value>
   </data>
   <data name="One of you is lying. Find out who." xml:space="preserve">
-    <value>أحدكم يكذب. اكتشف من هو.</value>
+    <value>واحد فيكم بيكدب. اكتشف مين.</value>
   </data>
   <data name="Active case" xml:space="preserve">
-    <value>قضية جارية</value>
+    <value>قضية شغالة</value>
   </data>
-  <data name="Waiting for detectives" xml:space="preserve">
-    <value>في انتظار المحققين</value>
+  <data name="Waiting for players" xml:space="preserve">
+    <value>مستنيين اللاعيبة</value>
   </data>
   <data name="Confidential" xml:space="preserve">
     <value>سري</value>
@@ -745,20 +715,17 @@
   <data name="Detective file" xml:space="preserve">
     <value>ملف المحقق</value>
   </data>
-  <data name="Hall of fame" xml:space="preserve">
-    <value>لوحة الشرف</value>
-  </data>
-  <data name="A social deduction experience" xml:space="preserve">
-    <value>تجربة استنتاج جماعية</value>
-  </data>
   <data name="Trust no one." xml:space="preserve">
-    <value>لا تثق بأحد.</value>
+    <value>ماتثقش في حد.</value>
   </data>
   <data name="Find the truth." xml:space="preserve">
-    <value>اكتشف الحقيقة.</value>
+    <value>اكشف الحقيقة.</value>
   </data>
-  <data name="A crime has been committed. The truth is buried in secrets, stories and evidence. Can your team uncover the criminal before the final clue?" xml:space="preserve">
-    <value>وقعت جريمة. والحقيقة مدفونة وسط الأسرار والروايات والأدلة. هل يستطيع فريقك كشف المجرم قبل ظهور الدليل الأخير؟</value>
+  <data name="A crime has been committed. Everyone has a secret. One of you is the criminal." xml:space="preserve">
+    <value>حصلت جريمة. كل واحد فيكم مخبّي سر. وواحد منكم هو المجرم.</value>
+  </data>
+  <data name="Can your team uncover the truth before the final clue?" xml:space="preserve">
+    <value>فريقك يقدر يكشف الحقيقة قبل الدليل الأخير؟</value>
   </data>
   <data name="Enter the investigation" xml:space="preserve">
     <value>ابدأ التحقيق</value>
@@ -766,109 +733,1021 @@
   <data name="Classified" xml:space="preserve">
     <value>سري للغاية</value>
   </data>
-  <data name="Case details" xml:space="preserve">
-    <value>تفاصيل القضية</value>
-  </data>
-  <data name="Case file No. 001" xml:space="preserve">
-    <value>ملف القضية رقم 001</value>
-  </data>
-  <data name="Unsolved" xml:space="preserve">
-    <value>غير محلولة</value>
-  </data>
-  <data name="Rounds" xml:space="preserve">
-    <value>الجولات</value>
-  </data>
-  <data name="Format" xml:space="preserve">
-    <value>النمط</value>
-  </data>
-  <data name="Live online" xml:space="preserve">
-    <value>مباشر عبر الإنترنت</value>
-  </data>
-  <data name="The rules of the case" xml:space="preserve">
-    <value>قواعد القضية</value>
-  </data>
   <data name="Every detail matters." xml:space="preserve">
-    <value>كل تفصيلة مهمة.</value>
+    <value>كل تفصيلة فارقة.</value>
   </data>
-  <data name="Read between the lines. Listen closely. And remember: the person telling the truth may be the one in the most danger." xml:space="preserve">
-    <value>اقرأ ما بين السطور. أنصت جيدًا. وتذكّر: قد يكون الشخص الذي يقول الحقيقة هو الأكثر عرضة للخطر.</value>
+  <data name="Three steps. One mystery. Trust no one." xml:space="preserve">
+    <value>تلات خطوات. لغز واحد. ماتثقش في حد.</value>
   </data>
   <data name="Get your role" xml:space="preserve">
     <value>اعرف دورك</value>
   </data>
-  <data name="Join a room with 4 to 8 players. You might be a detective, an innocent or the criminal. Your role is yours alone." xml:space="preserve">
-    <value>انضم إلى غرفة تضم من 4 إلى 8 لاعبين. قد تكون المحقق أو بريئًا أو المجرم. دورك سر لا يعرفه سواك.</value>
+  <data name="Your identity is your secret." xml:space="preserve">
+    <value>هويتك هي سرّك.</value>
+  </data>
+  <data name="Join a room with 4 to 8 players. You could be a detective, an innocent, or the criminal. Your role is yours alone." xml:space="preserve">
+    <value>ادخل أوضة فيها من 4 لـ 8 لاعيبة. ممكن تطلع محقق أو بريء أو المجرم. دورك سر محدش يعرفه غيرك.</value>
   </data>
   <data name="Question everything" xml:space="preserve">
-    <value>شكّك في كل شيء</value>
+    <value>شكّ في كل حاجة</value>
   </data>
-  <data name="Share your statement, question suspects and study the clues as the case unfolds across three rounds." xml:space="preserve">
-    <value>اكتب أقوالك، واستجوب المشتبه بهم، وافحص الأدلة مع تطور القضية عبر ثلاث جولات.</value>
+  <data name="Every answer hides a clue." xml:space="preserve">
+    <value>كل إجابة وراها دليل.</value>
+  </data>
+  <data name="Share statements, question suspects and examine clues. Every answer could reveal a hidden truth." xml:space="preserve">
+    <value>قول إفادتك، واستجوب المشتبه فيهم، وافحص الأدلة. أي إجابة ممكن تكشف حقيقة مستخبية.</value>
   </data>
   <data name="Make the call" xml:space="preserve">
-    <value>اتخذ القرار</value>
+    <value>خد القرار</value>
   </data>
-  <data name="When the evidence is on the table, the detectives vote. Catch the criminal, or let them walk free." xml:space="preserve">
-    <value>عندما تصبح الأدلة واضحة، يصوّت المحققون. اقبض على المجرم أو دعه يهرب.</value>
+  <data name="Find the criminal before time runs out." xml:space="preserve">
+    <value>اكشف المجرم قبل ما الوقت يخلص.</value>
   </data>
-  <data name="Built for suspicion" xml:space="preserve">
-    <value>صُممت لتثير الشك</value>
+  <data name="Detectives cast their votes. Catch the criminal before three rounds are over, or let them escape." xml:space="preserve">
+    <value>المحققين بيصوّتوا. اقبضوا على المجرم قبل ما التلات جولات يخلصوا، أو سيبوه يهرب.</value>
   </data>
   <data name="No two cases are the same." xml:space="preserve">
-    <value>لا توجد قضيتان متشابهتان.</value>
+    <value>مفيش قضيتين شبه بعض.</value>
   </data>
   <data name="Every session is a new story. Every player holds a different piece of the truth." xml:space="preserve">
-    <value>كل مباراة حكاية جديدة، وكل لاعب يمتلك جزءًا مختلفًا من الحقيقة.</value>
+    <value>كل ماتش حكاية جديدة، وكل لاعب معاه حتة مختلفة من الحقيقة.</value>
   </data>
   <data name="AI-crafted mysteries" xml:space="preserve">
-    <value>قضايا من ابتكار الذكاء الاصطناعي</value>
+    <value>قضايا بيألفها الذكاء الاصطناعي</value>
   </data>
   <data name="Fresh cases, suspects, motives and evidence make every investigation unpredictable." xml:space="preserve">
-    <value>قضايا ومشتبه بهم ودوافع وأدلة جديدة تجعل كل تحقيق غير متوقع.</value>
+    <value>قضايا ومشتبه فيهم ودوافع وأدلة جديدة بتخلّي كل تحقيق مفاجأة.</value>
   </data>
   <data name="Secret roles" xml:space="preserve">
     <value>أدوار سرية</value>
   </data>
-  <data name="Private information gives every player a reason to question what they hear." xml:space="preserve">
-    <value>المعلومات الخاصة تمنح كل لاعب سببًا للتشكيك فيما يسمعه.</value>
+  <data name="Private identities and information give every player a reason to question what they hear." xml:space="preserve">
+    <value>الهويات والمعلومات السرية بتدّي كل لاعب سبب يشكّ في اللي بيسمعه.</value>
   </data>
   <data name="Live multiplayer" xml:space="preserve">
-    <value>لعب جماعي مباشر</value>
+    <value>لعب جماعي لايف</value>
   </data>
-  <data name="Play together in real time, from 4 to 8 players, wherever you are." xml:space="preserve">
-    <value>العبوا معًا في الوقت الفعلي من 4 إلى 8 لاعبين، أينما كنتم.</value>
+  <data name="Play together in real time, with 4 to 8 players, wherever you are." xml:space="preserve">
+    <value>العبوا مع بعض في نفس اللحظة، من 4 لـ 8 لاعيبة، من أي مكان.</value>
   </data>
   <data name="Three tense rounds" xml:space="preserve">
-    <value>ثلاث جولات مشحونة</value>
+    <value>تلات جولات مولّعة</value>
   </data>
   <data name="A ticking clock keeps the pressure high from the first statement to the final vote." xml:space="preserve">
-    <value>عداد تنازلي يرفع التوتر من أول أقوال حتى التصويت الأخير.</value>
+    <value>عدّاد تنازلي بيعلّي التوتر من أول إفادة لحد آخر تصويت.</value>
   </data>
-  <data name="The investigation" xml:space="preserve">
-    <value>داخل التحقيق</value>
+  <data name="Evidence reveals" xml:space="preserve">
+    <value>كشف الأدلة</value>
+  </data>
+  <data name="Discover public and private clues that can change the direction of an investigation." xml:space="preserve">
+    <value>اكتشف أدلة علنية وسرية ممكن تقلب التحقيق.</value>
+  </data>
+  <data name="Competitive rankings" xml:space="preserve">
+    <value>ترتيب وتنافس</value>
+  </data>
+  <data name="Earn points, unlock achievements and rise through the ranks." xml:space="preserve">
+    <value>اجمع نقط، وافتح إنجازات، واطلع في الرتب.</value>
   </data>
   <data name="The truth is never the whole story." xml:space="preserve">
-    <value>الحقيقة ليست القصة كاملة أبدًا.</value>
+    <value>الحقيقة عمرها ما بتكون الحكاية كلها.</value>
   </data>
   <data name="Piece together statements, connect the evidence and decide who is hiding something. Every clue can change everything." xml:space="preserve">
-    <value>اربط الأقوال بالأدلة، واكتشف التناقضات، وحدد من يخفي شيئًا. دليل واحد قد يغيّر كل شيء.</value>
+    <value>اربط الإفادات بالأدلة، واكشف التناقضات، وحدد مين مخبّي حاجة. دليل واحد ممكن يقلب كل حاجة.</value>
   </data>
   <data name="“The smallest detail can expose the biggest lie.”" xml:space="preserve">
-    <value>«أصغر تفصيلة قد تكشف أكبر كذبة.»</value>
+    <value>«أصغر تفصيلة ممكن تكشف أكبر كدبة.»</value>
   </data>
-  <data name="— Field note, case 001" xml:space="preserve">
-    <value>— ملاحظة ميدانية، القضية 001</value>
+  <data name="Field note / 001" xml:space="preserve">
+    <value>ملاحظة ميدانية / 001</value>
   </data>
-  <data name="Your case is waiting" xml:space="preserve">
-    <value>قضيتك في انتظارك</value>
+  <data name="Investigation archive — Case 001" xml:space="preserve">
+    <value>أرشيف التحقيق — القضية 001</value>
   </data>
   <data name="The clock is already ticking." xml:space="preserve">
-    <value>الوقت بدأ ينفد بالفعل.</value>
+    <value>الوقت بدأ يخلص.</value>
   </data>
   <data name="Gather your people. Choose your words carefully. The next case starts with you." xml:space="preserve">
-    <value>اجمع فريقك. اختر كلماتك بعناية. القضية القادمة تبدأ بك.</value>
+    <value>لمّ فريقك. اختار كلامك كويس. القضية الجاية بتبدأ بيك.</value>
   </data>
   <data name="Start a new case" xml:space="preserve">
     <value>ابدأ قضية جديدة</value>
+  </data>
+  <data name="Discover how to play" xml:space="preserve">
+    <value>اعرف إزاي تلعب</value>
+  </data>
+  <data name="How to play" xml:space="preserve">
+    <value>إزاي تلعب</value>
+  </data>
+  <data name="Features" xml:space="preserve">
+    <value>المميزات</value>
+  </data>
+  <data name="Play now" xml:space="preserve">
+    <value>العب دلوقتي</value>
+  </data>
+  <data name="Privacy Policy" xml:space="preserve">
+    <value>سياسة الخصوصية</value>
+  </data>
+  <data name="Terms of Service" xml:space="preserve">
+    <value>شروط الخدمة</value>
+  </data>
+  <data name="All rights reserved." xml:space="preserve">
+    <value>كل الحقوق محفوظة.</value>
+  </data>
+  <data name="Legal" xml:space="preserve">
+    <value>روابط قانونية</value>
+  </data>
+  <data name="This page is being prepared and will be published soon." xml:space="preserve">
+    <value>الصفحة دي لسه بتتجهز وهتنزل قريب.</value>
+  </data>
+  <data name="4–8 players" xml:space="preserve">
+    <value>من 4 لـ 8 لاعيبة</value>
+  </data>
+  <data name="3 rounds" xml:space="preserve">
+    <value>3 جولات</value>
+  </data>
+  <data name="1 criminal" xml:space="preserve">
+    <value>مجرم واحد</value>
+  </data>
+  <data name="Already an investigator?" xml:space="preserve">
+    <value>محقق أصلًا؟</value>
+  </data>
+  <data name="Enter your email address." xml:space="preserve">
+    <value>اكتب إيميلك.</value>
+  </data>
+  <data name="Enter your password." xml:space="preserve">
+    <value>اكتب الباسورد.</value>
+  </data>
+  <data name="Checking..." xml:space="preserve">
+    <value>بنتأكد...</value>
+  </data>
+  <data name="Creating account..." xml:space="preserve">
+    <value>بنعمل الحساب...</value>
+  </data>
+  <data name="Show password" xml:space="preserve">
+    <value>اظهر الباسورد</value>
+  </data>
+  <data name="Hide password" xml:space="preserve">
+    <value>اخفي الباسورد</value>
+  </data>
+  <data name="Psst… did you mean {0}?" xml:space="preserve">
+    <value>بُص… قصدك {0}؟</value>
+  </data>
+  <data name="Yes, fix it" xml:space="preserve">
+    <value>أيوه، صلّحه</value>
+  </data>
+  <data name="Click a suspect to question him · push the lamp, or look closer with the glass" xml:space="preserve">
+    <value>دوس على أي مشتبه فيه عشان تستجوبه · زُق اللمبة، أو قرّب العدسة وشوف</value>
+  </data>
+  <data name="Clue {0} of {1}" xml:space="preserve">
+    <value>دليل {0} من {1}</value>
+  </data>
+  <data name="…" xml:space="preserve">
+    <value>…</value>
+  </data>
+  <data name="Spent the night at the station. Ask the desk sergeant… if he's awake." xml:space="preserve">
+    <value>كنت في القسم طول الليل. اسأل العسكري… لو صاحي.</value>
+  </data>
+  <data name="That light's in my eyes. Is this an interrogation or a photo shoot?" xml:space="preserve">
+    <value>النور ده في عيني يا باشا. ده استجواب ولا جلسة تصوير؟</value>
+  </data>
+  <data name="A trench coat in summer makes me odd, detective. Not guilty." xml:space="preserve">
+    <value>لابس بالطو في الصيف؟ ده يخليني غريب يا حضرة المحقق، مش مجرم.</value>
+  </data>
+  <data name="Got evidence? No? Then we're done talking." xml:space="preserve">
+    <value>معاك دليل؟ لأ؟ يبقى نكمّل سكوت.</value>
+  </data>
+  <data name="…Fine. I was there. But it wasn't me. I swear on my hat." xml:space="preserve">
+    <value>…طب ماشي. كنت هناك. بس مش أنا. وحياة البرنيطة دي.</value>
+  </data>
+  <data name="M-me? I was at the library! Reading… a book. About… books." xml:space="preserve">
+    <value>أ-أنا؟ كنت في المكتبة! بقرا… كتاب. عن… الكتب.</value>
+  </data>
+  <data name="I'm not sweating from fear. My glasses are sweating." xml:space="preserve">
+    <value>أنا مش بعرق من الخوف… دي النضارة اللي بتعرق.</value>
+  </data>
+  <data name="The librarian can vouch for me! She left at nine, but… she believes in me." xml:space="preserve">
+    <value>أمينة المكتبة تشهدلي! هي مشيت الساعة تسعة بس… قلبها معايا.</value>
+  </data>
+  <data name="I returned a book two days late once. I still can't sleep over it." xml:space="preserve">
+    <value>أنا مرة رجّعت كتاب متأخر يومين، ولسه ضميري مش مخليني أنام.</value>
+  </data>
+  <data name="Please, move the light… I'll confess to anything, even what I didn't do!" xml:space="preserve">
+    <value>أبوس إيدك بعّد النور ده… هعترف بأي حاجة، حتى اللي ما عملتهاش!</value>
+  </data>
+  <data name="I'm a respectable businessman, sir! Ask anyone at the market." xml:space="preserve">
+    <value>أنا تاجر محترم يا بيه! اسأل عليّا السوق كله.</value>
+  </data>
+  <data name="My shop was closed that night. A coincidence… lots of those lately." xml:space="preserve">
+    <value>المحل كان مقفول الليلة دي. صدفة… والصدف كتير اليومين دول.</value>
+  </data>
+  <data name="A cigar, detective? A gift. Not a bribe. A gift!" xml:space="preserve">
+    <value>تاخد سيجار يا باشا؟ هدية… مش رشوة، ها؟ هدية!</value>
+  </data>
+  <data name="I was having dinner. A big one. Look at me, I'm the evidence." xml:space="preserve">
+    <value>كنت بتعشى فتّة وكوارع. بُص لبطني، دي شاهدة إثبات.</value>
+  </data>
+  <data name="All right, all right! I saw someone in a hood… with glowing eyes!" xml:space="preserve">
+    <value>خلاص خلاص! شفت واحد لابس كابوشون… وعينيه بتنوّر!</value>
+  </data>
+  <data name="You're asking the wrong questions." xml:space="preserve">
+    <value>إنت بتسأل الأسئلة الغلط.</value>
+  </data>
+  <data name="The dark isn't afraid of your little lamp, detective." xml:space="preserve">
+    <value>الضلمة ما بتخافش من لمبتك الصغيرة دي يا محقق.</value>
+  </data>
+  <data name="I was here before you came… and I'll be here after you leave." xml:space="preserve">
+    <value>أنا هنا من قبل ما تيجي… وهفضل بعد ما تمشي.</value>
+  </data>
+  <data name="The last clue is closer than you think. Look behind you." xml:space="preserve">
+    <value>آخر دليل أقرب مما تتخيل. بُص وراك.</value>
+  </data>
+  <data name="A train ticket punched at 11:40 pm — he was out of town at midnight" xml:space="preserve">
+    <value>تذكرة قطر مخرومة الساعة ١١:٤٠ بالليل — كان برّه البلد وقت الجريمة</value>
+  </data>
+  <data name="Fresh ink on his cuff — he really was writing all night" xml:space="preserve">
+    <value>حبر طازة على كُمّه — كان بيكتب طول الليل فعلاً</value>
+  </data>
+  <data name="A small brass key — it opens the stolen safe!" xml:space="preserve">
+    <value>مفتاح نحاس صغير — بيفتح الخزنة اللي اتسرقت!</value>
+  </data>
+  <data name="A red thread from the cloak — nothing like it at the scene" xml:space="preserve">
+    <value>خيط أحمر من العباية — مالوش أي أثر في مكان الجريمة</value>
+  </data>
+  <data name="Me? I was on the 11:40 train. Do your homework, detective." xml:space="preserve">
+    <value>أنا؟ أنا كنت في قطر ١١:٤٠. ذاكر كويس يا محقق.</value>
+  </data>
+  <data name="I-I was writing all night! Look at my sleeve!" xml:space="preserve">
+    <value>أ-أنا كنت بكتب طول الليل! بُص على كُمّي!</value>
+  </data>
+  <data name="That's… that's my house key! …All right, it isn't." xml:space="preserve">
+    <value>ده… ده مفتاح الشقة! …خلاص، مش مفتاح الشقة.</value>
+  </data>
+  <data name="…Wrong." xml:space="preserve">
+    <value>…غلط.</value>
+  </data>
+  <data name="Bring the gavel down on the culprit · Esc to cancel" xml:space="preserve">
+    <value>انزل بالمطرقة على المجرم · Esc للإلغاء</value>
+  </data>
+  <data name="Guilty" xml:space="preserve">
+    <value>مذنب</value>
+  </data>
+  <data name="Edit profile" xml:space="preserve">
+    <value>عدّل الملف</value>
+  </data>
+  <data name="Choose your picture" xml:space="preserve">
+    <value>اختار صورتك</value>
+  </data>
+  <data name="Picture {0}" xml:space="preserve">
+    <value>الصورة {0}</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>احفظ</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Choose one of the pictures." xml:space="preserve">
+    <value>اختار صورة من الصور.</value>
+  </data>
+  <data name="Trainee" xml:space="preserve">
+    <value>متدرّب</value>
+  </data>
+  <data name="Investigator" xml:space="preserve">
+    <value>محقق</value>
+  </data>
+  <data name="Senior Investigator" xml:space="preserve">
+    <value>محقق أول</value>
+  </data>
+  <data name="Expert" xml:space="preserve">
+    <value>خبير</value>
+  </data>
+  <data name="First Case" xml:space="preserve">
+    <value>القضية الأولى</value>
+  </data>
+  <data name="First Detective Win" xml:space="preserve">
+    <value>أول فوز كمحقق</value>
+  </data>
+  <data name="First Criminal Win" xml:space="preserve">
+    <value>أول فوز كمجرم</value>
+  </data>
+  <data name="Could not save your profile. Try again." xml:space="preserve">
+    <value>مقدرناش نحفظ ملفك. جرّب تاني.</value>
+  </data>
+  <data name="Finish {0} games." xml:space="preserve">
+    <value>الألعاب اللي خلصت: {0}</value>
+  </data>
+  <data name="Win {0} games as a detective." xml:space="preserve">
+    <value>مرات الفوز كمحقق: {0}</value>
+  </data>
+  <data name="Win {0} games as the criminal." xml:space="preserve">
+    <value>مرات الفوز كمجرم: {0}</value>
+  </data>
+  <data name="Earned on" xml:space="preserve">
+    <value>خدته في</value>
+  </data>
+  <data name="Not earned yet" xml:space="preserve">
+    <value>لسه ماخدتوش</value>
+  </data>
+  <data name="Seasoned Detective" xml:space="preserve">
+    <value>محقق متمرّس</value>
+  </data>
+  <data name="Veteran" xml:space="preserve">
+    <value>مخضرم</value>
+  </data>
+  <data name="Hawk Eye" xml:space="preserve">
+    <value>عين الصقر</value>
+  </data>
+  <data name="Chief Detective" xml:space="preserve">
+    <value>كبير المحققين</value>
+  </data>
+  <data name="The Fox" xml:space="preserve">
+    <value>الثعلب</value>
+  </data>
+  <data name="Mastermind" xml:space="preserve">
+    <value>العقل المدبّر</value>
+  </data>
+  <data name="Steadfast Innocent" xml:space="preserve">
+    <value>البريء الصامد</value>
+  </data>
+  <data name="First Strike" xml:space="preserve">
+    <value>ضربة أولى</value>
+  </data>
+  <data name="The Escapee" xml:space="preserve">
+    <value>الهارب</value>
+  </data>
+  <data name="Point Collector" xml:space="preserve">
+    <value>جامع النقاط</value>
+  </data>
+  <data name="Point Hoarder" xml:space="preserve">
+    <value>كنز النقاط</value>
+  </data>
+  <data name="Hot Streak" xml:space="preserve">
+    <value>سلسلة انتصارات</value>
+  </data>
+  <data name="All-Rounder" xml:space="preserve">
+    <value>متعدد الأدوار</value>
+  </data>
+  <data name="Win {0} games as an innocent." xml:space="preserve">
+    <value>مرات الفوز وإنت بريء: {0}</value>
+  </data>
+  <data name="Catch the criminal with the first accusation {0} times." xml:space="preserve">
+    <value>مسكت المجرم من أول اتهام: {0}</value>
+  </data>
+  <data name="Win as the criminal after surviving two accusations {0} times." xml:space="preserve">
+    <value>كسبت كمجرم بعد ما نجيت من اتهامين: {0}</value>
+  </data>
+  <data name="Reach {0} points." xml:space="preserve">
+    <value>مجموع النقط: {0}</value>
+  </data>
+  <data name="Win {0} games in a row." xml:space="preserve">
+    <value>انتصارات ورا بعض: {0}</value>
+  </data>
+  <data name="Win with {0} different roles." xml:space="preserve">
+    <value>كسبت بأدوار مختلفة: {0}</value>
+  </data>
+  <data name="Unlocks when your next game ends" xml:space="preserve">
+    <value>هيتفتح لما لعبتك الجاية تخلص</value>
+  </data>
+  <data name="Copy code" xml:space="preserve">
+    <value>انسخ الكود</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>اتنسخ</value>
+  </data>
+  <data name="Empty seat" xml:space="preserve">
+    <value>كرسي فاضي</value>
+  </data>
+  <data name="At least 4 to start" xml:space="preserve">
+    <value>4 لاعيبة على الأقل عشان تبدأ</value>
+  </data>
+  <data name="Start the investigation" xml:space="preserve">
+    <value>ابدأ التحقيق</value>
+  </data>
+  <data name="{0} of 2 questions left this round." xml:space="preserve">
+    <value>فاضلّك {0} من سؤالين في الجولة دي.</value>
+  </data>
+  <data name="The criminal was…" xml:space="preserve">
+    <value>المجرم كان…</value>
+  </data>
+  <data name="What really happened" xml:space="preserve">
+    <value>إيه اللي حصل بجد</value>
+  </data>
+  <data name="The trail of clues" xml:space="preserve">
+    <value>طريق الأدلة</value>
+  </data>
+  <data name="Detectives only" xml:space="preserve">
+    <value>للمحققين بس</value>
+  </data>
+  <data name="Case awards" xml:space="preserve">
+    <value>أوسمة القضية</value>
+  </data>
+  <data name="Sharpest Mind" xml:space="preserve">
+    <value>العقل الأذكى</value>
+  </data>
+  <data name="Named the criminal in round {0}." xml:space="preserve">
+    <value>اتّهم المجرم في الجولة {0}.</value>
+  </data>
+  <data name="Perfect Deception" xml:space="preserve">
+    <value>الخدعة الكاملة</value>
+  </data>
+  <data name="Fooled everyone to the very end." xml:space="preserve">
+    <value>ضحك على الكل لحد الآخر.</value>
+  </data>
+  <data name="The Untouchable" xml:space="preserve">
+    <value>بعيد عن الشبهات</value>
+  </data>
+  <data name="Not a single question came their way." xml:space="preserve">
+    <value>محدش سأله ولا سؤال.</value>
+  </data>
+  <data name="Wrongly Accused" xml:space="preserve">
+    <value>مظلوم</value>
+  </data>
+  <data name="Arrested, then cleared." xml:space="preserve">
+    <value>اتقبض عليه وطلع بريء.</value>
+  </data>
+  <data name="In the Spotlight" xml:space="preserve">
+    <value>تحت الأضواء</value>
+  </data>
+  <data name="Faced {0} questions." xml:space="preserve">
+    <value>اتسأل {0} أسئلة.</value>
+  </data>
+  <data name="The Storyteller" xml:space="preserve">
+    <value>الحكواتي</value>
+  </data>
+  <data name="Wrote {0} words." xml:space="preserve">
+    <value>كتب {0} كلمة.</value>
+  </data>
+  <data name="The Silent Type" xml:space="preserve">
+    <value>الساكت</value>
+  </data>
+  <data name="Said only {0} words." xml:space="preserve">
+    <value>قال {0} كلمات بس.</value>
+  </data>
+  <data name="Find the criminal before your accusations run out." xml:space="preserve">
+    <value>اكشف المجرم قبل ما اتهاماتك تخلص.</value>
+  </data>
+  <data name="Clear your name and help the detective find the truth." xml:space="preserve">
+    <value>برّئ نفسك وساعد المحقق يوصل للحقيقة.</value>
+  </data>
+  <data name="Mislead the detectives and do not get caught." xml:space="preserve">
+    <value>توّه المحققين وماتخليهمش يكشفوك.</value>
+  </data>
+  <data name="Your secret role" xml:space="preserve">
+    <value>دورك السري</value>
+  </data>
+  <data name="Next: your role" xml:space="preserve">
+    <value>اللي جاي: دورك</value>
+  </data>
+  <data name="Open the case" xml:space="preserve">
+    <value>افتح القضية</value>
+  </data>
+  <data name="A new case" xml:space="preserve">
+    <value>قضية جديدة</value>
+  </data>
+  <data name="The case file" xml:space="preserve">
+    <value>ملف القضية</value>
+  </data>
+  <data name="The suspects" xml:space="preserve">
+    <value>المشتبه فيهم</value>
+  </data>
+  <data name="Read the briefing and get to know the suspects." xml:space="preserve">
+    <value>اقرا ملخص القضية واتعرف على المشتبه فيهم.</value>
+  </data>
+  <data name="Listen to the suspects&#x27; statements." xml:space="preserve">
+    <value>اسمع إفادات المشتبه فيهم.</value>
+  </data>
+  <data name="Write your statement: where were you, and what did you see?" xml:space="preserve">
+    <value>اكتب إفادتك: كنت فين، وشفت إيه؟</value>
+  </data>
+  <data name="Question the suspects and look for the contradiction." xml:space="preserve">
+    <value>استجوب المشتبه فيهم ودوّر على التناقض.</value>
+  </data>
+  <data name="Get ready: the detective may question you." xml:space="preserve">
+    <value>خليك جاهز: المحقق ممكن يسألك.</value>
+  </data>
+  <data name="A new clue is on the table." xml:space="preserve">
+    <value>دليل جديد على الترابيزة.</value>
+  </data>
+  <data name="Time to accuse. Choose carefully." xml:space="preserve">
+    <value>جه وقت الاتهام. اختار كويس.</value>
+  </data>
+  <data name="The detective is choosing whom to accuse…" xml:space="preserve">
+    <value>المحقق بيختار هيتّهم مين…</value>
+  </data>
+  <data name="Arrest" xml:space="preserve">
+    <value>قبض</value>
+  </data>
+  <data name="Wrong person: they were innocent. The case goes on." xml:space="preserve">
+    <value>الشخص الغلط: كان بريء. القضية لسه مكمّلة.</value>
+  </data>
+  <data name="The criminal is behind bars." xml:space="preserve">
+    <value>المجرم ورا القضبان.</value>
+  </data>
+  <data name="Revealing the truth…" xml:space="preserve">
+    <value>بنكشف الحقيقة…</value>
+  </data>
+  <data name="New clue" xml:space="preserve">
+    <value>دليل جديد</value>
+  </data>
+  <data name="{0} new clues." xml:space="preserve">
+    <value>{0} أدلة جديدة.</value>
+  </data>
+  <data name="Accusation!" xml:space="preserve">
+    <value>اتهام!</value>
+  </data>
+  <data name="The detective accuses them with {0} pieces of evidence." xml:space="preserve">
+    <value>المحقق بيتّهمه ومعاه {0} من الأدلة.</value>
+  </data>
+  <data name="The detective accuses them without evidence." xml:space="preserve">
+    <value>المحقق بيتّهمه من غير أدلة.</value>
+  </data>
+  <data name="Defend yourself before the vote." xml:space="preserve">
+    <value>دافع عن نفسك قبل التصويت.</value>
+  </data>
+  <data name="Discuss, then vote." xml:space="preserve">
+    <value>اتناقشوا، وبعدين صوّتوا.</value>
+  </data>
+  <data name="The table voted {0} to {1}." xml:space="preserve">
+    <value>الحاضرين صوّتوا {0} قصاد {1}.</value>
+  </data>
+  <data name="Trial" xml:space="preserve">
+    <value>المحاكمة</value>
+  </data>
+  <data name="Vote now" xml:space="preserve">
+    <value>صوّت دلوقتي</value>
+  </data>
+  <data name="Guilty or not guilty? The majority decides." xml:space="preserve">
+    <value>مذنب ولا بريء؟ الأغلبية هي اللي بتقرر.</value>
+  </data>
+  <data name="The table is voting." xml:space="preserve">
+    <value>الحاضرين بيصوّتوا.</value>
+  </data>
+  <data name="Verdict" xml:space="preserve">
+    <value>الحكم</value>
+  </data>
+  <data name="Accusation rejected" xml:space="preserve">
+    <value>الاتهام اترفض</value>
+  </data>
+  <data name="The table voted {0} to {1}. {2} walks free." xml:space="preserve">
+    <value>الحاضرين صوّتوا {0} قصاد {1}. {2} طلع حر.</value>
+  </data>
+  <data name="Attach evidence (up to 3 clues)" xml:space="preserve">
+    <value>ضيف أدلة (لحد 3 أدلة)</value>
+  </data>
+  <data name="No clues yet: you can accuse without evidence." xml:space="preserve">
+    <value>لسه مفيش أدلة: تقدر تتّهم من غير أدلة.</value>
+  </data>
+  <data name="Why this suspect? (optional)" xml:space="preserve">
+    <value>ليه المشتبه فيه ده؟ (اختياري)</value>
+  </data>
+  <data name="Your accusation goes to trial: the suspect defends, then everyone votes." xml:space="preserve">
+    <value>اتهامك هيروح للمحاكمة: المشتبه فيه يدافع عن نفسه، وبعدين الكل يصوّت.</value>
+  </data>
+  <data name="The trial opens in a moment." xml:space="preserve">
+    <value>المحاكمة هتبدأ كمان شوية.</value>
+  </data>
+  <data name="The accused" xml:space="preserve">
+    <value>المتهم</value>
+  </data>
+  <data name="Discussion" xml:space="preserve">
+    <value>النقاش</value>
+  </data>
+  <data name="Vote" xml:space="preserve">
+    <value>التصويت</value>
+  </data>
+  <data name="The evidence" xml:space="preserve">
+    <value>الأدلة</value>
+  </data>
+  <data name="No evidence attached." xml:space="preserve">
+    <value>مفيش أدلة متضافة.</value>
+  </data>
+  <data name="What was said" xml:space="preserve">
+    <value>اللي اتقال</value>
+  </data>
+  <data name="Defense" xml:space="preserve">
+    <value>دفاع</value>
+  </data>
+  <data name="Your defense is on the record." xml:space="preserve">
+    <value>دفاعك اتسجل.</value>
+  </data>
+  <data name="The vote opens when the discussion ends." xml:space="preserve">
+    <value>التصويت بيبدأ لما النقاش يخلص.</value>
+  </data>
+  <data name="{0} of {1} have voted." xml:space="preserve">
+    <value>{0} من {1} صوّتوا.</value>
+  </data>
+  <data name="Your vote is in." xml:space="preserve">
+    <value>صوتك اتسجل.</value>
+  </data>
+  <data name="The table is deciding your fate." xml:space="preserve">
+    <value>الحاضرين هم اللي هيقرروا مصيرك.</value>
+  </data>
+  <data name="Your accusation counts as a guilty vote." xml:space="preserve">
+    <value>اتهامك بيتحسب صوت بالإدانة.</value>
+  </data>
+  <data name="Guilty, {0} to {1}: the accused is arrested." xml:space="preserve">
+    <value>مذنب، {0} قصاد {1}: المتهم اتقبض عليه.</value>
+  </data>
+  <data name="Rejected, {0} to {1}: the accusation falls." xml:space="preserve">
+    <value>مرفوض، {0} قصاد {1}: الاتهام وقع.</value>
+  </data>
+  <data name="Your defense" xml:space="preserve">
+    <value>دفاعك</value>
+  </data>
+  <data name="Your note (one line)" xml:space="preserve">
+    <value>تعليقك (سطر واحد)</value>
+  </data>
+  <data name="Submit defense" xml:space="preserve">
+    <value>ابعت دفاعك</value>
+  </data>
+  <data name="Post note" xml:space="preserve">
+    <value>انشر التعليق</value>
+  </data>
+  <data name="Defense submitted." xml:space="preserve">
+    <value>دفاعك اتبعت.</value>
+  </data>
+  <data name="Note posted." xml:space="preserve">
+    <value>تعليقك اتنشر.</value>
+  </data>
+  <data name="Not guilty" xml:space="preserve">
+    <value>مش مذنب</value>
+  </data>
+  <data name="Attach only clues you have seen." xml:space="preserve">
+    <value>ضيف الأدلة اللي شفتها بس.</value>
+  </data>
+  <data name="Attach at most 3 clues." xml:space="preserve">
+    <value>ضيف 3 أدلة بالكتير.</value>
+  </data>
+  <data name="Note must not be empty." xml:space="preserve">
+    <value>التعليق مينفعش يبقى فاضي.</value>
+  </data>
+  <data name="Investigation log" xml:space="preserve">
+    <value>سجل التحقيق</value>
+  </data>
+  <data name="Disputed" xml:space="preserve">
+    <value>مشكوك فيه</value>
+  </data>
+  <data name="Verified" xml:space="preserve">
+    <value>اتأكد منه</value>
+  </data>
+  <data name="a clue" xml:space="preserve">
+    <value>دليل</value>
+  </data>
+  <data name="Done. Check your findings." xml:space="preserve">
+    <value>تمام. شوف لقيت إيه.</value>
+  </data>
+  <data name="Examined: {0}" xml:space="preserve">
+    <value>اتفحص: {0}</value>
+  </data>
+  <data name="Linked: {0} + {1}" xml:space="preserve">
+    <value>اتربط: {0} + {1}</value>
+  </data>
+  <data name="The record at {0}" xml:space="preserve">
+    <value>السجل عند {0}</value>
+  </data>
+  <data name="Nothing more to find." xml:space="preserve">
+    <value>مفيش حاجة تانية تتلاقي.</value>
+  </data>
+  <data name="These clues do not connect." xml:space="preserve">
+    <value>الدليلين دول مالهمش علاقة ببعض.</value>
+  </data>
+  <data name="The record is unclear at this time." xml:space="preserve">
+    <value>السجل مش واضح في الوقت ده.</value>
+  </data>
+  <data name="Your findings" xml:space="preserve">
+    <value>اللي لقيته</value>
+  </data>
+  <data name="{0} of {1} moves left this round." xml:space="preserve">
+    <value>فاضلّك {0} من {1} إجراءات في الجولة دي.</value>
+  </data>
+  <data name="No moves left this round. More next round." xml:space="preserve">
+    <value>مفيش إجراءات فاضلة في الجولة دي. فيه تاني في الجولة الجاية.</value>
+  </data>
+  <data name="Choose a clue" xml:space="preserve">
+    <value>اختار دليل</value>
+  </data>
+  <data name="Choose a time" xml:space="preserve">
+    <value>اختار وقت</value>
+  </data>
+  <data name="Examine a clue" xml:space="preserve">
+    <value>افحص دليل</value>
+  </data>
+  <data name="Look closer at one clue for a hidden detail. Examining a disputed clue clears it." xml:space="preserve">
+    <value>بُص على دليل من قريب عشان تكشف تفصيلة مستخبية. لو فحصت دليل مشكوك فيه، الشك بيروح عنه.</value>
+  </data>
+  <data name="Nothing left to examine yet." xml:space="preserve">
+    <value>لسه مفيش حاجة تتفحص.</value>
+  </data>
+  <data name="Examine" xml:space="preserve">
+    <value>افحص</value>
+  </data>
+  <data name="Link two clues" xml:space="preserve">
+    <value>اربط دليلين</value>
+  </data>
+  <data name="Put two clues side by side to find a contradiction." xml:space="preserve">
+    <value>حط دليلين جنب بعض عشان تكشف تناقض.</value>
+  </data>
+  <data name="You need two clues on the table." xml:space="preserve">
+    <value>محتاج دليلين على الترابيزة.</value>
+  </data>
+  <data name="Link" xml:space="preserve">
+    <value>اربط</value>
+  </data>
+  <data name="Pick two different clues." xml:space="preserve">
+    <value>اختار دليلين مختلفين.</value>
+  </data>
+  <data name="Check the timeline" xml:space="preserve">
+    <value>راجع الخط الزمني</value>
+  </data>
+  <data name="Ask the record what happened at one time. Some moments are unclear, and that says something too." xml:space="preserve">
+    <value>اسأل السجل عن اللي حصل في وقت معيّن. فيه لحظات مش واضحة، وده لوحده بيقول حاجة.</value>
+  </data>
+  <data name="Every moment has been checked." xml:space="preserve">
+    <value>كل اللحظات اتراجعت.</value>
+  </data>
+  <data name="Check" xml:space="preserve">
+    <value>راجع</value>
+  </data>
+  <data name="Dirty tricks (once a game each)" xml:space="preserve">
+    <value>حركات قذرة (مرة واحدة لكل واحدة في اللعبة)</value>
+  </data>
+  <data name="Cast doubt" xml:space="preserve">
+    <value>شكّك في دليل</value>
+  </data>
+  <data name="You already cast your doubt." xml:space="preserve">
+    <value>إنت استخدمت التشكيك قبل كده.</value>
+  </data>
+  <data name="Mark one public clue as disputed, anonymously. It cannot be used as evidence until a detective examines it." xml:space="preserve">
+    <value>خلّي دليل عام مشكوك فيه من غير ما حد يعرف إنه إنت. مش هينفع يتستخدم في اتهام لحد ما المحقق يفحصه.</value>
+  </data>
+  <data name="Doubt this clue" xml:space="preserve">
+    <value>شكّك في الدليل ده</value>
+  </data>
+  <data name="Anonymous tip" xml:space="preserve">
+    <value>بلاغ مجهول</value>
+  </data>
+  <data name="You already sent your tip." xml:space="preserve">
+    <value>إنت بعت بلاغك قبل كده.</value>
+  </data>
+  <data name="Point suspicion at someone else. Everyone sees it; no one sees who sent it." xml:space="preserve">
+    <value>وجّه الشك لحد تاني. الكل بيشوف البلاغ، ومحدش يعرف مين اللي بعته.</value>
+  </data>
+  <data name="Your tip (one line)" xml:space="preserve">
+    <value>بلاغك (سطر واحد)</value>
+  </data>
+  <data name="Send tip" xml:space="preserve">
+    <value>ابعت البلاغ</value>
+  </data>
+  <data name="Choose a suspect and write the tip." xml:space="preserve">
+    <value>اختار مشتبه فيه واكتب البلاغ.</value>
+  </data>
+  <data name="Once a game: read the hidden detail of one public clue. Only you see it." xml:space="preserve">
+    <value>مرة في اللعبة: اقرا التفصيلة المستخبية في دليل عام. إنت بس اللي هتشوفها.</value>
+  </data>
+  <data name="Once a game: check what the record says at one time. Only you see it." xml:space="preserve">
+    <value>مرة في اللعبة: شوف السجل بيقول إيه في وقت معيّن. إنت بس اللي هتشوفه.</value>
+  </data>
+  <data name="Once a game: put one of your private clues on the table for everyone." xml:space="preserve">
+    <value>مرة في اللعبة: اعرض دليل من أدلتك الخاصة على الكل.</value>
+  </data>
+  <data name="No public clue yet." xml:space="preserve">
+    <value>لسه مفيش دليل عام.</value>
+  </data>
+  <data name="Choose one of your clues" xml:space="preserve">
+    <value>اختار دليل من أدلتك</value>
+  </data>
+  <data name="You have no private clue yet." xml:space="preserve">
+    <value>لسه معندكش دليل خاص.</value>
+  </data>
+  <data name="Your ability: {0}" xml:space="preserve">
+    <value>قدرتك: {0}</value>
+  </data>
+  <data name="Ability used." xml:space="preserve">
+    <value>القدرة اتستخدمت.</value>
+  </data>
+  <data name="Use ability" xml:space="preserve">
+    <value>استخدم القدرة</value>
+  </data>
+  <data name="{0} examined a clue: {1}" xml:space="preserve">
+    <value>{0} فحص دليل: {1}</value>
+  </data>
+  <data name="{0} linked two clues." xml:space="preserve">
+    <value>{0} ربط دليلين.</value>
+  </data>
+  <data name="{0} checked the timeline at {1}." xml:space="preserve">
+    <value>{0} راجع الخط الزمني عند {1}.</value>
+  </data>
+  <data name="Someone cast doubt on a clue: {0}" xml:space="preserve">
+    <value>حد شكّك في دليل: {0}</value>
+  </data>
+  <data name="Anonymous tip about {0}: {1}" xml:space="preserve">
+    <value>بلاغ مجهول عن {0}: {1}</value>
+  </data>
+  <data name="{0} testified: {1}" xml:space="preserve">
+    <value>{0} شهد: {1}</value>
+  </data>
+  <data name="Investigation" xml:space="preserve">
+    <value>التحقيق</value>
+  </data>
+  <data name="Your moves" xml:space="preserve">
+    <value>حركاتك</value>
+  </data>
+  <data name="Pick a clue you have seen." xml:space="preserve">
+    <value>اختار دليل إنت شفته.</value>
+  </data>
+  <data name="Pick a time from the record." xml:space="preserve">
+    <value>اختار وقت من السجل.</value>
+  </data>
+  <data name="Pick one of your own clues." xml:space="preserve">
+    <value>اختار دليل من أدلتك.</value>
+  </data>
+  <data name="The investigation move is invalid." xml:space="preserve">
+    <value>إجراء التحقيق ده مش صالح.</value>
+  </data>
+  <data name="The detectives have already verified this clue." xml:space="preserve">
+    <value>المحقق اتأكد من الدليل ده خلاص.</value>
+  </data>
+  <data name="A disputed clue cannot be evidence. Examine it first." xml:space="preserve">
+    <value>مينفعش تستخدم دليل مشكوك فيه. افحصه الأول.</value>
+  </data>
+  <data name="Tip must not be empty." xml:space="preserve">
+    <value>البلاغ مينفعش يبقى فاضي.</value>
+  </data>
+  <data name="Tip must be at most 140 characters." xml:space="preserve">
+    <value>البلاغ لازم مايزيدش عن 140 حرف.</value>
+  </data>
+  <data name="What happened" xml:space="preserve">
+    <value>اللي حصل</value>
+  </data>
+  <data name="Blackout!" xml:space="preserve">
+    <value>النور قطع!</value>
+  </data>
+  <data name="A new witness" xml:space="preserve">
+    <value>شاهد جديد</value>
+  </data>
+  <data name="An anonymous note" xml:space="preserve">
+    <value>رسالة مجهولة</value>
+  </data>
+  <data name="A surprise clue" xml:space="preserve">
+    <value>دليل مفاجئ</value>
+  </data>
+  <data name="It reached you: {0}" xml:space="preserve">
+    <value>وصلتلك إنت: {0}</value>
+  </data>
+  <data name="{0} received an anonymous note. Ask them what it says." xml:space="preserve">
+    <value>{0} وصلته رسالة مجهولة. اسألوه فيها إيه.</value>
+  </data>
+  <data name="The detectives lose one investigation move this round." xml:space="preserve">
+    <value>المحقق بيخسر إجراء تحقيق واحد في الجولة دي.</value>
+  </data>
+  <data name="Newcomer" xml:space="preserve">
+    <value>الوافد الجديد</value>
+  </data>
+  <data name="Street Sleuth" xml:space="preserve">
+    <value>محقق الشارع</value>
+  </data>
+  <data name="Night Owl" xml:space="preserve">
+    <value>بومة الليل</value>
+  </data>
+  <data name="Case Breaker" xml:space="preserve">
+    <value>كاسر القضايا</value>
+  </data>
+  <data name="Shadow Hunter" xml:space="preserve">
+    <value>صائد الظلال</value>
+  </data>
+  <data name="Chief Inspector" xml:space="preserve">
+    <value>كبير المفتشين</value>
+  </data>
+  <data name="Living Legend" xml:space="preserve">
+    <value>أسطورة حية</value>
+  </data>
+  <data name="The Hawk" xml:space="preserve">
+    <value>الصقر</value>
+  </data>
+  <data name="The Mastermind" xml:space="preserve">
+    <value>العقل المدبر</value>
+  </data>
+  <data name="Night Vision" xml:space="preserve">
+    <value>عين الليل</value>
+  </data>
+  <data name="The Whisperer" xml:space="preserve">
+    <value>الهامس</value>
+  </data>
+  <data name="Lie Detector" xml:space="preserve">
+    <value>كاشف الكدب</value>
+  </data>
+  <data name="Hidden Talent" xml:space="preserve">
+    <value>موهبة خفية</value>
+  </data>
+  <data name="In the Dark" xml:space="preserve">
+    <value>في الظلام</value>
+  </data>
+  <data name="Whisper Campaign" xml:space="preserve">
+    <value>حملة همس</value>
+  </data>
+  <data name="Win a game in which the lights went out." xml:space="preserve">
+    <value>اكسب لعبة النور قطع فيها.</value>
+  </data>
+  <data name="Win as the criminal after sending an anonymous tip." xml:space="preserve">
+    <value>اكسب كمجرم بعد ما تبعت بلاغ مجهول.</value>
+  </data>
+  <data name="Expose {0} contradictions between clues." xml:space="preserve">
+    <value>اكشف {0} تناقضات بين الأدلة.</value>
+  </data>
+  <data name="Win a game after using your character&#x27;s ability." xml:space="preserve">
+    <value>اكسب لعبة بعد ما تستخدم قدرة شخصيتك.</value>
+  </data>
+  <data name="Secret achievement" xml:space="preserve">
+    <value>إنجاز سري</value>
+  </data>
+  <data name="Secret achievements" xml:space="preserve">
+    <value>إنجازات سرية</value>
+  </data>
+  <data name="Its goal stays sealed until you earn it." xml:space="preserve">
+    <value>شرطه هيفضل مقفول لحد ما تحققه.</value>
+  </data>
+  <data name="Secret" xml:space="preserve">
+    <value>سري</value>
+  </data>
+  <data name="Lv." xml:space="preserve">
+    <value>مستوى</value>
+  </data>
+  <data name="Level {0}" xml:space="preserve">
+    <value>المستوى {0}</value>
+  </data>
+  <data name="Top level" xml:space="preserve">
+    <value>أعلى مستوى</value>
+  </data>
+  <data name="XP" xml:space="preserve">
+    <value>نقطة خبرة</value>
+  </data>
+  <data name="Experience" xml:space="preserve">
+    <value>الخبرة</value>
+  </data>
+  <data name="Progress to the next level" xml:space="preserve">
+    <value>الطريق للمستوى الجاي</value>
+  </data>
+  <data name="Title “{0}” at level {1}" xml:space="preserve">
+    <value>لقب «{0}» في المستوى {1}</value>
+  </data>
+  <data name="New picture at level {0}" xml:space="preserve">
+    <value>صورة جديدة في المستوى {0}</value>
+  </data>
+  <data name="Your title" xml:space="preserve">
+    <value>لقبك</value>
+  </data>
+  <data name="No title" xml:space="preserve">
+    <value>من غير لقب</value>
+  </data>
+  <data name="Achievement: {0}" xml:space="preserve">
+    <value>إنجاز: {0}</value>
+  </data>
+  <data name="Unlocks at level {0}" xml:space="preserve">
+    <value>بتتفتح في المستوى {0}</value>
+  </data>
+  <data name="Picture {0}, unlocks at level {1}" xml:space="preserve">
+    <value>الصورة {0}، بتتفتح في المستوى {1}</value>
+  </data>
+  <data name="This picture is still locked." xml:space="preserve">
+    <value>الصورة دي لسه مقفولة.</value>
+  </data>
+  <data name="This title is still locked." xml:space="preserve">
+    <value>اللقب ده لسه مقفول.</value>
+  </data>
+  <data name="Your progress" xml:space="preserve">
+    <value>تقدمك</value>
+  </data>
+  <data name="Case finished" xml:space="preserve">
+    <value>خلّصت القضية</value>
+  </data>
+  <data name="Victory" xml:space="preserve">
+    <value>الفوز</value>
+  </data>
+  <data name="Investigation moves" xml:space="preserve">
+    <value>إجراءات التحقيق</value>
+  </data>
+  <data name="Contradictions exposed" xml:space="preserve">
+    <value>تناقضات اتكشفت</value>
+  </data>
+  <data name="Level up!" xml:space="preserve">
+    <value>طلعت مستوى!</value>
+  </data>
+  <data name="Level {0} → {1}" xml:space="preserve">
+    <value>المستوى {0} ← {1}</value>
+  </data>
+  <data name="Unlocked in this case" xml:space="preserve">
+    <value>اللي فتحته في القضية دي</value>
+  </data>
+  <data name="Achievement" xml:space="preserve">
+    <value>إنجاز</value>
+  </data>
+  <data name="New title" xml:space="preserve">
+    <value>لقب جديد</value>
+  </data>
+  <data name="New picture" xml:space="preserve">
+    <value>صورة جديدة</value>
+  </data>
+  <data name="Choose it in your profile" xml:space="preserve">
+    <value>اختارها من ملفك</value>
   </data>
 </root>

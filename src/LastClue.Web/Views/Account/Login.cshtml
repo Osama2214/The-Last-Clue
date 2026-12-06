@@ -1,20 +1,44 @@
-@{ ViewData["Title"] = T["Sign in"]; }
-<section class="account-panel surface">
-    <h1>@T["Sign in"]</h1>
-    <p class="account-panel__lead">@T["Welcome back, detective."]</p>
-    <form data-auth-form="login" method="post">
-        <p class="field-error" role="alert" data-form-error hidden></p>
-        <div class="mb-3">
-            <label for="email" class="form-label">@T["Email"]</label>
-            <input id="email" name="email" type="email" autocomplete="username" maxlength="256" required class="form-control" dir="ltr" aria-describedby="email-error" />
-            <span id="email-error" class="field-error" data-field-error="email"></span>
-        </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">@T["Password"]</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required class="form-control" dir="ltr" aria-describedby="password-error" />
-            <span id="password-error" class="field-error" data-field-error="password"></span>
-        </div>
-        <button class="btn btn-primary" type="submit">@T["Sign in"]</button>
-    </form>
-    <p class="account-panel__switch"><a asp-action="Register">@T["Create an account"]</a></p>
-</section>
+@{
+    ViewData["Title"] = T["Sign in"];
+    ViewData["Cursor"] = true;
+}
+<link rel="preload" as="image" href="~/img/desk.webp" fetchpriority="high" />
+<link rel="stylesheet" href="~/css/account.css" asp-append-version="true" />
+
+<div class="account-room" aria-hidden="true">
+    <div class="account-room__desk"></div>
+    <div class="account-room__glow"></div>
+    <div class="account-room__grain"></div>
+</div>
+<div class="account">
+    <div class="account__scene"><partial name="_Lineup" /></div>
+    <section class="account-panel">
+        <img class="account-panel__mark" src="~/img/logo-mark.webp" asp-append-version="true" width="56" height="64" alt="" />
+        <h1>@T["Sign in"]</h1>
+        <p class="account-panel__lead">@T["Welcome back, detective."]</p>
+        <form data-auth-form="login" method="post" novalidate>
+            <div class="mb-3">
+                <label for="email" class="form-label">@T["Email"]</label>
+                <input id="email" name="email" type="email" autocomplete="username" maxlength="256" required class="form-control" dir="ltr" aria-describedby="email-error"
+                       data-missing="@T["Enter your email address."]" data-invalid="@T["Enter a valid email address."]" data-suggest="@T["Psst… did you mean {0}?"]" data-suggest-yes="@T["Yes, fix it"]" data-suggest-close="@T["Close"]" />
+                <span id="email-error" class="field-error" data-field-error="email"></span>
+            </div>
+            <div class="mb-3">
+                <label for="password" class="form-label">@T["Password"]</label>
+                <div class="password-field">
+                    <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required class="form-control" dir="ltr" aria-describedby="password-error"
+                           data-missing="@T["Enter your password."]" />
+                    <partial name="_PasswordToggle" />
+                </div>
+                <span id="password-error" class="field-error" data-field-error="password"></span>
+            </div>
+            <p class="field-error account-panel__form-error" role="alert" data-form-error hidden></p>
+            <button class="btn btn-primary" type="submit" data-busy-text="@T["Checking..."]">@T["Sign in"]</button>
+        </form>
+        <p class="account-panel__switch"><a asp-action="Register">@T["Create an account"]</a></p>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/account.js" asp-append-version="true"></script>
+}

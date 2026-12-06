@@ -5,28 +5,9 @@ using LastClue.Application.Settings;
 
 namespace LastClue.Application.Tests;
 
-/// <summary>P2-T4 — the week definition, paging bounds and the audit detail whitelist.</summary>
+/// <summary>P2-T4 — paging bounds and the audit detail whitelist.</summary>
 public sealed class ProgressRulesTests
 {
-    [Fact]
-    public void Sunday_last_second_belongs_to_the_week_that_started_the_monday_before()
-    {
-        var (start, end) = LeaderboardWeek.For(new DateTime(2026, 12, 6, 23, 59, 59, DateTimeKind.Utc));
-
-        Assert.Equal(new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc), start);
-        Assert.Equal(new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc), end);
-        Assert.Equal(DateTimeKind.Utc, start.Kind);
-    }
-
-    [Fact]
-    public void Monday_midnight_starts_a_new_week()
-    {
-        var (start, end) = LeaderboardWeek.For(new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc));
-
-        Assert.Equal(new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc), start);
-        Assert.Equal(new DateTime(2026, 12, 14, 0, 0, 0, DateTimeKind.Utc), end);
-    }
-
     [Theory]
     [InlineData(null, null, 1, Paging.DefaultPageSize)]
     [InlineData(0, 0, 1, 1)]

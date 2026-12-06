@@ -22,6 +22,68 @@ namespace LastClue.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("LastClue.Application.Domain.AccusationTrial", b =>
+                {
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<byte>("Round")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("BallotsJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EvidenceJson")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime>("FiledAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<bool?>("Guilty")
+                        .HasColumnType("bit");
+
+                    b.Property<byte>("GuiltyVotes")
+                        .HasColumnType("tinyint");
+
+                    b.Property<byte>("InnocentVotes")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("NotesJson")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<byte>("Stage")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("TargetId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("GameId", "Round");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("GameId", "Round"), false);
+
+                    b.HasIndex("GameId", "TargetId");
+
+                    b.ToTable("AccusationTrials", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AccusationTrials_Round", "[Round] BETWEEN 1 AND 3");
+                        });
+                });
+
             modelBuilder.Entity("LastClue.Application.Domain.AccusationVote", b =>
                 {
                     b.Property<Guid>("GameId")
@@ -33,6 +95,14 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                     b.Property<string>("DetectiveId")
                         .HasMaxLength(450)
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("EvidenceJson")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<DateTime>("SubmittedAt")
                         .HasPrecision(3)
@@ -509,6 +579,104 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("LastClue.Application.Domain.GameIncident", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("At")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("EventKey")
+                        .IsRequired()
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("varchar(16)");
+
+                    b.Property<string>("RecipientId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<byte>("Round")
+                        .HasColumnType("tinyint");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("GameId", "EventKey")
+                        .IsUnique();
+
+                    b.ToTable("GameIncidents", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GameIncidents_Round", "[Round] BETWEEN 1 AND 3");
+                        });
+                });
+
+            modelBuilder.Entity("LastClue.Application.Domain.GameInvestigation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("At")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<bool>("Found")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(24)");
+
+                    b.Property<byte>("Round")
+                        .HasColumnType("tinyint");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TargetId")
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("GameId", "ActorId");
+
+                    b.HasIndex("GameId", "Round");
+
+                    b.ToTable("GameInvestigations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_GameInvestigations_Round", "[Round] BETWEEN 1 AND 3");
+                        });
+                });
+
             modelBuilder.Entity("LastClue.Application.Domain.GamePlayer", b =>
                 {
                     b.Property<Guid>("GameId")
@@ -765,6 +933,47 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                     b.HasIndex("GameId", "UserId");
 
                     b.ToTable("PlayerConnections", (string)null);
+                });
+
+            modelBuilder.Entity("LastClue.Application.Domain.PlayerXp", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("AwardedAt")
+                        .HasPrecision(3)
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("BreakdownJson")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<Guid>("GameId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("GameId", "UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "AwardedAt");
+
+                    b.ToTable("PlayerXp", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_PlayerXp_Amount", "[Amount] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("LastClue.Application.Domain.Question", b =>
@@ -1120,6 +1329,9 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("TitleCode")
+                        .HasColumnType("varchar(40)");
+
                     b.Property<bool>("TwoFactorEnabled")
                         .HasColumnType("bit");
 
@@ -1282,6 +1494,21 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("LastClue.Application.Domain.AccusationTrial", b =>
+                {
+                    b.HasOne("LastClue.Application.Domain.Game", null)
+                        .WithMany("Trials")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LastClue.Application.Domain.GamePlayer", null)
+                        .WithMany()
+                        .HasForeignKey("GameId", "TargetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LastClue.Application.Domain.AccusationVote", b =>
                 {
                     b.HasOne("LastClue.Application.Domain.Game", null)
@@ -1427,6 +1654,30 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("LastClue.Application.Domain.GameIncident", b =>
+                {
+                    b.HasOne("LastClue.Application.Domain.Game", null)
+                        .WithMany("Incidents")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LastClue.Application.Domain.GameInvestigation", b =>
+                {
+                    b.HasOne("LastClue.Application.Domain.Game", null)
+                        .WithMany("Investigations")
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("LastClue.Application.Domain.GamePlayer", null)
+                        .WithMany()
+                        .HasForeignKey("GameId", "ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("LastClue.Application.Domain.GamePlayer", b =>
                 {
                     b.HasOne("LastClue.Application.Domain.Game", null)
@@ -1504,6 +1755,15 @@ namespace LastClue.Infrastructure.Persistence.Migrations
                     b.HasOne("LastClue.Application.Domain.GamePlayer", null)
                         .WithMany()
                         .HasForeignKey("GameId", "UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("LastClue.Application.Domain.PlayerXp", b =>
+                {
+                    b.HasOne("LastClue.Application.Domain.Game", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -1651,11 +1911,17 @@ namespace LastClue.Infrastructure.Persistence.Migrations
 
                     b.Navigation("Clues");
 
+                    b.Navigation("Incidents");
+
+                    b.Navigation("Investigations");
+
                     b.Navigation("Players");
 
                     b.Navigation("Questions");
 
                     b.Navigation("Statements");
+
+                    b.Navigation("Trials");
 
                     b.Navigation("Votes");
                 });

@@ -21,7 +21,7 @@ Live site: https://lastclue-whv1f.azurewebsites.net. You need 4 players on 4 dev
 2. Show that each player sees only their own role and private clues: detective, suspects, criminal.
 3. Play one round: statements, a detective question and an answer, the clue release, and the vote.
 4. Play until a result. Show the result screen with the roles revealed and the points.
-5. Open the profile and the leaderboard to show the new points.
+5. Open the profile to show the new points.
 
 ## 3. Reconnect (2 min)
 

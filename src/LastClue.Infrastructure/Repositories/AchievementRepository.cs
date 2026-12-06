@@ -1,3 +1,4 @@
+using LastClue.Application.Gameplay;
 using LastClue.Application.Domain;
 using LastClue.Application.Interfaces;
 using LastClue.Infrastructure.Persistence;
@@ -33,7 +34,22 @@ internal sealed class AchievementRepository(AppDbContext database) : IAchievemen
             from game in database.Games.AsNoTracking()
             join player in database.GamePlayers.AsNoTracking() on game.Id equals player.GameId
             where game.Status == GameStatus.Completed && game.Outcome != null && userIds.Contains(player.UserId)
-            select new CompletedGameRoleRow(player.UserId, game.Outcome!.Value, player.Role)
+            select new CompletedGameRoleRow(
+                player.UserId,
+                game.Outcome!.Value,
+                player.Role,
+                game.AccusationsUsed,
+                game.CompletedAt ?? game.CreatedAt,
+                database.ScoreEntries
+                    .Where(entry => entry.GameId == game.Id && entry.UserId == player.UserId)
+                    .Sum(entry => (int?)entry.Delta) ?? 0,
+                database.GameIncidents.Any(incident => incident.GameId == game.Id && incident.Kind == "blackout"),
+                database.GameInvestigations.Any(move => move.GameId == game.Id && move.ActorId == player.UserId
+                    && move.Kind == InvestigationKinds.Tip),
+                database.GameInvestigations.Count(move => move.GameId == game.Id && move.ActorId == player.UserId
+                    && move.Kind == InvestigationKinds.Link && move.Found),
+                database.GameInvestigations.Any(move => move.GameId == game.Id && move.ActorId == player.UserId
+                    && move.Kind.StartsWith("ability-")))
         ).ToListAsync(cancellationToken);
     }
 

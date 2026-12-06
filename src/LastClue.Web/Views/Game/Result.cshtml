@@ -3,118 +3,353 @@
     ViewData["Title"] = Model.IsCompleted ? T["Result"] : T["Game cancelled"];
     var completedAt = Model.CompletedAt?.ToString("yyyy-MM-dd HH:mm 'UTC'") ?? "";
     var outcomeClass = Model.Outcome switch { "DetectivesWin" => "result--detectives", "CriminalWin" => "result--criminal", _ => "" };
+    // The side that won, as its line drawing (cut from the role badges) over the title.
+    var winnerIcon = Model.Outcome switch { "DetectivesWin" => "hat-line", "CriminalWin" => "mask-line", _ => null };
+    // The photo clipped to the file: the reader's own picture, or the first player's.
+    var photo = Model.Players.FirstOrDefault(p => p.IsMe) ?? Model.Players.FirstOrDefault();
+    const string calendarIcon = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M3 10h18M8 2v4M16 2v4\"/></svg>";
+    const string playerIcon = "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7\"/></svg>";
+    // Line art for the closing awards, by the award's icon name.
+    var awardIcons = new Dictionary<string, string>
+    {
+        ["eye"] = "<path d=\"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>",
+        ["mask"] = "<path d=\"M3 7c3 0 5 1 9 1s6-1 9-1c0 6-2.5 10-6 10-2 0-2.4-2-3-2s-1 2-3 2c-3.5 0-6-4-6-10z\"/><path d=\"M7.5 11.5h2M14.5 11.5h2\"/>",
+        ["shield"] = "<path d=\"M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z\"/>",
+        ["cuffs"] = "<circle cx=\"7\" cy=\"15\" r=\"4\"/><circle cx=\"17\" cy=\"15\" r=\"4\"/><path d=\"M11 15h2M7 11V7a2 2 0 0 1 4 0M17 11V7a2 2 0 0 0-4 0\"/>",
+        ["lamp"] = "<path d=\"M9 3h6l3 8H6z\"/><path d=\"M12 11v6M8 21h8M10 17h4\"/>",
+        ["pen"] = "<path d=\"M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z\"/><path d=\"M14 7l3 3\"/>",
+        ["hush"] = "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 15h8M9 9.5h.01M15 9.5h.01\"/>"
+    };
+    var criminal = Model.Criminal;
+    var progress = Model.Progress;
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string XpLabel(string code) => code switch
+    {
+        "finished" => T["Case finished"].Value,
+        "won" => T["Victory"].Value,
+        "statements" => T["Statements"].Value,
+        "questions" => T["Questions"].Value,
+        "investigation" => T["Investigation moves"].Value,
+        "contradictions" => T["Contradictions exposed"].Value,
+        "achievements" => T["Achievements"].Value,
+        "secrets" => T["Secret achievements"].Value,
+        _ => code
+    };
+    
 }
+<link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/profile.css" asp-append-version="true" />
 <link rel="stylesheet" href="~/css/game.css" asp-append-version="true" />
 
-<section class="result @outcomeClass" data-testid="result">
+@* The same dark desk under a lamp as the home page. *@
+<div class="home-room" aria-hidden="true">
+    <div class="home-room__desk"></div>
+    <div class="home-room__glow"></div>
+</div>
+
+<section class="result dossier-page @outcomeClass" data-testid="result">
+  @* The closed case as a file on the desk, like the profile: papers behind, a clip and a label on top. *@
+  <article class="home__card dossier result__file">
+    <span class="dossier__papers" aria-hidden="true"></span>
+    <img class="dossier__clip" src="~/img/binder-clip.webp" asp-append-version="true" alt="" aria-hidden="true" width="240" height="219" />
     @if (Model.IsCompleted)
     {
-        <header class="result__header surface">
-            <p class="result__kicker">@T["Case closed"]</p>
+        <header class="result__header">
+            @if (photo is not null)
+            {
+                <span class="result__photo" aria-hidden="true">
+                    <img class="result__photo-pin" src="~/img/pin-upright.webp" asp-append-version="true" alt="" width="66" height="128" />
+                    <partial name="_Avatar" model="new AvatarViewModel(photo.Name, photo.AvatarSeed ?? string.Empty)" />
+                </span>
+            }
+            @if (winnerIcon is not null)
+            {
+                <img class="result__winner" src="~/img/roles/@(winnerIcon).webp" alt="" width="48" height="48" />
+            }
             <h1 class="result__outcome" data-testid="result-outcome">@T[ResultPageViewModel.DescribeOutcome(Model.Outcome)]</h1>
             @if (!string.IsNullOrEmpty(completedAt))
             {
-                <p class="result__completed">@T["Completed"] <bdi dir="ltr">@completedAt</bdi></p>
+                <p class="result__completed">@Html.Raw(calendarIcon)<span>@T["Completed"] <bdi dir="ltr">@completedAt</bdi></span></p>
             }
+            <img class="result__stamp" src="~/img/case-closed-@(System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "ar" : "en").webp" asp-append-version="true" alt="" aria-hidden="true" width="320" height="320" />
         </header>
-
-        <section class="result__section" aria-labelledby="solution-title">
-            <h2 id="solution-title">@T["Solution"]</h2>
-            <p class="result__solution" data-testid="result-solution" dir="auto">@Model.Solution</p>
-        </section>
-
-        <section class="result__section" aria-labelledby="scores-title">
-            <h2 id="scores-title">@T["Scores"]</h2>
-            <table class="result__table" data-testid="result-scores">
-                <thead>
-                    <tr>
-                        <th scope="col">@T["Player"]</th>
-                        <th scope="col">@T["Breakdown"]</th>
-                        <th scope="col">@T["Total"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var player in Model.Players)
-                    {
-                        <tr data-testid="result-player" data-user-id="@player.UserId">
-                            <td>
-                                <span class="result__player-name" dir="auto">@player.Name</span>
-                                <span class="game__badge">@T[player.Role]</span>
-                                @if (!string.IsNullOrEmpty(player.CharacterKey))
-                                {
-                                    <span class="game__badge" dir="auto">@player.CharacterKey</span>
-                                }
-                                @if (player.IsMe)
-                                {
-                                    <span class="game__badge game__badge--detective">@T["You"]</span>
-                                }
-                            </td>
-                            <td>
-                                @if (player.Entries.Count == 0)
-                                {
-                                    <span class="result__entry">@T["No score events"]</span>
-                                }
-                                else
-                                {
-                                    @foreach (var entry in player.Entries)
-                                    {
-                                        <span class="result__entry" data-testid="result-score-entry">
-                                            <span>@ResultPageViewModel.DescribeEvent(entry.EventKey, (format, args) => T[format, args])</span>
-                                            <strong><bdi dir="ltr">@ResultPageViewModel.FormatDelta(entry.Delta)</bdi></strong>
-                                        </span>
-                                    }
-                                }
-                            </td>
-                            <td class="result__total" data-testid="result-total">
-                                <bdi dir="ltr">@ResultPageViewModel.FormatDelta(player.Total)</bdi>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </section>
     }
     else if (Model.IsCancelled)
     {
-        <header class="result__header surface">
-            <p class="result__kicker">@T["Game cancelled"]</p>
+        <header class="result__header">
             <h1 class="result__outcome" data-testid="result-outcome">@T["Game cancelled"]</h1>
             <p class="result__reason" data-testid="result-reason">@T[Model.CancellationReason ?? "The game was cancelled."]</p>
-            <p class="result__completed">@T["No points were awarded."]</p>
+            <p class="result__completed"><span>@T["No points were awarded."]</span></p>
         </header>
-
-        <section class="result__section" aria-labelledby="scores-title">
-            <h2 id="scores-title">@T["Players"]</h2>
-            <table class="result__table" data-testid="result-scores">
-                <thead>
-                    <tr>
-                        <th scope="col">@T["Player"]</th>
-                        <th scope="col">@T["Total"]</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var player in Model.Players)
-                    {
-                        <tr data-testid="result-player" data-user-id="@player.UserId">
-                            <td>
-                                <span class="result__player-name" dir="auto">@player.Name</span>
-                                @if (player.IsMe)
-                                {
-                                    <span class="game__badge game__badge--detective">@T["You"]</span>
-                                }
-                            </td>
-                            <td class="result__total" data-testid="result-total">
-                                <bdi dir="ltr">@ResultPageViewModel.FormatDelta(player.Total)</bdi>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </section>
     }
 
-    <nav class="result__actions" aria-label="@T["Result navigation"]">
-        <a class="game__button" data-testid="result-back-lobby" href="/rooms/@Model.RoomId/lobby">@T["Back to lobby"]</a>
-        <a class="result__link" data-testid="result-home" href="/">@T["Home"]</a>
-    </nav>
+        <div class="result__body">
+            @if (Model.IsCompleted)
+            {
+
+            @if (criminal is not null)
+            {
+            <section class="result__section result__reveal result__culprit" style="--step: 1" aria-labelledby="culprit-title" data-testid="result-criminal">
+                <h2 id="culprit-title" class="result__title result__title--center">@T["The criminal was…"]</h2>
+                <div class="result__culprit-card">
+                    <span class="result__culprit-photo">
+                        <img class="result__photo-pin" src="~/img/pin-upright.webp" asp-append-version="true" alt="" aria-hidden="true" width="66" height="128" />
+                        <partial name="_Avatar" model="new AvatarViewModel(criminal.Name, criminal.AvatarSeed ?? string.Empty)" />
+                        <span class="result__culprit-stamp" aria-hidden="true">@T["Guilty"]</span>
+                    </span>
+                    <span class="result__culprit-text">
+                        <strong class="result__culprit-name" dir="auto">@criminal.Name</strong>
+                        @if (!string.IsNullOrEmpty(criminal.CharacterRole))
+                        {
+                            <span class="result__culprit-role" dir="auto">@criminal.CharacterRole</span>
+                        }
+                    </span>
+                </div>
+            </section>
+            }
+
+            <section class="result__section result__reveal" style="--step: 2" aria-labelledby="solution-title">
+                <h2 id="solution-title" class="result__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.5a2.5 2.5 0 1 0 0-3H18V7a1 1 0 0 0-1-1h-3.5V4.6a2.5 2.5 0 1 0-3 0V6H7a1 1 0 0 0-1 1v3.5h1.4a2.5 2.5 0 1 1 0 3H6V17a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3.5z"/></svg>@T["Solution"]</h2>
+                <div class="result__solution-card">
+                    <svg class="result__check" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16.2 9.5"/></svg>
+                    <p class="result__solution" data-testid="result-solution" dir="auto">@Model.Solution</p>
+                    @if (string.IsNullOrWhiteSpace(Model.Solution))
+                    {
+                        <span class="result__solution">@T["Case closed"]</span>
+                    }
+                </div>
+                @if (Model.Timeline is { Count: > 0 })
+                {
+                    <h3 class="result__subtitle">@T["What really happened"]</h3>
+                    <ol class="result__timeline" data-testid="result-timeline">
+                        @foreach (var entry in Model.Timeline)
+                        {
+                            <li><time dir="ltr">@entry.Time</time><span dir="auto">@entry.Event</span></li>
+                        }
+                    </ol>
+                }
+            </section>
+
+            @if (Model.Clues is { Count: > 0 })
+            {
+            <section class="result__section result__reveal" style="--step: 3" aria-labelledby="clues-title">
+                <h2 id="clues-title" class="result__title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>@T["The trail of clues"]</h2>
+                <ol class="result__clues" data-testid="result-clues">
+                    @foreach (var clue in Model.Clues)
+                    {
+                        <li class="result__clue">
+                            <span class="result__clue-round">@T["Round {0}", clue.Round]@(clue.Audience == "Detectives" ? " · " + T["Detectives only"].Value : "")</span>
+                            <span class="result__clue-body" dir="auto">@clue.Body</span>
+                        </li>
+                    }
+                </ol>
+            </section>
+            }
+
+            @if (Model.Awards is { Count: > 0 })
+            {
+            <section class="result__section result__reveal" style="--step: 4" aria-labelledby="awards-title">
+                <h2 id="awards-title" class="result__title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>@T["Case awards"]</h2>
+                <ul class="result__awards" data-testid="result-awards">
+                    @foreach (var award in Model.Awards)
+                    {
+                        var winner = Model.Players.FirstOrDefault(player => player.UserId == award.UserId);
+                        if (winner is null) { continue; }
+                        <li class="result__award" data-award="@award.Key">
+                            <svg class="result__award-icon" viewBox="0 0 24 24" aria-hidden="true">@Html.Raw(awardIcons.GetValueOrDefault(award.Icon, ""))</svg>
+                            <strong class="result__award-title">@T[award.Title]</strong>
+                            <span class="result__award-player">
+                                <partial name="_Avatar" model="new AvatarViewModel(winner.Name, winner.AvatarSeed ?? string.Empty)" />
+                                <span dir="auto">@winner.Name</span>
+                            </span>
+                            <span class="result__award-line">@(award.Value is null ? T[award.Line] : T[award.Line, award.Value])</span>
+                        </li>
+                    }
+                </ul>
+            </section>
+            }
+
+            <section class="result__section result__reveal" style="--step: 5" aria-labelledby="scores-title">
+                <h2 id="scores-title" class="result__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2C7.9 18.8 7 20.2 7 22M14 14.7V17c0 .6.5 1 1 1.2 1.1.6 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg>@T["Scores"]</h2>
+                <div class="result__board">
+                    <table class="result__table result__table--full" data-testid="result-scores">
+                        <colgroup><col class="result__col-player" /><col class="result__col-role" /><col class="result__col-breakdown" /><col class="result__col-points" /><col class="result__col-total" /></colgroup>
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["Player"]</th>
+                                <th scope="col">@T["Role"]</th>
+                                <th scope="col">@T["Breakdown"]</th>
+                                <th scope="col">@T["Points"]</th>
+                                <th scope="col">@T["Total"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var player in Model.Players)
+                            {
+                                <tr class="@(player.IsMe ? "is-me" : "")" data-testid="result-player" data-user-id="@player.UserId">
+                                    <td>
+                                        <div class="result__player">
+                                            <partial name="_Avatar" model="new AvatarViewModel(player.Name, player.AvatarSeed ?? string.Empty)" />
+                                            <span class="result__player-name" dir="auto">@player.Name</span>
+                                            @if (player.IsMe)
+                                            {
+                                                <span class="result__tag result__tag--me">@T["You"]</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="result__role"><img src="~/img/roles/@(player.Role.ToLowerInvariant()).webp" alt="" width="20" height="20" />@T[player.Role]</span>
+                                    </td>
+                                    @* What each point was for, and beside it, row for row, how many it was. *@
+                                    <td>
+                                        @if (player.Entries.Count == 0)
+                                        {
+                                            <span class="result__entry result__entry--none">@T["No score events"]</span>
+                                        }
+                                        else
+                                        {
+                                            <ul class="result__entries">
+                                                @foreach (var entry in player.Entries)
+                                                {
+                                                    <li class="result__entry" data-testid="result-score-entry">@ResultPageViewModel.DescribeEvent(entry.EventKey, (format, args) => T[format, args])</li>
+                                                }
+                                            </ul>
+                                        }
+                                    </td>
+                                    <td>
+                                        <ul class="result__entries">
+                                            @foreach (var entry in player.Entries)
+                                            {
+                                                <li class="result__delta @(entry.Delta < 0 ? "is-minus" : "")"><bdi dir="ltr">@ResultPageViewModel.FormatDelta(entry.Delta)</bdi></li>
+                                            }
+                                        </ul>
+                                    </td>
+                                    <td class="result__total" data-testid="result-total">
+                                        <bdi dir="ltr">@ResultPageViewModel.FormatDelta(player.Total)</bdi>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            }
+            else if (Model.IsCancelled)
+            {
+            <section class="result__section" aria-labelledby="scores-title">
+                <h2 id="scores-title" class="result__title">@Html.Raw(playerIcon)@T["Players"]</h2>
+                <div class="result__board">
+                    <table class="result__table" data-testid="result-scores">
+                        <thead>
+                            <tr>
+                                <th scope="col">@T["Player"]</th>
+                                <th scope="col">@T["Total"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var player in Model.Players)
+                            {
+                                <tr class="@(player.IsMe ? "is-me" : "")" data-testid="result-player" data-user-id="@player.UserId">
+                                    <td>
+                                        <div class="result__player">
+                                            <partial name="_Avatar" model="new AvatarViewModel(player.Name, player.AvatarSeed ?? string.Empty)" />
+                                            <span class="result__player-name" dir="auto">@player.Name</span>
+                                            @if (player.IsMe)
+                                            {
+                                                <span class="result__tag result__tag--me">@T["You"]</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td class="result__total" data-testid="result-total">
+                                        <bdi dir="ltr">@ResultPageViewModel.FormatDelta(player.Total)</bdi>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            }
+
+            @if (progress is not null)
+            {
+            <section class="result__section result__reveal result__progress" style="--step: 6" aria-labelledby="progress-title" data-testid="result-progress">
+                <h2 id="progress-title" class="result__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 4.5 13.5h6.2l-1.2 8L18.5 10.5h-6.2z"/></svg>@T["Your progress"]</h2>
+                <div class="result__xp">
+                    <p class="result__xp-gain" data-testid="result-xp"><bdi dir="ltr">+@progress.Gained.ToString("N0", inv)</bdi><span>@T["XP"]</span></p>
+                    <ul class="result__xp-lines">
+                        @foreach (var line in progress.Breakdown)
+                        {
+                            <li><span>@XpLabel(line.Code)</span><bdi dir="ltr">+@line.Amount</bdi></li>
+                        }
+                    </ul>
+                </div>
+                <div class="result__level @(progress.LevelledUp ? "is-up" : "")" data-testid="result-level">
+                    <span class="result__level-badge" aria-hidden="true"><small>@T["Lv."]</small><bdi dir="ltr">@progress.LevelAfter</bdi></span>
+                    <div class="result__level-body">
+                        <span class="result__level-head">
+                            @if (progress.LevelledUp)
+                            {
+                                <strong class="result__level-up">@T["Level up!"]</strong>
+                                <span>@T["Level {0} → {1}", progress.LevelBefore, progress.LevelAfter]</span>
+                            }
+                            else
+                            {
+                                <strong>@T["Level {0}", progress.LevelAfter]</strong>
+                            }
+                            <span class="result__level-xp">
+                                @if (progress.LevelAfter >= LastClue.Application.Progress.LevelCurve.MaxLevel)
+                                {
+                                    @T["Top level"]
+                                }
+                                else
+                                {
+                                    <bdi dir="ltr">@((progress.XpAfter - progress.LevelStartXp).ToString("N0", inv)) / @((progress.NextLevelXp - progress.LevelStartXp).ToString("N0", inv))</bdi> @T["XP"]
+                                }
+                            </span>
+                        </span>
+                        <span class="result__level-bar" role="progressbar" aria-label="@T["Progress to the next level"]" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@progress.Percent">
+                            <span style="--from: @progress.StartPercent%; --done: @progress.Percent%"></span>
+                        </span>
+                    </div>
+                </div>
+                @if (progress.Achievements.Count > 0 || progress.NewTitles.Count > 0 || progress.NewAvatars.Count > 0)
+                {
+                    <h3 class="result__subtitle">@T["Unlocked in this case"]</h3>
+                    <ul class="result__unlocks" data-testid="result-unlocks">
+                        @foreach (var achievement in progress.Achievements)
+                        {
+                            <li class="result__unlock @(achievement.Secret ? "is-secret" : "")" data-unlock="achievement">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 14.1 7.2 21.2 12 18.8l4.8 2.4-1.4-7.1"/><circle cx="12" cy="9" r="6.3"/></svg>
+                                <span class="result__unlock-kind">@(achievement.Secret ? T["Secret achievement"] : T["Achievement"])</span>
+                                <strong>@T[achievement.Name]</strong>
+                            </li>
+                        }
+                        @foreach (var title in progress.NewTitles)
+                        {
+                            <li class="result__unlock" data-unlock="title">
+                                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h16v9H4z"/><path d="M8 12h8"/></svg>
+                                <span class="result__unlock-kind">@T["New title"]</span>
+                                <strong>@T[title.Name]</strong>
+                            </li>
+                        }
+                        @foreach (var key in progress.NewAvatars)
+                        {
+                            <li class="result__unlock" data-unlock="avatar">
+                                <img src="/img/avatars/@(key).webp" width="40" height="40" alt="" />
+                                <span class="result__unlock-kind">@T["New picture"]</span>
+                                <strong>@T["Choose it in your profile"]</strong>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+            }
+
+            <nav class="result__actions" aria-label="@T["Result navigation"]">
+                <a class="home__btn home__btn--primary" data-testid="result-back-lobby" href="/rooms/@Model.RoomId/lobby"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="result__btn-icon" d="M19 12H5M11 6l-6 6 6 6"/></svg>@T["Back to lobby"]</a>
+                <a class="home__btn" data-testid="result-home" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="result__btn-icon" d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>@T["Home"]</a>
+            </nav>
+        </div>
+  </article>
 </section>

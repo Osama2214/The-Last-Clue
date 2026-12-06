@@ -172,8 +172,9 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
         await service.VoteAsync(game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.Innocent1Id));
         var second = await service.VoteAsync(game.GameId, game.Detective2Id!, Guid.NewGuid(), Vote(game.Innocent1Id));
 
-        Assert.Equal(game.Innocent1Id, second.Body.GetProperty("arrest").GetProperty("targetUserId").GetString());
-        Assert.True(second.Body.GetProperty("arrest").GetProperty("isInnocentRevealed").GetBoolean());
+        // Matching votes open a trial; nobody is arrested until the verdict.
+        Assert.Equal(JsonValueKind.Null, second.Body.GetProperty("arrest").ValueKind);
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -212,6 +213,7 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
             second.VoteAsync(game.GameId, game.Detective2Id!, Guid.NewGuid(), Vote(game.Innocent1Id)));
 
         Assert.All(results, response => Assert.Equal(200, response.StatusCode));
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -232,6 +234,7 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
 
         Assert.Equal(200, response.StatusCode);
         Assert.Equal(JsonValueKind.Null, response.Body.GetProperty("outcome").ValueKind);
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -265,6 +268,7 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
             var service = scope.ServiceProvider.GetRequiredService<IVoteService>();
             await service.VoteAsync(game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.Innocent1Id));
         }
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using (var move = fixture.CreateScope())
         {
@@ -280,10 +284,10 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
         await using (var scope = fixture.CreateScope())
         {
             var service = scope.ServiceProvider.GetRequiredService<IVoteService>();
-            var response = await service.VoteAsync(
+            await service.VoteAsync(
                 game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.Innocent2Id, 2));
-            Assert.Equal("CriminalWin", response.Body.GetProperty("outcome").GetString());
         }
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var db2 = check.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -309,9 +313,8 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
         await using var scope = fixture.CreateScope();
         var service = scope.ServiceProvider.GetRequiredService<IVoteService>();
 
-        var response = await service.VoteAsync(game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.CriminalId));
-
-        Assert.Equal("DetectivesWin", response.Body.GetProperty("outcome").GetString());
+        await service.VoteAsync(game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.CriminalId));
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -541,6 +544,7 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
             var service = scope.ServiceProvider.GetRequiredService<IVoteService>();
             await service.VoteAsync(game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.CriminalId));
         }
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var votes = check.ServiceProvider.GetRequiredService<IVoteService>();
@@ -567,6 +571,7 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
             var service = scope.ServiceProvider.GetRequiredService<IVoteService>();
             await service.VoteAsync(game.GameId, game.Detective1Id, Guid.NewGuid(), Vote(game.CriminalId));
         }
+        await CloseTrialAsync(fixture, game.GameId);
 
         await using var check = fixture.CreateScope();
         var db = check.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -604,6 +609,29 @@ public sealed class AccusationSqlTests(SqlServerRepositoryFixture fixture)
             .EvaluateAsync(cancelled, fixture.Clock.UtcNow));
         Assert.Equal(0, await cancelledDb.PlayerAchievements.CountAsync(achievement =>
             achievement.GameId == cancelledGame.GameId));
+    }
+
+    /// <summary>
+    /// Runs the open trial to its verdict through the phase timer: discussion, then voting.
+    /// With no ballots the tie keeps the detectives' call, so the accused is arrested.
+    /// </summary>
+    private static async Task CloseTrialAsync(SqlServerRepositoryFixture fixture, Guid gameId)
+    {
+        for (var step = 0; step < 2; step++)
+        {
+            await using var scope = fixture.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            var trial = await db.AccusationTrials.AsNoTracking()
+                .Where(item => item.GameId == gameId)
+                .OrderByDescending(item => item.Round)
+                .FirstOrDefaultAsync();
+            if (trial is null || trial.Stage == TrialStage.Closed)
+                return;
+            var game = await db.Games.SingleAsync(item => item.Id == gameId);
+            game.PhaseEndsAt = fixture.Clock.UtcNow.AddSeconds(-1);
+            await db.SaveChangesAsync();
+            await scope.ServiceProvider.GetRequiredService<IPhaseTimerProcessor>().ProcessDueAsync();
+        }
     }
 
     private static VoteInput Vote(string targetUserId, byte round = 1) =>

@@ -30,6 +30,9 @@ internal sealed class GameStateService(
             .Include(candidate => candidate.Questions)
             .Include(candidate => candidate.Votes)
             .Include(candidate => candidate.Arrests)
+            .Include(candidate => candidate.Trials)
+            .Include(candidate => candidate.Investigations)
+            .Include(candidate => candidate.Incidents)
             // One joined query multiplies rows (players x clues x statements x questions x votes)
             // and got slower every round; separate queries keep the read flat.
             .AsSplitQuery()

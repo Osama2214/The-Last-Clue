@@ -118,10 +118,9 @@ public sealed class ReconnectBrowserTests : IClassFixture<BrowserApplication>, I
 
         await suspect.Locator("[data-testid='leave-button']").ClickAsync();
         await suspect.Locator("[data-testid='confirm-leave']").ClickAsync();
-        await Expect(suspect.Locator("[data-testid='game-status']")).ToContainTextAsync(
-            "You left the game.", new() { Timeout = ExpectTimeoutMs });
-        await Expect(suspect.Locator("[data-testid='public-players']")).ToContainTextAsync(
-            "Inactive", new() { Timeout = ExpectTimeoutMs });
+        // Leaving takes the player straight back to the home page.
+        await suspect.WaitForURLAsync(new Regex("^" + Regex.Escape(BaseUrl) + "/?$"),
+            new() { Timeout = ExpectTimeoutMs, WaitUntil = WaitUntilState.Commit });
     }
 
     private async Task<string?> RoleAsync(IPage page, Guid gameId)

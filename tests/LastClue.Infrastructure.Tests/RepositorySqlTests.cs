@@ -154,7 +154,9 @@ public sealed class RepositorySqlTests(SqlServerRepositoryFixture fixture)
         var secondDatabase = second.ServiceProvider.GetRequiredService<AppDbContext>();
         await secondDatabase.Database.ExecuteSqlRawAsync("SET LOCK_TIMEOUT 1000");
 
-        var error = await Assert.ThrowsAsync<SqlException>(() => secondGames.GetGameForUpdateAsync(gameId));
+        // EF may wrap the lock timeout in an InvalidOperationException; the SQL error underneath is what counts.
+        var thrown = await Assert.ThrowsAnyAsync<Exception>(() => secondGames.GetGameForUpdateAsync(gameId));
+        var error = Assert.IsType<SqlException>(thrown as SqlException ?? thrown.InnerException);
         Assert.Equal(1222, error.Number);
 
         await firstUnit.RollbackAsync();

@@ -1,24 +1,27 @@
 using LastClue.Application.Domain;
 using LastClue.Application.Exceptions;
 using LastClue.Application.Gameplay;
+using LastClue.Application.Interfaces;
+using LastClue.Application.Settings;
 using LastClue.Application.Progress;
 using LastClue.Infrastructure.Persistence;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 
 namespace LastClue.Infrastructure.Progress;
 
 /// <summary>
 /// Reads a player's own progress. Points only come from score entries of completed games, so a
-/// cancelled game never changes a profile, a history row or a leaderboard.
+/// cancelled game never changes a profile, or a history row.
 /// </summary>
-internal sealed class ProfileService(AppDbContext database) : IProfileService
+internal sealed class ProfileService(AppDbContext database, IAchievementRepository achievementData) : IProfileService
 {
     public async Task<ProfileDto> GetMeAsync(string userId, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(userId);
         var user = await database.Users.AsNoTracking()
             .Where(candidate => candidate.Id == userId)
-            .Select(candidate => new { candidate.Id, candidate.DisplayName, candidate.AvatarSeed })
+            .Select(candidate => new { candidate.Id, candidate.DisplayName, candidate.AvatarSeed, candidate.TitleCode })
             .SingleOrDefaultAsync(cancellationToken)
             ?? throw new NotFoundException();
 
@@ -53,8 +56,78 @@ internal sealed class ProfileService(AppDbContext database) : IProfileService
             total,
             rank?.Code,
             rank?.Name,
-            achievements);
+            achievements,
+            await ProgressionAsync(userId, user.TitleCode, achievements, cancellationToken));
     }
+
+    private async Task<ProgressionDto> ProgressionAsync(
+        string userId, string? titleCode, IReadOnlyList<AchievementDto> achievements, CancellationToken cancellationToken)
+    {
+        var xp = await XpOf(database, userId).SumAsync(row => (long)row.Amount, cancellationToken);
+        var (level, start, next) = LevelCurve.Progress(xp);
+        var codes = achievements.Select(achievement => achievement.Code).ToHashSet(StringComparer.Ordinal);
+        var titles = PlayerTitles.All
+            .Select(title => new TitleDto(title.Code, title.Name, title.IsUnlocked(level, codes), title.Level, title.AchievementCode))
+            .ToArray();
+        // A title that is no longer unlocked (an admin removed its achievement) is simply not shown.
+        var chosen = titles.FirstOrDefault(title => title.Code == titleCode && title.Unlocked);
+        return new ProgressionDto(xp, level, start, next, chosen?.Code, chosen?.Name, titles, AvatarUnlocks.Levels);
+    }
+
+    public async Task<GameProgressDto?> GetGameProgressAsync(
+        Guid gameId, string userId, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        var award = await XpOf(database, userId)
+            .Where(row => row.GameId == gameId)
+            .Select(row => new { row.Amount, row.BreakdownJson, row.AwardedAt })
+            .SingleOrDefaultAsync(cancellationToken);
+        if (award is null) return null;
+
+        // XP up to and including this game, so an old result still shows the level it reached then.
+        var after = await XpOf(database, userId)
+            .Where(row => row.AwardedAt <= award.AwardedAt)
+            .SumAsync(row => (long)row.Amount, cancellationToken);
+        var before = after - award.Amount;
+        var levelBefore = LevelCurve.LevelFor(before);
+        var (levelAfter, start, next) = LevelCurve.Progress(after);
+
+        var earned = await (
+            from achievement in database.PlayerAchievements.AsNoTracking()
+            join definition in database.AchievementDefinitions.AsNoTracking() on achievement.DefinitionId equals definition.Id
+            where achievement.UserId == userId && achievement.GameId == gameId
+            orderby achievement.AchievementCode
+            select new { achievement.AchievementCode, definition.Name, definition.CriteriaJson }
+        ).ToListAsync(cancellationToken);
+        var achievements = earned
+            .Select(item => new EarnedAchievementDto(item.AchievementCode, item.Name,
+                AchievementMetrics.IsSecret(AchievementCriteriaParser.Parse(item.CriteriaJson).Metric)))
+            .ToArray();
+        var codes = achievements.Select(item => item.Code).ToHashSet(StringComparer.Ordinal);
+
+        var titles = PlayerTitles.All
+            .Where(title => title.Level is { } needed
+                ? needed > levelBefore && needed <= levelAfter
+                : title.AchievementCode is not null && codes.Contains(title.AchievementCode))
+            .Select(title => new TitleDto(title.Code, title.Name, true, title.Level, title.AchievementCode))
+            .ToArray();
+        var avatars = AvatarUnlocks.Levels
+            .Where(pair => pair.Value > levelBefore && pair.Value <= levelAfter)
+            .OrderBy(pair => pair.Value)
+            .Select(pair => pair.Key)
+            .ToArray();
+
+        var lines = JsonSerializer.Deserialize<XpLine[]>(award.BreakdownJson, new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? [];
+        return new GameProgressDto(award.Amount, lines, before, after, levelBefore, levelAfter, start, next,
+            achievements, titles, avatars);
+    }
+
+    /// <summary>XP rows of completed games only, like the points.</summary>
+    private static IQueryable<PlayerXp> XpOf(AppDbContext database, string userId) =>
+        from row in database.PlayerXp.AsNoTracking()
+        join game in database.Games.AsNoTracking() on row.GameId equals game.Id
+        where row.UserId == userId && game.Status == GameStatus.Completed
+        select row;
 
     public async Task<PagedResult<HistoryEntryDto>> GetHistoryAsync(
         string userId, int page, int pageSize, CancellationToken cancellationToken = default)
@@ -94,64 +167,40 @@ internal sealed class ProfileService(AppDbContext database) : IProfileService
         return new PagedResult<HistoryEntryDto>(items, page, pageSize, total);
     }
 
+    public async Task<IReadOnlyList<AchievementInfoDto>> GetAchievementCatalogAsync(
+        string userId, DateTime utcNow, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(userId);
+        var latestSettings = await database.SettingsVersions.AsNoTracking()
+            .OrderByDescending(version => version.VersionNo)
+            .Select(version => (Guid?)version.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (latestSettings is null) return [];
+
+        var definitions = await database.AchievementDefinitions.AsNoTracking()
+            .Where(definition => definition.SettingsVersionId == latestSettings)
+            .Select(definition => new { definition.Code, definition.Name, definition.CriteriaJson })
+            .ToListAsync(cancellationToken);
+        var parsed = definitions
+            .Select(definition => (definition.Code, definition.Name, Criteria: AchievementCriteriaParser.Parse(definition.CriteriaJson)))
+            // Settings saved before a metric was retired may still list it; it can never be earned, so hide it.
+            .Where(item => SettingsValidator.Metrics.Contains(item.Criteria.Metric))
+            .ToArray();
+
+        // The same measures the awarding uses, so the progress shown matches what will earn it.
+        var rows = await achievementData.GetCompletedGameHistoryAsync([userId], cancellationToken);
+        return parsed
+            .Select(item => new AchievementInfoDto(
+                item.Code, item.Name, item.Criteria.Metric, item.Criteria.Minimum,
+                AchievementMetrics.Measure(item.Criteria.Metric, rows)))
+            .OrderBy(info => Array.IndexOf(SettingsValidator.Metrics, info.Metric))
+            .ThenBy(info => info.Minimum)
+            .ToArray();
+    }
+
     internal static IQueryable<ScoreEntry> CompletedScores(AppDbContext database) =>
         from entry in database.ScoreEntries.AsNoTracking()
         join game in database.Games.AsNoTracking() on entry.GameId equals game.Id
         where game.Status == GameStatus.Completed
         select entry;
-}
-
-/// <summary>
-/// Weekly and overall leaderboards. The week runs from Monday 00:00 UTC up to, but excluding,
-/// the next Monday, by game completion time. Ties are broken by the stable user id.
-/// </summary>
-internal sealed class LeaderboardService(AppDbContext database, IClock clock) : ILeaderboardService
-{
-    public async Task<LeaderboardDto> GetAsync(string period, CancellationToken cancellationToken = default)
-    {
-        var normalized = period?.Trim().ToLowerInvariant();
-        var scores = ProfileService.CompletedScores(database);
-        DateTime? weekStart = null, weekEnd = null;
-
-        switch (normalized)
-        {
-            case LeaderboardPeriods.Weekly:
-                var (start, end) = LeaderboardWeek.For(clock.UtcNow);
-                weekStart = start;
-                weekEnd = end;
-                scores = scores.Where(entry => entry.CompletedAt >= start && entry.CompletedAt < end);
-                break;
-            case LeaderboardPeriods.Overall:
-                break;
-            default:
-                throw new ValidationException("The period must be weekly or overall.");
-        }
-
-        var totals = await scores
-            .GroupBy(entry => entry.UserId)
-            .Select(group => new { UserId = group.Key, Points = group.Sum(entry => (long)entry.Delta) })
-            .ToListAsync(cancellationToken);
-
-        // Order in memory so the tie-break is the exact ordinal user id, whatever the collation.
-        var top = totals
-            .OrderByDescending(row => row.Points)
-            .ThenBy(row => row.UserId, StringComparer.Ordinal)
-            .Take(LeaderboardPeriods.MaxRows)
-            .ToArray();
-
-        var ids = top.Select(row => row.UserId).ToArray();
-        var users = await database.Users.AsNoTracking()
-            .Where(user => ids.Contains(user.Id))
-            .Select(user => new { user.Id, user.DisplayName, user.AvatarSeed })
-            .ToDictionaryAsync(user => user.Id, cancellationToken);
-
-        var rows = top.Select((row, index) => new LeaderboardRowDto(
-            index + 1,
-            row.UserId,
-            users.TryGetValue(row.UserId, out var user) ? user.DisplayName : string.Empty,
-            users.TryGetValue(row.UserId, out var seed) ? seed.AvatarSeed : string.Empty,
-            row.Points)).ToArray();
-
-        return new LeaderboardDto(normalized!, weekStart, weekEnd, rows);
-    }
 }

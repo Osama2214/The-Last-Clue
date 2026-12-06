@@ -40,7 +40,7 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
         var html = await client.GetStringAsync("/Account/Login");
         Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
         Assert.Contains("bootstrap.rtl.min.css", html);
-        Assert.Contains(">تسجيل الدخول</h1>", html);
+        Assert.Contains(">سجّل دخول</h1>", html);
         Assert.Contains("href=\"/language/en?returnUrl=%2FAccount%2FLogin\"", html);
         Assert.Contains("id=\"site-text\"", html);
 

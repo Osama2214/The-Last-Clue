@@ -25,6 +25,11 @@ const publicQuestions = document.querySelector("[data-testid='public-questions']
 const actionsPlaceholder = document.querySelector("[data-testid='actions-placeholder']");
 const actionsHost = document.querySelector("[data-testid='actions-host']");
 const arrestBanner = document.querySelector("[data-testid='arrest-banner']");
+const investigationHost = document.querySelector("[data-testid='investigation']");
+const investigationLog = document.querySelector("[data-testid='investigation-log']");
+const investigationLogTitle = document.querySelector("[data-testid='investigation-log-title']");
+const incidentsList = document.querySelector("[data-testid='incidents']");
+const incidentsTitle = document.querySelector("[data-testid='incidents-title']");
 const spectatorBadge = document.querySelector("[data-testid='spectator-badge']");
 const reconnectBanner = document.querySelector("[data-testid='reconnect-banner']");
 const leaveButton = document.querySelector("[data-testid='leave-button']");
@@ -84,8 +89,13 @@ function updateReconnectBanner(nextState) {
 function setGameplayDisabled(disabled) {
     const scope = actionsHost || document;
     scope.querySelectorAll("button, input, select, textarea").forEach(control => {
-        control.disabled = disabled;
+        control.disabled = disabled || control.dataset.locked === "1";
     });
+    if (investigationHost) {
+        investigationHost.querySelectorAll("button, input, select, textarea").forEach(control => {
+            control.disabled = disabled || control.dataset.locked === "1";
+        });
+    }
     if (publicQuestions) {
         publicQuestions.querySelectorAll("button, input, select, textarea").forEach(control => {
             control.disabled = disabled;
@@ -136,7 +146,12 @@ function viewerIsActive() {
 
 function playerName(userId) {
     const player = (state?.publicPlayers || []).find(candidate => candidate.userId === userId);
-    return player ? (player.name || player.characterKey || player.userId) : (userId || t("a player"));
+    return player ? (player.name || characterLabel(player) || player.userId) : (userId || t("a player"));
+}
+
+// The case's own name for a character (in the room's language); the key only when the case has none.
+function characterLabel(source) {
+    return source?.characterName || source?.characterKey || "";
 }
 
 function detectiveCount() {
@@ -150,10 +165,133 @@ function renderClueList(target, clues) {
         item.className = "game__clue";
         const round = textElement("span", "game__clue-round", t("Round {0}", clue.round));
         const body = textElement("span", "game__clue-body", clue.body);
+        body.dir = "auto";
         item.appendChild(round);
         item.appendChild(body);
+        if (isNewClue(clue.key)) {
+            item.classList.add("game__clue--new");
+            item.appendChild(textElement("span", "game__clue-stamp", t("New clue")));
+        }
+        const inv = state?.investigation;
+        if (inv && (inv.disputed || []).includes(clue.key)) {
+            item.classList.add("game__clue--disputed");
+            item.appendChild(textElement("span", "game__clue-mark", t("Disputed")));
+        } else if (inv && (inv.verified || []).includes(clue.key)) {
+            item.appendChild(textElement("span", "game__clue-mark game__clue-mark--verified", t("Verified")));
+        }
         return item;
     }));
+}
+
+// ---------- The big moments (drawn by game-moments.js) ----------
+// The first state the page sees is the baseline: only what changes after it gets a moment.
+const newClueUntil = new Map();
+let momentsBaseline = null;
+let caseClosing = false;
+
+function isNewClue(key) {
+    return Boolean(key) && (newClueUntil.get(key) || 0) > Date.now();
+}
+
+function clueKeys(nextState) {
+    return [...(nextState.publicClues || []), ...(nextState.myPrivateView?.clues || [])]
+        .map(clue => clue.key)
+        .filter(Boolean);
+}
+
+function arrestKeys(nextState) {
+    return (nextState.arrests || []).map(arrest => arrest.targetUserId + ":" + arrest.round);
+}
+
+// Runs before the lists are drawn, so a new clue carries its stamp the first time it shows.
+function noteNewClues(nextState) {
+    if (!momentsBaseline || nextState.status !== "Active") return 0;
+    const fresh = clueKeys(nextState).filter(key => !momentsBaseline.clues.has(key));
+    fresh.forEach(key => {
+        momentsBaseline.clues.add(key);
+        newClueUntil.set(key, Date.now() + 20000);
+    });
+    return fresh.length;
+}
+
+function playMoments(nextState, freshClues) {
+    if (typeof gameMoments === "undefined") return;
+    if (nextState.status === "Completed") {
+        closeCase();
+        return;
+    }
+    if (nextState.status !== "Active") return;
+
+    const phaseKey = (nextState.round || 1) + ":" + nextState.phase;
+    if (!momentsBaseline) {
+        momentsBaseline = {
+            clues: new Set(clueKeys(nextState)),
+            arrests: new Set(arrestKeys(nextState)),
+            phase: phaseKey,
+            trial: nextState.trial ? nextState.trial.round + ":" + nextState.trial.stage : "",
+            incidents: new Set((nextState.incidents || []).map(incident => incident.key))
+        };
+        const seenKey = "lc-intro-" + gameId;
+        let seen = false;
+        try { seen = localStorage.getItem(seenKey) === "1"; } catch { /* private mode: show it */ }
+        if (!seen) {
+            try { localStorage.setItem(seenKey, "1"); } catch { /* ignore */ }
+            gameMoments.intro(nextState, viewerPlayer()?.characterRole || "");
+        }
+        return;
+    }
+
+    const trial = nextState.trial;
+    const trialKey = trial ? trial.round + ":" + trial.stage : "";
+    const trialChanged = trialKey && trialKey !== momentsBaseline.trial;
+    momentsBaseline.trial = trialKey;
+
+    const arrest = (nextState.arrests || []).find(item => !momentsBaseline.arrests.has(item.targetUserId + ":" + item.round));
+    arrestKeys(nextState).forEach(key => momentsBaseline.arrests.add(key));
+    const phaseChanged = phaseKey !== momentsBaseline.phase;
+    momentsBaseline.phase = phaseKey;
+    const incident = (nextState.incidents || []).find(item => !momentsBaseline.incidents.has(item.key));
+    (nextState.incidents || []).forEach(item => momentsBaseline.incidents.add(item.key));
+
+    if (incident && !arrest && !gameMoments.isWaiting()) {
+        // A random event outranks the phase card it arrived with.
+        gameMoments.incident(incident.kind, t("Round {0}", nextState.round || 1) + " · " + t(nextState.phase),
+            incidentTitle(incident), incidentLine(incident));
+    } else if (arrest) {
+        const player = (nextState.publicPlayers || []).find(item => item.userId === arrest.targetUserId);
+        const tally = trial && trial.stage === "Closed" && trial.targetUserId === arrest.targetUserId
+            ? t("The table voted {0} to {1}.", trial.guiltyVotes, trial.innocentVotes) : "";
+        gameMoments.arrest(player || { name: playerName(arrest.targetUserId) }, arrest.isInnocentRevealed, tally);
+    } else if (trialChanged && !gameMoments.isWaiting()) {
+        const accused = (nextState.publicPlayers || []).find(item => item.userId === trial.targetUserId);
+        if (trial.stage === "Discussion") {
+            gameMoments.accusation(accused || { name: playerName(trial.targetUserId) }, (trial.evidence || []).length,
+                trial.targetUserId === currentUserId);
+        } else if (trial.stage === "Voting") {
+            gameMoments.banner(t("Trial"), t("Vote now"),
+                (trial.voterIds || []).includes(currentUserId) ? t("Guilty or not guilty? The majority decides.") : t("The table is voting."));
+        } else if (trial.stage === "Closed" && !trial.guilty) {
+            gameMoments.banner(t("Verdict"), t("Accusation rejected"),
+                t("The table voted {0} to {1}. {2} walks free.", trial.guiltyVotes, trial.innocentVotes, playerName(trial.targetUserId)));
+        }
+    } else if (phaseChanged && !gameMoments.isWaiting()) {
+        gameMoments.phase(nextState.round || 1, nextState.phase, nextState.myPrivateView?.role || "");
+    }
+    if (freshClues > 0) {
+        gameMoments.toast(freshClues === 1 ? t("A new clue is on the table.") : t("{0} new clues.", freshClues));
+    }
+}
+
+// The case closes: the clock stops, the stamp comes down, then the truth on the result page.
+function closeCase() {
+    if (caseClosing) return;
+    caseClosing = true;
+    if (timerHandle) clearInterval(timerHandle);
+    if (pollHandle) clearTimeout(pollHandle);
+    if (timerLabel) timerLabel.classList.add("is-paused");
+    setGameplayDisabled(true);
+    if (typeof gameMoments !== "undefined") gameMoments.closing();
+    setTimeout(() => window.location.assign("/games/" + gameId + "/result"), 2800);
 }
 
 function renderPlayers(players) {
@@ -172,10 +310,16 @@ function renderPlayers(players) {
         if (player.isArrested) badges.appendChild(textElement("span", "game__badge game__badge--arrested", t("Arrested")));
         if (player.isRevealedInnocent) badges.appendChild(textElement("span", "game__badge game__badge--innocent", t("Revealed innocent")));
         if (!player.isActive) badges.appendChild(textElement("span", "game__badge game__badge--inactive", t("Inactive")));
-        if (player.characterKey) badges.appendChild(textElement("span", "game__badge", player.characterKey));
 
+        item.appendChild(avatarElement(player.name, player.avatarSeed, "game__player-avatar"));
         item.appendChild(name);
         item.appendChild(badges);
+        // The player's place in the story, under their own name.
+        if (player.characterRole) {
+            const story = textElement("span", "game__player-story", player.characterRole);
+            story.dir = "auto";
+            item.appendChild(story);
+        }
         return item;
     }));
 }
@@ -387,7 +531,7 @@ function questionForm() {
     (state.publicPlayers || [])
         .filter(player => player.isActive && !player.isArrested && !player.isDetective)
         .forEach(player => {
-            select.appendChild(new Option(player.name || player.characterKey || player.userId, player.userId));
+            select.appendChild(new Option(player.name || characterLabel(player) || player.userId, player.userId));
         });
 
     const textLabel = textElement("label", "game__label", t("Question"));
@@ -399,7 +543,7 @@ function questionForm() {
     textarea.required = true;
     textarea.dataset.testid = "question-text";
 
-    const quota = textElement("p", "game__hint", remaining + " of 2 questions left this round.");
+    const quota = textElement("p", "game__hint", t("{0} of 2 questions left this round.", remaining));
     const button = document.createElement("button");
     button.type = "submit";
     button.className = "game__button";
@@ -412,6 +556,7 @@ function questionForm() {
     form.appendChild(textarea);
     form.appendChild(quota);
     form.appendChild(button);
+    customSelect(select);
     form.addEventListener("submit", async event => {
         event.preventDefault();
         const text = textarea.value.trim();
@@ -455,10 +600,51 @@ function voteForm() {
     (state.publicPlayers || [])
         .filter(player => player.isActive && !player.isArrested && !player.isDetective)
         .forEach(player => {
-            select.appendChild(new Option(player.name || player.characterKey || player.userId, player.userId));
+            select.appendChild(new Option(player.name || characterLabel(player) || player.userId, player.userId));
         });
 
-    const warning = textElement("p", "game__hint", t("Your vote is final and cannot be changed."));
+    // The evidence: up to three clues already on the table, shown to everyone at the trial.
+    const evidence = document.createElement("fieldset");
+    evidence.className = "game__evidence";
+    evidence.appendChild(textElement("legend", "game__label", t("Attach evidence (up to 3 clues)")));
+    const clues = (state.myPrivateView?.clues || []).length ? state.myPrivateView.clues : (state.publicClues || []);
+    if (!clues.length) {
+        evidence.appendChild(textElement("p", "game__hint", t("No clues yet: you can accuse without evidence.")));
+    }
+    const boxes = clues.map(clue => {
+        const row = document.createElement("label");
+        row.className = "game__evidence-item";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.value = clue.key;
+        const text = textElement("span", "game__evidence-text", clue.body);
+        text.dir = "auto";
+        row.appendChild(box);
+        row.appendChild(text);
+        // A doubted clue cannot back an accusation until a detective examines it.
+        if ((state.investigation?.disputed || []).includes(clue.key)) {
+            box.disabled = true;
+            box.dataset.locked = "1";
+            row.appendChild(textElement("span", "game__clue-mark", t("Disputed")));
+        }
+        evidence.appendChild(row);
+        return box;
+    });
+    const limitEvidence = () => {
+        const picked = boxes.filter(box => box.checked).length;
+        boxes.forEach(box => { box.disabled = box.dataset.locked === "1" || (!box.checked && picked >= 3); });
+    };
+    boxes.forEach(box => box.addEventListener("change", limitEvidence));
+
+    const reasonLabel = textElement("label", "game__label", t("Why this suspect? (optional)"));
+    reasonLabel.htmlFor = "vote-reason";
+    const reason = document.createElement("textarea");
+    reason.id = "vote-reason";
+    reason.className = "game__textarea game__textarea--short";
+    reason.maxLength = 200;
+    reason.dataset.testid = "vote-reason";
+
+    const warning = textElement("p", "game__hint", t("Your accusation goes to trial: the suspect defends, then everyone votes."));
     const button = document.createElement("button");
     button.type = "submit";
     button.className = "game__button";
@@ -467,8 +653,12 @@ function voteForm() {
 
     form.appendChild(label);
     form.appendChild(select);
+    form.appendChild(evidence);
+    form.appendChild(reasonLabel);
+    form.appendChild(reason);
     form.appendChild(warning);
     form.appendChild(button);
+    customSelect(select);
     form.addEventListener("submit", async event => {
         event.preventDefault();
         if (!select.value) {
@@ -479,6 +669,8 @@ function voteForm() {
             "/api/v1/games/" + gameId + "/votes",
             {
                 targetUserId: select.value,
+                evidenceKeys: boxes.filter(box => box.checked).map(box => box.value),
+                reason: reason.value.trim() || null,
                 round: state.round,
                 phase: state.phase,
                 expectedStateVersion: state.stateVersion
@@ -502,11 +694,477 @@ function voteLockedPanel(nextState) {
     if (detectiveCount() > 1) {
         panel.appendChild(textElement("p", "game__hint", t("Waiting for your partner's vote.")));
     } else {
-        panel.appendChild(textElement("p", "game__hint", t("The arrest resolves when the phase ends.")));
+        panel.appendChild(textElement("p", "game__hint", t("The trial opens in a moment.")));
     }
     panel.appendChild(textElement("p", "game__hint",
         t("{0} accusations left.", nextState.accusationsRemaining || 0)));
     return panel;
+}
+
+// The trial: who is accused and why, what was said, the vote, and the verdict.
+function trialPanel(nextState) {
+    const trial = nextState.trial;
+    const player = viewerPlayer();
+    const inPlay = Boolean(player && player.isActive && !player.isArrested);
+    const isAccused = trial.targetUserId === currentUserId;
+    const accused = (nextState.publicPlayers || []).find(item => item.userId === trial.targetUserId);
+
+    const panel = document.createElement("section");
+    panel.className = "game__trial";
+    panel.dataset.testid = "trial-panel";
+    panel.dataset.stage = trial.stage;
+
+    const head = document.createElement("div");
+    head.className = "game__trial-head";
+    head.appendChild(avatarElement(accused?.name, accused?.avatarSeed, "game__trial-photo"));
+    const who = document.createElement("div");
+    who.appendChild(textElement("p", "game__trial-kicker", t("The accused")));
+    const name = textElement("p", "game__trial-name", playerName(trial.targetUserId));
+    name.dir = "auto";
+    who.appendChild(name);
+    head.appendChild(who);
+    const stageLabel = { Discussion: t("Discussion"), Voting: t("Vote"), Closed: t("Verdict") }[trial.stage] || "";
+    head.appendChild(textElement("span", "game__trial-stage", stageLabel));
+    panel.appendChild(head);
+
+    if (trial.reason) {
+        const reason = textElement("p", "game__trial-reason", trial.reason);
+        reason.dir = "auto";
+        panel.appendChild(reason);
+    }
+
+    if ((trial.evidence || []).length) {
+        panel.appendChild(textElement("p", "game__label", t("The evidence")));
+        const list = document.createElement("ol");
+        list.className = "game__trial-evidence";
+        trial.evidence.forEach(clue => {
+            const item = document.createElement("li");
+            item.appendChild(textElement("span", "game__clue-round", t("Round {0}", clue.round)));
+            const body = textElement("span", "game__clue-body", clue.body);
+            body.dir = "auto";
+            item.appendChild(body);
+            list.appendChild(item);
+        });
+        panel.appendChild(list);
+    } else {
+        panel.appendChild(textElement("p", "game__hint", t("No evidence attached.")));
+    }
+
+    const notes = trial.notes || [];
+    if (notes.length) {
+        panel.appendChild(textElement("p", "game__label", t("What was said")));
+        const list = document.createElement("ul");
+        list.className = "game__trial-notes";
+        notes.forEach(note => {
+            const item = document.createElement("li");
+            item.className = "game__trial-note" + (note.isDefense ? " game__trial-note--defense" : "");
+            const author = textElement("span", "game__trial-author", playerName(note.authorUserId));
+            author.dir = "auto";
+            item.appendChild(author);
+            if (note.isDefense) item.appendChild(textElement("span", "game__badge game__badge--defense", t("Defense")));
+            const text = textElement("p", "game__trial-text", note.text);
+            text.dir = "auto";
+            item.appendChild(text);
+            list.appendChild(item);
+        });
+        panel.appendChild(list);
+    }
+
+    const spoke = notes.some(note => note.authorUserId === currentUserId);
+    if (trial.stage === "Discussion") {
+        if (inPlay && !spoke) {
+            panel.appendChild(trialNoteForm(isAccused));
+        } else {
+            panel.appendChild(textElement("p", "game__hint",
+                isAccused ? t("Your defense is on the record.") : t("The vote opens when the discussion ends.")));
+        }
+    }
+
+    if (trial.stage === "Voting") {
+        const voters = trial.voterIds || [];
+        const voted = trial.votedIds || [];
+        panel.appendChild(textElement("p", "game__trial-progress",
+            t("{0} of {1} have voted.", voted.filter(id => voters.includes(id)).length, voters.length)));
+        if (voters.includes(currentUserId) && !voted.includes(currentUserId)) {
+            panel.appendChild(trialBallotButtons());
+        } else if (voted.includes(currentUserId)) {
+            panel.appendChild(textElement("p", "game__hint", t("Your vote is in.")));
+        } else if (isAccused) {
+            panel.appendChild(textElement("p", "game__hint", t("The table is deciding your fate.")));
+        } else if (viewerRole() === "Detective") {
+            panel.appendChild(textElement("p", "game__hint", t("Your accusation counts as a guilty vote.")));
+        }
+    }
+
+    if (trial.stage === "Closed") {
+        const verdict = textElement("p", "game__trial-verdict" + (trial.guilty ? " is-guilty" : ""),
+            trial.guilty
+                ? t("Guilty, {0} to {1}: the accused is arrested.", trial.guiltyVotes, trial.innocentVotes)
+                : t("Rejected, {0} to {1}: the accusation falls.", trial.guiltyVotes, trial.innocentVotes));
+        panel.appendChild(verdict);
+    }
+    return panel;
+}
+
+function trialNoteForm(isAccused) {
+    const form = document.createElement("form");
+    form.className = "game__form";
+    form.dataset.testid = "trial-note-form";
+    const label = textElement("label", "game__label", isAccused ? t("Your defense") : t("Your note (one line)"));
+    label.htmlFor = "trial-note";
+    const textarea = document.createElement("textarea");
+    textarea.id = "trial-note";
+    textarea.className = "game__textarea game__textarea--short";
+    textarea.maxLength = 200;
+    textarea.required = true;
+    const button = document.createElement("button");
+    button.type = "submit";
+    button.className = "game__button";
+    button.textContent = isAccused ? t("Submit defense") : t("Post note");
+    form.appendChild(label);
+    form.appendChild(textarea);
+    form.appendChild(button);
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const text = textarea.value.trim();
+        if (!text) return;
+        await submitAction(
+            "/api/v1/games/" + gameId + "/trial/notes",
+            { text, round: state.round, expectedStateVersion: state.stateVersion },
+            button,
+            isAccused ? t("Defense submitted.") : t("Note posted."));
+    });
+    return form;
+}
+
+function trialBallotButtons() {
+    const row = document.createElement("div");
+    row.className = "game__trial-ballot";
+    row.dataset.testid = "trial-ballot";
+    const cast = guilty => async event => {
+        row.querySelectorAll("button").forEach(button => { button.disabled = true; });
+        await submitAction(
+            "/api/v1/games/" + gameId + "/trial/ballots",
+            { guilty, round: state.round, expectedStateVersion: state.stateVersion },
+            event.currentTarget,
+            t("Your vote is in."));
+    };
+    const guilty = textElement("button", "game__button", t("Guilty"));
+    guilty.type = "button";
+    guilty.addEventListener("click", cast(true));
+    const innocent = textElement("button", "game__button game__button--ghost", t("Not guilty"));
+    innocent.type = "button";
+    innocent.addEventListener("click", cast(false));
+    row.appendChild(guilty);
+    row.appendChild(innocent);
+    return row;
+}
+
+// ---------- Random events ----------
+function incidentTitle(incident) {
+    return {
+        blackout: t("Blackout!"),
+        witness: t("A new witness"),
+        message: t("An anonymous note"),
+        clue: t("A surprise clue")
+    }[incident.kind] || "";
+}
+
+function incidentLine(incident) {
+    if (incident.kind === "message") {
+        return incident.text
+            ? t("It reached you: {0}", incident.text)
+            : t("{0} received an anonymous note. Ask them what it says.", playerName(incident.recipientUserId));
+    }
+    if (incident.kind === "blackout") {
+        return (incident.text || "") + " " + t("The detectives lose one investigation move this round.");
+    }
+    return incident.text || "";
+}
+
+function renderIncidents(nextState) {
+    if (!incidentsList) return;
+    const incidents = nextState.incidents || [];
+    incidentsList.hidden = !incidents.length;
+    if (incidentsTitle) incidentsTitle.hidden = !incidents.length;
+    incidentsList.replaceChildren(...incidents.slice().reverse().map(incident => {
+        const item = document.createElement("li");
+        item.className = "game__incident game__incident--" + incident.kind;
+        item.appendChild(textElement("span", "game__incident-kind", incidentTitle(incident)));
+        const text = textElement("p", "game__incident-text", incidentLine(incident));
+        text.dir = "auto";
+        item.appendChild(text);
+        return item;
+    }));
+}
+
+// ---------- Investigation, deception and abilities ----------
+let lastInvestigationKey = "";
+let investigationLogSeen = null;
+
+function knownClues() {
+    const all = [...(state?.publicClues || []), ...(state?.myPrivateView?.clues || [])];
+    const byKey = new Map();
+    all.forEach(clue => { if (clue.key && !byKey.has(clue.key)) byKey.set(clue.key, clue); });
+    return byKey;
+}
+
+function clueSnippet(key) {
+    const clue = knownClues().get(key);
+    if (!clue) return t("a clue");
+    const body = clue.body || "";
+    return body.length > 70 ? body.slice(0, 68) + "…" : body;
+}
+
+function invSelect(id, placeholder, options, icon) {
+    const select = document.createElement("select");
+    select.id = id;
+    select.dataset.icon = icon || "clue";
+    select.className = "game__select";
+    select.appendChild(new Option(placeholder, ""));
+    options.forEach(([value, label]) => select.appendChild(new Option(label, value)));
+    return select;
+}
+
+// One tool: a title, a line on what it does, its choosers and a button.
+function invTool(title, hint, controls, buttonText, send, locked) {
+    const form = document.createElement("form");
+    form.className = "game__form game__inv-tool";
+    form.appendChild(textElement("p", "game__inv-tool-title", title));
+    form.appendChild(textElement("p", "game__hint", hint));
+    controls.forEach(control => form.appendChild(control));
+    const button = textElement("button", "game__button", buttonText);
+    button.type = "submit";
+    if (locked) {
+        button.disabled = true;
+        button.dataset.locked = "1";
+    }
+    form.appendChild(button);
+    controls.filter(control => control.tagName === "SELECT").forEach(customSelect);
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        const body = send();
+        if (!body) return;
+        await submitAction(
+            "/api/v1/games/" + gameId + "/investigations",
+            Object.assign({ round: state.round, expectedStateVersion: state.stateVersion }, body),
+            button,
+            t("Done. Check your findings."));
+    });
+    return form;
+}
+
+function findingLine(finding) {
+    const item = document.createElement("li");
+    item.className = "game__inv-finding" + (finding.found ? " is-found" : "");
+    let title;
+    let empty;
+    if (finding.kind === "examine") {
+        title = t("Examined: {0}", clueSnippet(finding.subject));
+        empty = t("Nothing more to find.");
+    } else if (finding.kind === "link") {
+        const [a, b] = (finding.subject || "").split("|");
+        title = t("Linked: {0} + {1}", clueSnippet(a), clueSnippet(b));
+        empty = t("These clues do not connect.");
+    } else {
+        title = t("The record at {0}", finding.subject);
+        empty = t("The record is unclear at this time.");
+    }
+    const head = textElement("p", "game__inv-finding-title", title);
+    head.dir = "auto";
+    const text = textElement("p", "game__inv-finding-text", finding.found && finding.text ? finding.text : empty);
+    text.dir = "auto";
+    item.appendChild(head);
+    item.appendChild(text);
+    return item;
+}
+
+function findingsList(findings) {
+    const wrap = document.createElement("div");
+    if (!(findings || []).length) return wrap;
+    wrap.appendChild(textElement("p", "game__label", t("Your findings")));
+    const list = document.createElement("ul");
+    list.className = "game__inv-findings";
+    findings.slice().reverse().forEach(finding => list.appendChild(findingLine(finding)));
+    wrap.appendChild(list);
+    return wrap;
+}
+
+function detectiveTools(inv) {
+    const wrap = document.createElement("div");
+    wrap.className = "game__inv-tools";
+    const left = inv.movesLeft || 0;
+    wrap.appendChild(textElement("p", "game__inv-moves",
+        left > 0 ? t("{0} of {1} moves left this round.", left, inv.movesPerRound || 2) : t("No moves left this round. More next round.")));
+    const locked = left === 0;
+    const clues = [...knownClues().values()].filter(clue => clue.audience !== "Character");
+    const clueOptions = clues.map(clue => [clue.key, clueSnippet(clue.key)]);
+
+    const examinable = inv.examinable || [];
+    const examine = invSelect("inv-examine", t("Choose a clue"),
+        clueOptions.filter(([key]) => examinable.includes(key)));
+    wrap.appendChild(invTool(t("Examine a clue"), t("Look closer at one clue for a hidden detail. Examining a disputed clue clears it."),
+        examinable.length ? [examine] : [textElement("p", "game__hint", t("Nothing left to examine yet."))],
+        t("Examine"), () => examine.value ? { kind: "examine", clueKey: examine.value } : null,
+        locked || !examinable.length));
+
+    const first = invSelect("inv-link-a", t("Choose a clue"), clueOptions);
+    const second = invSelect("inv-link-b", t("Choose a clue"), clueOptions);
+    wrap.appendChild(invTool(t("Link two clues"), t("Put two clues side by side to find a contradiction."),
+        clues.length >= 2 ? [first, second] : [textElement("p", "game__hint", t("You need two clues on the table."))],
+        t("Link"), () => {
+            if (!first.value || !second.value) return null;
+            if (first.value === second.value) { showError(t("Pick two different clues.")); return null; }
+            return { kind: "link", clueKey: first.value, secondClueKey: second.value };
+        },
+        locked || clues.length < 2));
+
+    const times = inv.times || [];
+    const time = invSelect("inv-time", t("Choose a time"), times.map(value => [value, value]), "time");
+    wrap.appendChild(invTool(t("Check the timeline"), t("Ask the record what happened at one time. Some moments are unclear, and that says something too."),
+        times.length ? [time] : [textElement("p", "game__hint", t("Every moment has been checked."))],
+        t("Check"), () => time.value ? { kind: "timeline", time: time.value } : null,
+        locked || !times.length));
+    wrap.appendChild(findingsList(inv.findings));
+    return wrap;
+}
+
+function criminalTools(inv) {
+    const wrap = document.createElement("div");
+    wrap.className = "game__inv-tools";
+    wrap.appendChild(textElement("p", "game__label", t("Dirty tricks (once a game each)")));
+    const disputed = inv.disputed || [];
+    const verified = inv.verified || [];
+    const doubtable = (state.publicClues || []).filter(clue => !disputed.includes(clue.key) && !verified.includes(clue.key));
+    const doubt = invSelect("inv-doubt", t("Choose a clue"), doubtable.map(clue => [clue.key, clueSnippet(clue.key)]));
+    wrap.appendChild(invTool(t("Cast doubt"),
+        inv.doubtUsed ? t("You already cast your doubt.") : t("Mark one public clue as disputed, anonymously. It cannot be used as evidence until a detective examines it."),
+        inv.doubtUsed || !doubtable.length ? [] : [doubt],
+        t("Doubt this clue"), () => doubt.value ? { kind: "doubt", clueKey: doubt.value } : null,
+        inv.doubtUsed || !doubtable.length));
+
+    const suspects = (state.publicPlayers || []).filter(player =>
+        player.isActive && !player.isArrested && !player.isDetective && player.userId !== currentUserId);
+    const target = invSelect("inv-tip-target", t("Choose a suspect"),
+        suspects.map(player => [player.userId, player.name || player.userId]), "suspect");
+    const text = document.createElement("textarea");
+    text.className = "game__textarea game__textarea--short";
+    text.maxLength = 140;
+    text.placeholder = t("Your tip (one line)");
+    wrap.appendChild(invTool(t("Anonymous tip"),
+        inv.tipUsed ? t("You already sent your tip.") : t("Point suspicion at someone else. Everyone sees it; no one sees who sent it."),
+        inv.tipUsed ? [] : [target, text],
+        t("Send tip"), () => {
+            if (!target.value || !text.value.trim()) { showError(t("Choose a suspect and write the tip.")); return null; }
+            return { kind: "tip", targetUserId: target.value, text: text.value.trim() };
+        },
+        inv.tipUsed || !suspects.length));
+    return wrap;
+}
+
+function abilityTool(inv) {
+    const ability = inv.ability;
+    const wrap = document.createElement("div");
+    wrap.className = "game__inv-tools";
+    const hints = {
+        examine: t("Once a game: read the hidden detail of one public clue. Only you see it."),
+        timeline: t("Once a game: check what the record says at one time. Only you see it."),
+        testify: t("Once a game: put one of your private clues on the table for everyone.")
+    };
+    let controls = [];
+    let send = () => null;
+    let empty = false;
+    if (ability.kind === "examine") {
+        const options = (inv.examinable || []).map(key => [key, clueSnippet(key)]);
+        const select = invSelect("inv-ability", t("Choose a clue"), options);
+        controls = options.length ? [select] : [textElement("p", "game__hint", t("No public clue yet."))];
+        empty = !options.length;
+        send = () => select.value ? { kind: "ability", clueKey: select.value } : null;
+    } else if (ability.kind === "timeline") {
+        const select = invSelect("inv-ability", t("Choose a time"), (inv.times || []).map(value => [value, value]), "time");
+        controls = [select];
+        send = () => select.value ? { kind: "ability", time: select.value } : null;
+    } else {
+        const own = (state.myPrivateView?.clues || []).filter(clue => clue.audience === "Character");
+        const select = invSelect("inv-ability", t("Choose one of your clues"), own.map(clue => [clue.key, clueSnippet(clue.key)]));
+        controls = own.length ? [select] : [textElement("p", "game__hint", t("You have no private clue yet."))];
+        empty = !own.length;
+        send = () => select.value ? { kind: "ability", clueKey: select.value } : null;
+    }
+    wrap.appendChild(invTool(t("Your ability: {0}", ability.name),
+        ability.used ? t("Ability used.") : (hints[ability.kind] || ""),
+        ability.used ? [] : controls,
+        t("Use ability"), send, ability.used || empty));
+    wrap.appendChild(findingsList(inv.findings));
+    return wrap;
+}
+
+function logLine(entry) {
+    const item = document.createElement("li");
+    item.className = "game__inv-entry game__inv-entry--" + entry.kind;
+    let text;
+    switch (entry.kind) {
+        case "examine": text = t("{0} examined a clue: {1}", playerName(entry.actorUserId), clueSnippet(entry.subject)); break;
+        case "link": text = t("{0} linked two clues.", playerName(entry.actorUserId)); break;
+        case "timeline": text = t("{0} checked the timeline at {1}.", playerName(entry.actorUserId), entry.subject); break;
+        case "doubt": text = t("Someone cast doubt on a clue: {0}", clueSnippet(entry.subject)); break;
+        case "tip": text = t("Anonymous tip about {0}: {1}", playerName(entry.targetUserId), entry.text || ""); break;
+        default: text = t("{0} testified: {1}", playerName(entry.actorUserId), entry.text || ""); break;
+    }
+    const line = textElement("span", "", text);
+    line.dir = "auto";
+    item.appendChild(line);
+    return item;
+}
+
+function renderInvestigationLog(inv) {
+    if (!investigationLog) return;
+    const log = inv?.log || [];
+    investigationLog.hidden = !log.length;
+    if (investigationLogTitle) investigationLogTitle.hidden = !log.length;
+    investigationLog.replaceChildren(...log.slice().reverse().map(logLine));
+
+    // The table hears about tips, doubts and testimony as they happen.
+    const keys = log.map(entry => entry.kind + ":" + entry.at);
+    if (investigationLogSeen === null) {
+        investigationLogSeen = new Set(keys);
+        return;
+    }
+    log.forEach((entry, index) => {
+        if (investigationLogSeen.has(keys[index])) return;
+        investigationLogSeen.add(keys[index]);
+        if (typeof gameMoments === "undefined" || entry.actorUserId === currentUserId) return;
+        if (entry.kind === "tip" || entry.kind === "doubt" || entry.kind.startsWith("ability-")) {
+            gameMoments.toast(logLine(entry).textContent);
+        }
+    });
+}
+
+function renderInvestigation(nextState) {
+    const inv = nextState.investigation;
+    renderInvestigationLog(inv);
+    if (!investigationHost) return;
+    const role = viewerRole();
+    const active = viewerIsActive();
+    const open = Boolean(inv) && nextState.status === "Active" && nextState.phase !== "Briefing" && active;
+    const key = JSON.stringify([open, nextState.round, role, inv, nextState.publicClues, nextState.myPrivateView?.clues,
+        (nextState.publicPlayers || []).map(player => [player.userId, player.isActive, player.isArrested])]);
+    if (key === lastInvestigationKey) return;
+    lastInvestigationKey = key;
+
+    const parts = [];
+    if (open && role === "Detective") parts.push(detectiveTools(inv));
+    if (open && role === "Criminal") parts.push(criminalTools(inv));
+    if (open && inv.ability) parts.push(abilityTool(inv));
+    investigationHost.hidden = !parts.length;
+    if (!parts.length) {
+        investigationHost.replaceChildren();
+        return;
+    }
+    investigationHost.replaceChildren(
+        textElement("h3", "game__sub-title", role === "Detective" ? t("Investigation") : t("Your moves")),
+        ...parts);
+    if (nextState.isPaused || hubReconnecting) setGameplayDisabled(true);
 }
 
 function renderActions(nextState, force) {
@@ -524,7 +1182,8 @@ function renderActions(nextState, force) {
         nextState.isPaused ? "paused" : "live",
         hubReconnecting ? "reconnecting" : "connected",
         (nextState.questions || []).filter(question => question.targetUserId === currentUserId).length,
-        JSON.stringify(nextState.myVote || null)
+        JSON.stringify(nextState.myVote || null),
+        JSON.stringify(nextState.trial || null)
     ].join("|");
 
     if (!force && key === lastActionsKey) return;
@@ -558,6 +1217,13 @@ function renderActions(nextState, force) {
     if (nextState.phase === "Questioning" && active && role === "Detective") {
         if (actionsPlaceholder) actionsPlaceholder.hidden = true;
         actionsHost.appendChild(questionForm());
+        return;
+    }
+
+    // Once an accusation is filed, the trial is the whole table's action.
+    if (nextState.phase === "Accusation" && nextState.trial) {
+        if (actionsPlaceholder) actionsPlaceholder.hidden = true;
+        actionsHost.appendChild(trialPanel(nextState));
         return;
     }
 
@@ -625,6 +1291,12 @@ async function submitAction(path, body, button, successMessage) {
     }
 }
 
+// The server's times are UTC. One that comes without a zone is read as UTC, not as the browser's local time.
+function parseUtc(value) {
+    if (typeof value !== "string" || !value) return NaN;
+    return Date.parse(/(Z|[+-]\d\d:?\d\d)$/i.test(value) ? value : value + "Z");
+}
+
 function currentServerTime() {
     return performance.now() + monotonicOffset;
 }
@@ -640,6 +1312,8 @@ function formatRemaining() {
 
 function updateTimer() {
     if (!timerLabel) return;
+    // A word, not digits, while paused: it drops the clock's monospace face.
+    timerLabel.classList.toggle("is-paused", Boolean(state?.isPaused));
     if (state?.isPaused) {
         timerLabel.textContent = t("Paused");
         return;
@@ -668,13 +1342,22 @@ function renderPrivate(view) {
     }
 
     if (privateRole) privateRole.textContent = t(view.role || "");
-    if (privateCharacter) privateCharacter.textContent = view.characterKey ? t("as {0}", view.characterKey) : "";
-    if (privateScript) privateScript.textContent = view.script || "";
+    if (privateCharacter) {
+        privateCharacter.textContent = viewerPlayer()?.characterRole || "";
+        privateCharacter.dir = "auto";
+    }
+    if (privateScript) {
+        privateScript.textContent = view.script || "";
+        privateScript.dir = "auto";
+        // A detective has no script: no empty heading.
+        privateScript.hidden = !view.script;
+        if (privateScript.previousElementSibling) privateScript.previousElementSibling.hidden = !view.script;
+    }
     renderClueList(privateClues, view.clues || []);
 }
 
 function render(nextState) {
-    if (!nextState) return;
+    if (!nextState || caseClosing) return;
     if (nextState.stateVersion && nextState.stateVersion < lastVersion) return;
     lastVersion = nextState.stateVersion || lastVersion;
     state = nextState;
@@ -685,13 +1368,16 @@ function render(nextState) {
         serverOffset = serverUtc - Date.now();
         monotonicOffset = serverUtc - performance.now();
     }
-    const parsedDeadline = Date.parse(nextState.phaseEndsAt);
+    const parsedDeadline = parseUtc(nextState.phaseEndsAt);
     deadlineAt = Number.isFinite(parsedDeadline) ? parsedDeadline : 0;
 
     if (roundLabel) roundLabel.textContent = t("Round {0}", state.round || 1);
     announcePhase(state);
     if (phaseLabel) phaseLabel.textContent = t(state.phase || "");
-    if (briefingLabel) briefingLabel.textContent = state.briefing || "";
+    if (briefingLabel) {
+        briefingLabel.textContent = state.briefing || "";
+        briefingLabel.dir = "auto";
+    }
     if (accusationsLabel) {
         accusationsLabel.textContent = state.status === "Active"
             ? t("{0} accusations left", state.accusationsRemaining)
@@ -733,13 +1419,18 @@ function render(nextState) {
         if (actionsPlaceholder) actionsPlaceholder.textContent = t("The result is being prepared.");
     }
 
+    const freshClues = noteNewClues(state);
     renderPrivate(state.myPrivateView || null);
     renderPlayers(state.publicPlayers || []);
     renderClueList(publicClues, state.publicClues || []);
     renderStatements(state.statements || []);
     renderQuestions(state.questions || []);
     renderActions(state, forceActionRender);
+    renderInvestigation(state);
+    renderIncidents(state);
     forceActionRender = false;
+    playMoments(state, freshClues);
+    if (caseClosing) return;
 
     startTimer();
     schedulePoll(5000);
@@ -827,7 +1518,7 @@ async function connectHub() {
     hub.on("GameEnded", handleEvent);
     hub.on("GameCompleted", envelope => {
         if (!envelope || envelope.gameId !== gameId) return;
-        window.location.assign("/games/" + gameId + "/result");
+        closeCase();
     });
     hub.on("GameCancelled", envelope => {
         if (!envelope || envelope.gameId !== gameId) return;
@@ -849,27 +1540,37 @@ function closeLeaveModal() {
     }
 }
 
+// Leaving takes the player off the game page, to the home page. A game that has already ended
+// (cancelled or completed) has nothing to leave, so the button just goes home.
+function goHome() {
+    window.location.assign("/");
+}
+
 async function leaveGame() {
     if (!leaveButton || leaveButton.disabled) return;
+    if (state && state.status !== "Active" && state.status !== "Starting") {
+        closeLeaveModal();
+        goHome();
+        return;
+    }
     leaveButton.disabled = true;
+    if (confirmLeaveButton) confirmLeaveButton.disabled = true;
     clearError();
     try {
         const response = await apiWrite("/api/v1/games/" + gameId + "/leave", "POST", {});
         closeLeaveModal();
-        if (response.ok) {
+        // 409: the game ended meanwhile, so there is nothing left to leave either.
+        if (response.ok || response.status === 409) {
             setStatus(t("You left the game."));
-            await loadState();
+            goHome();
             return;
         }
 
         leaveButton.disabled = false;
-        if (response.status === 409) {
-            showError(t("The game has already ended. Reloading the current state."));
-            await loadState();
-        } else {
-            showError(await readApiError(response));
-        }
+        if (confirmLeaveButton) confirmLeaveButton.disabled = false;
+        showError(await readApiError(response));
     } catch {
+        if (confirmLeaveButton) confirmLeaveButton.disabled = false;
         leaveButton.disabled = false;
         showError(t("Could not leave the game. Try again."));
     }

@@ -97,9 +97,15 @@ public sealed class SemanticKernelGeminiProvider : ICaseProvider
         var detectiveCount = CaseRules.DetectiveCount(request.PlayerCount);
         var suspectCount = CaseRules.SuspectCount(request.PlayerCount);
         var languageInstruction = request.Language == "ar"
-            ? "Write every player-facing text in native Arabic. Keep keys in Latin script."
+            ? "Write every player-facing text in Egyptian colloquial Arabic (العامية المصرية), not Modern Standard Arabic. Keep keys in Latin script."
             : "Write every player-facing text in clear English.";
+        var seed = CaseSeeds.Pick(Random.Shared);
         var prompt = PromptTemplate
+            .Replace("%%SETTING%%", seed.Setting, StringComparison.Ordinal)
+            .Replace("%%CRIME%%", seed.Crime, StringComparison.Ordinal)
+            .Replace("%%MOTIVE%%", seed.Motive, StringComparison.Ordinal)
+            .Replace("%%TWIST%%", seed.Twist, StringComparison.Ordinal)
+            .Replace("%%MIN_CLUES%%", (request.PlayerCount + 3).ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("%%LANGUAGE%%", request.Language, StringComparison.Ordinal)
             .Replace("%%PLAYER_COUNT%%", request.PlayerCount.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
             .Replace("%%DETECTIVE_COUNT%%", detectiveCount.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal)
@@ -112,6 +118,12 @@ public sealed class SemanticKernelGeminiProvider : ICaseProvider
             var chat = _kernel.Value.GetRequiredService<IChatCompletionService>();
             var history = new ChatHistory();
             history.AddUserMessage(prompt);
+            if (request.IsRepair)
+            {
+                // The previous case and what is wrong with it: fix it, keep the rest of the story.
+                history.AddAssistantMessage(request.PreviousJson!);
+                history.AddUserMessage(RepairMessage(request.Problems!));
+            }
 
             var result = await chat.GetChatMessageContentAsync(history, ExecutionSettings(), cancellationToken: cancellationToken);
             var content = result.Content;
@@ -164,6 +176,11 @@ public sealed class SemanticKernelGeminiProvider : ICaseProvider
             return ProviderResult.Fail(failure, exception.GetType().Name);
         }
     }
+
+    internal static string RepairMessage(IReadOnlyList<string> problems) =>
+        "That case cannot be used yet. Fix every problem below, keep the same story, characters and keys "
+        + "where you can, and return the complete corrected JSON object only.\n- "
+        + string.Join("\n- ", problems.Take(20));
 
     private static HttpStatusCode? StatusOf(Exception exception)
     {

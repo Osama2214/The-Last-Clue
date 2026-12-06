@@ -3,7 +3,21 @@ using LastClue.Application.Domain;
 namespace LastClue.Application.Interfaces;
 
 /// <summary>One completed game a user participated in, used to evaluate achievement metrics.</summary>
-public sealed record CompletedGameRoleRow(string UserId, Outcome Outcome, GameRole Role);
+public sealed record CompletedGameRoleRow(
+    string UserId,
+    Outcome Outcome,
+    GameRole Role,
+    int AccusationsUsed = 0,
+    DateTime CompletedAt = default,
+    int Points = 0,
+    bool HadBlackout = false,
+    bool UsedTip = false,
+    int ContradictionsFound = 0,
+    bool UsedAbility = false)
+{
+    /// <summary>The player's side won: the criminal on a criminal win, everyone else on a detectives' win.</summary>
+    public bool Won => Role == GameRole.Criminal ? Outcome == Outcome.CriminalWin : Outcome == Outcome.DetectivesWin;
+}
 
 /// <summary>
 /// Reads and writes the versioned achievement definitions, the completed-game history used for

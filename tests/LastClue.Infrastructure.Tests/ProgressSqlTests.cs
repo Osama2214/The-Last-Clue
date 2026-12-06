@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace LastClue.Infrastructure.Tests;
 
 /// <summary>
-/// P2-T4-02 to P2-T4-04 and P2-T4-08 — profile, history, leaderboards and settings publishing
+/// P2-T4-02 to P2-T4-04 and P2-T4-08 — profile, history and settings publishing
 /// against SQL Server. Every game is built here so the suite controls the settings versions.
 /// </summary>
 public sealed class ProgressSqlTests(SqlServerRepositoryFixture fixture) : IClassFixture<SqlServerRepositoryFixture>
@@ -71,44 +71,6 @@ public sealed class ProgressSqlTests(SqlServerRepositoryFixture fixture) : IClas
         Assert.Equal([oldest], second.Items.Select(item => item.GameId));
         Assert.DoesNotContain((await profiles.GetHistoryAsync(stranger, 1, 20)).Items,
             item => item.GameId == newest || item.GameId == middle || item.GameId == oldest);
-    }
-
-    [SqlServerFact]
-    public async Task Weekly_board_uses_the_monday_boundary_skips_cancelled_games_and_breaks_ties_by_user_id()
-    {
-        var sunday = await NewUserAsync("sunday");
-        var mondayA = await NewUserAsync("monday-a");
-        var mondayB = await NewUserAsync("monday-b");
-        var cancelled = await NewUserAsync("cancelled");
-        await AddGameAsync(GameStatus.Completed, Monday.AddSeconds(-1), (sunday, 40));
-        await AddGameAsync(GameStatus.Completed, Monday, (mondayA, 20), (mondayB, 20));
-        await AddGameAsync(GameStatus.Cancelled, Monday.AddHours(1), (cancelled, 90));
-        fixture.Clock.UtcNow = Monday.AddDays(1);
-
-        await using var scope = fixture.CreateScope();
-        var boards = scope.ServiceProvider.GetRequiredService<ILeaderboardService>();
-        var weekly = await boards.GetAsync(LeaderboardPeriods.Weekly);
-        var overall = await boards.GetAsync(LeaderboardPeriods.Overall);
-
-        Assert.Equal(Monday, weekly.WeekStart);
-        Assert.Equal(Monday.AddDays(7), weekly.WeekEnd);
-        var mine = weekly.Rows.Where(row => row.UserId == mondayA || row.UserId == mondayB
-            || row.UserId == sunday || row.UserId == cancelled).ToArray();
-        Assert.Equal(
-            new[] { mondayA, mondayB }.Order(StringComparer.Ordinal),
-            mine.Select(row => row.UserId));
-        Assert.True(mine[0].Rank < mine[1].Rank);
-        Assert.Contains(overall.Rows, row => row.UserId == sunday && row.Points == 40);
-        Assert.DoesNotContain(overall.Rows, row => row.UserId == cancelled);
-        Assert.Null(overall.WeekStart);
-    }
-
-    [SqlServerFact]
-    public async Task An_unknown_period_is_rejected()
-    {
-        await using var scope = fixture.CreateScope();
-        await Assert.ThrowsAsync<ValidationException>(() =>
-            scope.ServiceProvider.GetRequiredService<ILeaderboardService>().GetAsync("monthly"));
     }
 
     [SqlServerFact]

@@ -10,7 +10,7 @@ using static Microsoft.Playwright.Assertions;
 namespace LastClue.UI.Tests;
 
 /// <summary>
-/// P2-T4-05 and P2-T4-09 — the profile and leaderboard screens, and the admin screens: a new
+/// P2-T4-05 and P2-T4-09 — the profile screen, and the admin screens: a new
 /// account sees empty states, a finished game updates the profile, players never see the admin
 /// link, and an admin blocks a user and publishes a settings version.
 /// </summary>
@@ -44,7 +44,9 @@ public sealed class ProgressAdminBrowserTests : IClassFixture<BrowserApplication
         await Expect(host.Locator("[data-testid='profile-page']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
         await Expect(host.Locator("[data-testid='profile-points']")).ToHaveTextAsync("0");
         await Expect(host.Locator("[data-testid='history-empty']")).ToBeVisibleAsync();
-        await Expect(host.Locator("[data-testid='achievements-empty']")).ToBeVisibleAsync();
+        // The profile lists every achievement, all still locked for a new player.
+        await Expect(host.Locator("[data-testid='achievements']")).ToBeVisibleAsync();
+        await Expect(host.Locator("[data-testid='achievements'] li.is-earned")).ToHaveCountAsync(0);
 
         // Play a real game: four players start it from the lobby and the detectives catch the
         // criminal from the game screen. Only the phase clock is moved forward by the test.
@@ -103,13 +105,6 @@ public sealed class ProgressAdminBrowserTests : IClassFixture<BrowserApplication
         await Expect(row.Locator("a[href='/games/" + gameId + "/result']")).ToHaveCountAsync(1);
         await Expect(profile.Locator("[data-testid='achievements']")).ToContainTextAsync("First Case",
             new() { Timeout = ExpectTimeoutMs });
-
-        await profile.Locator("[data-testid='nav-leaderboard']").ClickAsync();
-        await Expect(profile.Locator("[data-testid='week-label']")).ToContainTextAsync("UTC", new() { Timeout = ExpectTimeoutMs });
-        await Expect(profile.Locator("[data-testid='leaderboard-row'][aria-current='true']")).ToContainTextAsync(expected.ToString());
-        await profile.Locator("[data-testid='period-overall']").ClickAsync();
-        await Expect(profile.Locator("[data-testid='week-label']")).ToHaveCountAsync(0, new() { Timeout = ExpectTimeoutMs });
-        await Expect(profile.Locator("[data-testid='leaderboard-row'][aria-current='true']")).ToContainTextAsync(expected.ToString());
 
         var adminPage = await profile.GotoAsync(BaseUrl + "/admin/users");
         Assert.NotEqual(200, adminPage!.Status);
@@ -206,10 +201,24 @@ public sealed class ProgressAdminBrowserTests : IClassFixture<BrowserApplication
                 .Where(game => game.Id == gameId).Select(game => game.Status).SingleAsync();
             if (status == expected)
                 return;
+            // An accusation now opens a trial; skip its discussion and voting timers so the verdict lands.
+            if (expected == GameStatus.Completed)
+                await ExpireOpenTrialAsync(gameId);
             await Task.Delay(100);
         }
 
         throw new TimeoutException($"The game did not reach {expected}.");
+    }
+
+    private async Task ExpireOpenTrialAsync(Guid gameId)
+    {
+        await using var scope = _app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        if (!await db.AccusationTrials.AnyAsync(trial => trial.GameId == gameId && trial.Stage != TrialStage.Closed))
+            return;
+        // Write directly: the running app's phase timer then moves the trial on.
+        await db.Games.Where(game => game.Id == gameId && game.PhaseEndsAt > DateTime.UtcNow)
+            .ExecuteUpdateAsync(set => set.SetProperty(game => game.PhaseEndsAt, DateTime.UtcNow.AddSeconds(-1)));
     }
 
     private async Task WaitForVoteAsync(Guid gameId, string detectiveId)

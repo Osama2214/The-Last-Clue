@@ -1,7 +1,18 @@
 namespace LastClue.Application.Cases;
 
-/// <summary>The fictional case request sent to the provider. It carries no account data.</summary>
-public sealed record CaseRequest(string Language, int PlayerCount);
+/// <summary>
+/// The fictional case request sent to the provider. It carries no account data. A repair request
+/// also carries the provider's previous case and the problems found in it, so the next attempt
+/// fixes that case instead of starting over.
+/// </summary>
+public sealed record CaseRequest(
+    string Language,
+    int PlayerCount,
+    string? PreviousJson = null,
+    IReadOnlyList<string>? Problems = null)
+{
+    public bool IsRepair => PreviousJson is not null && Problems is { Count: > 0 };
+}
 
 /// <summary>The failure kinds the startup worker maps to a fallback case.</summary>
 public enum ProviderFailureKind

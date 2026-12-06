@@ -62,7 +62,8 @@ public sealed class GameStateDtoTests
         var json = Serialize(new StateViewBuilder().BuildCriminal(data, viewer, Now));
 
         Assert.Contains("\"script\":\"criminal script\"", json);
-        Assert.Contains("\"solution\":\"Lina used the loose hinge pin", json);
+        // Character names in the solution are swapped for player names, so match the rest of it.
+        Assert.Matches("\"solution\":\"[^\"]* used the loose hinge pin to open the case.\"", json);
         Assert.Contains("\"key\":\"criminal-clue\"", json);
         Assert.DoesNotContain("\"key\":\"curator-clue\"", json);
         Assert.DoesNotContain("\"criminalKey\"", json, StringComparison.OrdinalIgnoreCase);

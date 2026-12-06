@@ -1,0 +1,579 @@
+/* Sign in and register: the suspects' line-up on one side, the form on the other.
+   On narrow screens the line-up becomes a banner above the form. */
+.account {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    width: min(80rem, 100% - 3rem);
+    margin: 1rem auto 2.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    overflow: hidden;
+    background: var(--panel);
+    box-shadow: var(--shadow), 0 30px 90px rgba(0, 0, 0, 0.65);
+}
+
+/* The card uses the site's warm darks. The form side fills the card's full height so its shading has no bands above or below. */
+.account { --panel: #171411; --panel-2: #11100e; --line: #2c241d; border-color: #2c241d; }
+.account > .account-panel {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: radial-gradient(ellipse 90% 70% at 50% 35%, #1e1915, #171411 65%, #11100e);
+}
+
+/* Over the desk the header has no bar of its own: just the logo and links on the room. */
+body:has(.account-room) .site-header { background: transparent; backdrop-filter: none; border-bottom-color: transparent; transition: background-color 0.2s, border-color 0.2s; }
+body:has(.account-room) .site-header.is-scrolled { background: rgba(11, 9, 7, 0.97); border-bottom-color: var(--line); }
+
+/* On a desktop the whole page fits the screen: the card takes what the header and footer leave,
+   and gets shorter on a short screen rather than making the page scroll. */
+@media (min-width: 821px) {
+    body:has(.account-room) .site-header { margin-block-end: 0; }
+    body:has(.account-room) main { flex: 1 0 auto; padding-block-end: 0 !important; display: flex; flex-direction: column; justify-content: center; }
+    body:has(.account-room) .site-footer { margin-block-start: 0; }
+    .account.account { margin-block: clamp(0.5rem, 2.5dvh, 1.5rem); }
+    .account > .account__scene { min-block-size: clamp(20rem, 100dvh - 11.5rem, 42rem); }
+    .account > .account-panel { padding-block: clamp(1rem, 4dvh, 3rem); }
+    .account .account-panel__mark { block-size: clamp(2.5rem, 7dvh, 4rem); inline-size: auto; }
+}
+/* A short screen: everything in the card and the footer packs a little closer. */
+@media (min-width: 821px) and (max-height: 860px) {
+    body:has(.account-room) .site-footer { padding-block: 0.6rem; }
+    body:has(.account-room) .site-header .container, body:has(.account-room) .site-header nav { min-block-size: 0; }
+    .account .account-panel__mark { margin-block-end: 0.35rem; }
+    .account .account-panel h1 { font-size: 1.75rem; }
+    .account .account-panel__lead { margin-block-end: 0.9rem; }
+    .account .account-panel .mb-3 { margin-block-end: 0.65rem !important; }
+    .account .account-panel .field-error { margin-block-end: 0.5rem; }
+    .account .account-panel__switch { margin-block-start: 0.75rem; }
+}
+@media (min-width: 821px) and (max-height: 760px) {
+    body:has(.account-room) .site-footer { padding-block: 0.4rem; }
+    body:has(.account-room) .site-footer__brand img { block-size: 2.2rem; }
+    .account .account-panel h1 { font-size: 1.6rem; }
+    .account .account-panel__mark { display: none; }
+    .account > .account-panel { padding-block: 1.25rem; }
+}
+
+/* Behind the page: the detective's desk at night, soft and dim, so the card stays the thing to read.
+   It drifts very slowly, the desk lamp's light breathes, and a fine film grain sits over it all. */
+.account-room { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #070504; }
+.account-room__desk {
+    position: absolute;
+    inset: -3%;
+    background: url("../img/desk.webp") center 72% / cover no-repeat;
+    /* desk.webp comes blurred and toned down already: a filter here would be redrawn as it drifts. */
+}
+.account-room::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to bottom, rgba(5, 4, 3, 0.7), transparent 22%, transparent 75%, rgba(5, 4, 3, 0.55)),
+        radial-gradient(ellipse 75% 70% at 50% 50%, transparent 40%, rgba(4, 3, 2, 0.8) 100%);
+}
+.account-room__glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 45% 30% at 52% 88%, rgba(255, 170, 80, 0.22), transparent 70%);
+}
+.account-room__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-reduced-motion: reduce) { .account-room * { animation: none !important; } }
+
+.account__scene {
+    position: relative;
+    min-block-size: 32rem;
+    overflow: hidden;
+    background: #0b0805;
+    border-inline-end: 1px solid var(--line);
+}
+
+.account__scene .lineup {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow: visible; /* the wall runs on past the line-up to fill the frame */
+}
+
+.account .account-panel {
+    max-width: none;
+    margin: 0;
+    padding: 3rem clamp(2.25rem, 4vw, 4rem);
+    align-self: stretch;
+}
+
+@media (max-width: 820px) {
+    .account { grid-template-columns: minmax(0, 1fr); margin-block-start: 0.75rem; }
+    /* Small screens: the card on its own, without the line-up, in the middle of the screen
+       between the header and the footer, with the desk showing through around it. */
+    .account__scene { display: none; }
+    .account.account { width: min(30rem, 100% - 2rem); margin-block: 0.75rem; }
+    .account .account-panel { padding: 1.6rem 1.35rem 1.35rem; }
+    body:has(.account-room) .site-header { margin-block-end: 0; }
+    body:has(.account-room) main { flex: 1 0 auto; padding-block-end: 0 !important; display: flex; flex-direction: column; justify-content: center; }
+    body:has(.account-room) .site-footer { margin-block-start: 0; padding-block: 0.9rem; }
+    body:has(.account-room) .site-footer__brand img { block-size: 2rem; }
+    .account {
+        background: rgba(23, 20, 17, 0.93);
+        box-shadow: 0 0 0 1px rgba(212, 175, 106, 0.12), 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+    .account > .account-panel { background: radial-gradient(ellipse 110% 60% at 50% 0%, rgba(212, 175, 106, 0.07), transparent 70%); }
+    .account .account-panel__mark { block-size: 3.25rem; inline-size: auto; margin-block-end: 0.5rem; }
+    .account .account-panel h1 { font-size: 1.8rem; }
+    .account .account-panel__lead { margin-block-end: 1rem; }
+    .account .account-panel .mb-3 { margin-block-end: 0.8rem !important; }
+    .account .form-control { font-size: 1rem; min-block-size: 2.9rem; } /* 16px: no zoom on focus in iOS */
+    .account .account-panel .btn-primary { min-block-size: 3rem; }
+    /* A portrait screen crops the wide desk photo: keep the lamp and the papers in view. */
+    .account-room__desk { background-position: 58% 70%; }
+    .account-room__glow { background: radial-gradient(ellipse 80% 30% at 50% 92%, rgba(255, 170, 80, 0.2), transparent 70%); }
+}
+
+/* The password field with its show / hide button. */
+.password-field { position: relative; }
+.password-field .form-control { padding-inline-end: 2.9rem; }
+/* The password itself is typed left to right, but in Arabic the eye sits on the left: keep the dots clear of it. */
+[dir="rtl"] .password-field .form-control[dir="ltr"] { padding-right: 0.75rem; padding-left: 2.9rem; }
+
+.password-field__toggle {
+    position: absolute;
+    /* The whole end of the field is the button, so a click near the eye never lands in the text box. */
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: 2.9rem;
+    padding: 0;
+    border: 0;
+    border-start-end-radius: var(--bs-border-radius, 0.375rem);
+    border-end-end-radius: var(--bs-border-radius, 0.375rem);
+    background: transparent;
+    color: var(--muted);
+}
+
+.password-field__toggle:hover { color: var(--brass-2); background: rgba(212, 175, 106, 0.1); }
+.password-field__toggle svg { inline-size: 1.25rem; block-size: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.password-field__toggle .icon-hide { display: none; }
+.password-field__toggle[aria-pressed="true"] .icon-show { display: none; }
+.password-field__toggle[aria-pressed="true"] .icon-hide { display: inline; }
+
+.account .form-control[aria-invalid="true"] { border-color: var(--error); }
+.account .field-error { display: block; margin-top: 0.3rem; font-size: 0.875rem; }
+
+/* ----- The line-up ----------------------------------------------------------------------- */
+.lineup { display: block; --lx: 0; --ly: 0; --toward: 1; }
+[dir="rtl"] .lineup { --toward: -1; }
+
+/* The lamp. --swing goes from -1 to 1 and back like a pendulum; --amp is how far it swings and
+   --lamp how bright it burns. The beam, the dark of the room, the pool on the floor, and the
+   suspects' shadows all follow --beam. */
+@property --swing { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --lamp { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --amp { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.lineup {
+    --amp: 1;
+    --beam: calc(var(--swing) * var(--amp));
+    animation: lineup-swing 3.4s ease-in-out infinite alternate;
+    transition: --lamp 0.4s, --amp 1.2s ease-in-out;
+}
+
+@keyframes lineup-swing {
+    from { --swing: -1; }
+    to { --swing: 1; }
+}
+
+/* The wall sits back, a little out of focus and faded (baked into wall.webp), so the suspects stand out. */
+
+.lineup__lamp { transform-box: view-box; transform-origin: 222px -455px; rotate: calc(var(--beam) * 3.2deg); }
+.lamp__beam { mix-blend-mode: screen; opacity: calc(0.5 * var(--lamp)); }
+.lamp__cord { stroke: #2b1d10; stroke-width: 1.8; }
+.lamp__cord-twist { stroke: #5a4326; stroke-width: 0.8; stroke-dasharray: 1.1 1.5; }
+/* The painted lamp, toned down to the room, dimming with the bulb. */
+/* lamp.webp is softened, toned and shadowed already; only its brightness follows the bulb. */
+.lamp__fixture { filter: brightness(calc(0.5 + 0.3 * min(1, var(--lamp)))); }
+.lamp__bulb { mix-blend-mode: screen; opacity: calc(0.55 * var(--lamp)); }
+.lamp__pool { mix-blend-mode: screen; opacity: calc(0.45 * var(--lamp)); translate: calc(var(--beam) * -52px) 0; }
+.lineup__dark { opacity: calc(0.75 - 0.2 * var(--lamp)); translate: calc(var(--beam) * -42px) 0; }
+
+/* Shadows thrown away from the lamp (at x 222 - 30 * beam, swinging): one on the floor, one on the wall behind. */
+.suspect__floor { opacity: 0.65; transform-box: fill-box; transform-origin: center; translate: calc((var(--cx) - 222 + 52 * var(--beam)) * 0.22px) 1px; scale: calc(1.1 + 0.002 * max(var(--cx) - 222 + 52 * var(--beam), 222 - var(--cx) - 52 * var(--beam))) 1; }
+.suspect__wall { opacity: calc(0.22 + 0.18 * min(1, var(--lamp))); translate: calc((var(--cx) - 222 + 30 * var(--beam)) * 0.09px) 7px; transition: opacity 0.35s; }
+.suspect__wall--caught { opacity: 0; }
+
+.suspect__card { filter: drop-shadow(0.6px 1.2px 0.8px rgba(0, 0, 0, 0.55)) brightness(0.88) saturate(0.9); transition: filter 0.35s; }
+.suspect__card-pin { fill: #8a2a1a; stroke: rgba(0, 0, 0, 0.5); stroke-width: 0.3; }
+.lineup:is([data-mood="hide"], [data-mood="peek"]) .suspect__card { filter: drop-shadow(0.6px 1.2px 0.8px rgba(0, 0, 0, 0.55)) brightness(0.65) saturate(0.9); }
+.suspect__sweat { fill: #a9cde8; opacity: 0; transition: opacity 0.6s; }
+
+/* Two poses per suspect: arms down, and hands up for when they're caught. */
+.suspect__pose { transition: opacity 0.35s; }
+.suspect__pose--caught { opacity: 0; }
+
+/* The separate hat is only shown while it is pulled down over the eyes. */
+
+/* Drawn eyes, painted into each face: a lid, the shade of the lid and the hat over the white, and an iris that looks
+   around inside the eye. Each face sets the colours of its own eyes and how far they move. */
+.eye__shut { fill: none; stroke-linecap: round; opacity: 0; }
+.suspect__face { transition: opacity 0.3s; }
+
+/* 4: nothing of the face shows in the hood, only two glowing eyes. */
+.suspect__face--glow { translate: calc(var(--lx) * 1.4px) calc(var(--ly) * 0.9px); transition: opacity 0.3s, translate 0.2s ease-out; }
+.suspect__face--glow .eye__white { fill: url(#lineup-iris); filter: drop-shadow(0 0 1.2px rgba(255, 170, 40, 0.95)) drop-shadow(0 0 3px rgba(255, 140, 20, 0.5)); }
+.suspect__face--glow .eye__pupil { fill: #1c0b02; translate: calc(var(--lx) * 0.9px) calc(var(--ly) * 0.4px); transition: translate 0.15s ease-out, opacity 0.15s; }
+.suspect__face--glow .eye__shut { stroke: #ffcf6e; stroke-width: 0.8; }
+
+.eye--lit .eye__open { filter: blur(0.08px); opacity: var(--eye-opacity, 1); transition: opacity 0.15s; }
+.eye--lit .eye__white { fill: var(--eye-white); }
+.eye--lit .eye__iris { fill: var(--eye-iris); }
+.eye--lit .eye__pupil { fill: #0e0703; }
+.eye--lit .eye__glint { fill: rgba(255, 238, 210, 0.8); }
+.eye--lit .eye__lid-skin { fill: var(--eye-skin); stroke: #120904; stroke-width: 0.35; }
+.eye--lit .eye__lid { fill: none; stroke: #120904; stroke-width: 0.4; stroke-linecap: round; }
+.eye--lit .eye__under { fill: none; stroke: #120904; stroke-width: 0.25; stroke-linecap: round; opacity: var(--eye-under, 0.25); }
+.eye--lit .eye__shut { stroke: #120904; stroke-width: 0.5; }
+.eye--lit .eye__look { translate: calc(var(--lx) * var(--eye-reach-x)) calc(var(--ly) * var(--eye-reach-y)); transition: translate 0.15s ease-out; }
+.eye__socket { fill: #0c0603; filter: blur(0.5px); opacity: var(--eye-socket, 0); }
+.eye__brow { fill: none; stroke: #0c0603; stroke-width: 0.7; stroke-linecap: round; filter: blur(0.15px); opacity: var(--eye-brow, 0); }
+/* 1: hard, narrow eyes under a heavy lid, in the shade of the fedora brim; hazel. */
+.suspect--1 { --eye-white: #a88f6c; --eye-iris: #4e331b; --eye-skin: #3a2418; --eye-reach-x: 0.8px; --eye-reach-y: 0.3px; --eye-under: 0.3; }
+/* 2: wide, watchful eyes behind clear round glasses; dark brown. */
+.suspect--2 { --eye-white: #bca07a; --eye-iris: #3b2412; --eye-skin: #4a2e1c; --eye-reach-x: 0.95px; --eye-reach-y: 0.45px; --eye-under: 0.2; }
+/* 3: hard, level eyes in the bowler's shadow, as painted: the brows and the bags under them are in
+   the painting; nearly black irises. */
+.suspect--3 { --eye-white: #b49a76; --eye-iris: #24160a; --eye-skin: #452a18; --eye-reach-x: 1px; --eye-reach-y: 0.35px; --eye-under: 0.2; }
+
+/* Moving parts. Each one turns around its own box. */
+.suspect, .suspect__face, .eye, .eye__frame, .eye__pupil, .lineup__cast {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+}
+.suspect { transform-origin: 50% 100%; }
+
+.suspect {
+    transition: rotate 0.7s ease-out, translate 0.7s ease-out;
+    animation: lineup-breathe 4.2s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -1.05s);
+}
+
+.eye { transition: scale 0.35s ease-out; }
+.eye__white, .eye__shut { transition: opacity 0.15s; }
+.suspect.is-blinking .eye { scale: 1 0.08; transition-duration: 0.08s; }
+
+@keyframes lineup-breathe {
+    0%, 100% { scale: 1 1; }
+    50% { scale: 1.004 1.01; }
+}
+
+/* Watching: they lean toward the form and follow the caret. */
+.lineup[data-mood="watch"] .suspect { rotate: calc(var(--toward) * 1.8deg); }
+
+/* A password: they turn away into the shadow, shut their eyes, and pull their hats down. */
+.lineup:is([data-mood="hide"], [data-mood="peek"]) .suspect { rotate: calc(var(--toward) * -0.5deg); --lx: calc(var(--toward) * -1); --ly: 0.4; }
+.lineup:is([data-mood="hide"], [data-mood="peek"]) { --lamp: 0.5; }
+.lineup:is([data-mood="hide"], [data-mood="peek"]) :is(.suspect__pose, .suspect__face--lit) { filter: brightness(0.72); }
+.lineup:is([data-mood="hide"], [data-mood="peek"]) :is(.eye__white, .eye__pupil, .eye__open) { opacity: 0; }
+.lineup:is([data-mood="hide"], [data-mood="peek"]) .eye__shut { opacity: 1; }
+
+/* The password is shown: they all squeeze their eyes shut, tighter. */
+.lineup[data-mood="peek"] .eye--lit .eye__shut { stroke-width: 0.95; }
+.lineup[data-mood="peek"] .suspect__face--glow .eye__shut { stroke-width: 1.15; }
+/* A password: one of them sneaks a look with one eye, staying where they are and leaning in a little. */
+.lineup:is([data-mood="hide"], [data-mood="peek"]) :is([data-sneak="1"] .suspect--1, [data-sneak="2"] .suspect--2, [data-sneak="3"] .suspect--3, [data-sneak="4"] .suspect--4) {
+    rotate: calc(var(--toward) * 0.3deg); --lx: calc(var(--toward) * 0.9); --ly: 0.25;
+}
+.lineup:is([data-mood="hide"], [data-mood="peek"]) :is([data-sneak="1"] .suspect--1, [data-sneak="2"] .suspect--2, [data-sneak="3"] .suspect--3, [data-sneak="4"] .suspect--4) .eye--b :is(.eye__white, .eye__pupil, .eye__open) { opacity: 1; }
+.lineup:is([data-mood="hide"], [data-mood="peek"]) :is([data-sneak="1"] .suspect--1, [data-sneak="2"] .suspect--2, [data-sneak="3"] .suspect--3, [data-sneak="4"] .suspect--4) .eye--b .eye__shut { opacity: 0; }
+
+/* Something is wrong: narrowed eyes, sideways glances, a bead of sweat, a nervous shuffle. */
+.lineup[data-mood="suspicious"] .eye { scale: 1 0.45; }
+.lineup[data-mood="suspicious"] :is(.suspect--1, .suspect--3) { --lx: 1; --ly: 0; }
+.lineup[data-mood="suspicious"] :is(.suspect--2, .suspect--4) { --lx: -1; --ly: 0; }
+.lineup[data-mood="suspicious"] .suspect--2 .suspect__sweat { opacity: 1; animation: lineup-sweat 1.6s ease-in infinite; }
+.lineup[data-mood="suspicious"] .lineup__cast { animation: lineup-shake 0.5s ease-in-out; }
+/* The lamp swings harder and flickers. */
+.lineup[data-mood="suspicious"] { --amp: 1.8; animation: lineup-swing 3.4s ease-in-out infinite alternate, lineup-flicker 1.4s linear; }
+/* With script, the lamp is a real pendulum (account.js sets --swing): a fright knocks it into a
+   wide fast swing that dies down little by little. Only the flicker is left to CSS. */
+.lineup.is-pendulum { --amp: 1; animation: none; }
+.lineup.is-pendulum[data-mood="suspicious"] { animation: lineup-flicker 1.4s linear; }
+
+@keyframes lineup-flicker {
+    0%, 100% { --lamp: 1; }
+    10% { --lamp: 0.25; }
+    18% { --lamp: 0.95; }
+    30% { --lamp: 0.4; }
+    42% { --lamp: 1; }
+    60% { --lamp: 0.15; }
+    70% { --lamp: 0.9; }
+}
+
+@keyframes lineup-sweat {
+    0% { translate: 0 0; opacity: 0; }
+    20% { opacity: 1; }
+    100% { translate: 0 12px; opacity: 0; }
+}
+
+@keyframes lineup-shake {
+    0%, 100% { translate: 0 0; }
+    20% { translate: -1.5px 0; }
+    40% { translate: 1.5px 0; }
+    60% { translate: -1px 0; }
+    80% { translate: 0.5px 0; }
+}
+
+/* Signed in: the lamp flares and the whole line-up puts its hands up. */
+.lineup[data-mood="caught"] { --lamp: 1.45; }
+.lineup[data-mood="caught"] .suspect__pose { opacity: 0; }
+.lineup[data-mood="caught"] .suspect__pose--caught { opacity: 1; }
+.lineup[data-mood="caught"] .suspect__wall:not(.suspect__wall--caught) { opacity: 0; }
+.lineup[data-mood="caught"] .suspect__wall--caught { opacity: 0.45; }
+.lineup[data-mood="caught"] .suspect__face:not(.suspect__face--glow) { opacity: 0; }
+.lineup[data-mood="caught"] .suspect { --lx: 0; --ly: -0.3; }
+
+@media (prefers-reduced-motion: reduce) {
+    .lineup, .suspect, .lineup__cast, .suspect__sweat { animation: none !important; }
+    .suspect, .suspect__face, .eye, .eye__pupil, .eye__look, .suspect__pose { transition: none; }
+}
+
+/* A suspect's speech bubble: suggests the fix for a mistyped email. */
+.lineup-tip {
+    position: absolute;
+    z-index: 2;
+    max-inline-size: min(17rem, calc(100% - 1rem));
+    padding: 0.6rem 0.75rem 0.55rem;
+    border: 1px solid rgba(212, 175, 106, 0.55);
+    border-radius: 0.75rem;
+    background: #f3e6c8;
+    color: #2a1d10;
+    font-size: 0.85rem;
+    line-height: 1.35;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.92;
+    transform-origin: var(--tail, 50%) 100%;
+    transition: opacity 0.2s, translate 0.25s ease-out, scale 0.25s ease-out;
+}
+.lineup-tip.is-shown { opacity: 1; translate: 0 0; scale: 1; }
+.lineup-tip::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: var(--tail, 50%);
+    margin-left: -7px;
+    border: 7px solid transparent;
+    border-top-color: #f3e6c8;
+}
+.lineup-tip__text { margin: 0 0 0.45rem; }
+.lineup-tip__text strong { display: inline-block; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; color: #7a1f12; }
+.lineup-tip__actions { display: flex; gap: 0.4rem; align-items: center; }
+.lineup-tip__yes {
+    padding: 0.2rem 0.65rem;
+    border: 0;
+    border-radius: 0.4rem;
+    background: #2a1d10;
+    color: #f3e6c8;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.lineup-tip__yes:hover { background: #4a3218; }
+.lineup-tip__close {
+    margin-inline-start: auto;
+    padding: 0 0.35rem;
+    border: 0;
+    background: transparent;
+    color: #6b5433;
+    font-size: 1.1rem;
+    line-height: 1;
+}
+@media (prefers-reduced-motion: reduce) { .lineup-tip { transition: none; } }
+
+/* The sign-in / register error sits under the password, just above the button. */
+.account-panel__form-error { margin: -0.25rem 0 0.75rem; }
+
+/* With the line-up hidden, the email hint sits under the field instead. */
+.lineup-tip.is-inline { position: relative; left: auto; top: auto; margin-block-start: 0.6rem; max-inline-size: none; }
+.lineup-tip.is-inline::after { top: auto; bottom: 100%; left: 1.5rem; border-top-color: transparent; border-bottom-color: #f3e6c8; }
+
+/* ----- Playing with the line-up ------------------------------------------------------------- */
+/* Only the suspects, the lamp and the magnifying glass take the pointer. */
+.lineup :is(.lineup__wall, .lineup__dark, .lamp__pool, .lamp__beam, .lamp__cord, .lamp__cord-twist, .suspect__wall, .suspect__floor, .suspect__pose--caught) { pointer-events: none; }
+.lineup [data-act] { cursor: pointer; }
+.lineup [data-lamp] { touch-action: none; }
+
+/* Questioned: first he faces the light, then he looks away, then he cracks. */
+.suspect[data-pressure] { --ly: 0; }
+.suspect[data-pressure="1"] { --lx: 0; --ly: 0.15; }
+.suspect[data-pressure="2"] .eye { scale: 1 0.6; }
+:is(.suspect--1, .suspect--3)[data-pressure="2"] { --lx: 1; }
+:is(.suspect--2, .suspect--4)[data-pressure="2"] { --lx: -1; }
+.suspect[data-pressure="3"] { --lx: calc(var(--toward) * -0.4); --ly: 0.9; animation: lineup-breathe 4.2s ease-in-out infinite, lineup-shake 0.5s ease-in-out 2; animation-delay: calc(var(--i) * -1.05s), 0s; }
+.suspect--2[data-pressure] .suspect__sweat { opacity: 1; animation: lineup-sweat 1.6s ease-in infinite; }
+.suspect--4[data-pressure="3"] .eye__white { filter: drop-shadow(0 0 1.6px rgba(255, 190, 60, 1)) drop-shadow(0 0 5px rgba(255, 140, 20, 0.8)); }
+
+/* Under the pointer's glass: the scene twice as big, with the clues. */
+.lineup__lens { pointer-events: none; }
+.lineup__lens[hidden] { display: none; }
+.lens__back { fill: #0b0805; }
+.lens__shine { fill: rgba(255, 236, 200, 0.1); mix-blend-mode: screen; }
+/* The clues are worn into the scene, not stuck on top of it. */
+.clue { filter: brightness(0.72) sepia(0.25) saturate(0.85) blur(0.15px); }
+.lineup.is-grabbing .lineup__lamp { cursor: grabbing; }
+
+.lineup-tip--say, .lineup-tip--clue { pointer-events: none; }
+.lineup-tip--say .lineup-tip__text, .lineup-tip--clue .lineup-tip__text { margin: 0; font-style: italic; }
+.lineup-tip--clue { background: #e9dcc0; border-color: rgba(122, 31, 18, 0.5); }
+.lineup-tip--clue .lineup-tip__text { font-style: normal; font-weight: 600; color: #5a1a10; }
+.lineup-tip--clue::after { border-top-color: #e9dcc0; }
+
+/* The first-time hint along the top of the line-up. */
+.lineup-hint {
+    position: absolute;
+    inset-inline: 1rem;
+    inset-block-start: 0.75rem;
+    margin: 0 auto;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2rem);
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    border-radius: 999px;
+    background: rgba(10, 8, 6, 0.72);
+    color: #d9c39a;
+    font-size: 0.78rem;
+    text-align: center;
+    pointer-events: none;
+    animation: lineup-hint-in 0.6s 1.2s ease-out backwards;
+    transition: opacity 0.5s, translate 0.5s;
+}
+.lineup-hint.is-gone { opacity: 0; translate: 0 -6px; }
+@keyframes lineup-hint-in { from { opacity: 0; translate: 0 -6px; } }
+
+/* ----- Accusing ------------------------------------------------------------------------------ */
+/* The judge's gavel: it drops into the corner, glints a few times, and is taken up to accuse. */
+.lineup-gavel {
+    position: absolute;
+    z-index: 3;
+    inset-inline-end: 1rem;
+    inset-block-start: 0.9rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.1rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #e6c27a;
+    animation: lineup-gavel-drop 0.7s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+.lineup-gavel svg {
+    inline-size: 4.2rem;
+    block-size: 4.2rem;
+    rotate: -32deg;
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6));
+    transition: rotate 0.25s ease-out, scale 0.25s ease-out, opacity 0.25s;
+    animation: lineup-gavel-glint 1.8s 0.8s ease-in-out 3;
+}
+.lineup-gavel:hover svg { rotate: -45deg; scale: 1.06; }
+.lineup-gavel__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px #000;
+}
+/* Taken up: only its outline is left on the hook. */
+.lineup-gavel[aria-pressed="true"] svg { opacity: 0.25; rotate: -32deg; scale: 1; animation: none; }
+@keyframes lineup-gavel-drop { from { opacity: 0; translate: 0 -40px; rotate: -25deg; } }
+@keyframes lineup-gavel-glint {
+    50% { filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(243, 214, 140, 0.8)); }
+}
+
+/* The gavel in hand, in place of the pointer, raised and ready; it comes down on a click. */
+.lineup-gavel-hand {
+    position: absolute;
+    z-index: 4;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    inline-size: 4.6rem;
+    block-size: 4.6rem;
+    margin: -1.2rem 0 0 -0.5rem;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: 70% 95%;
+    rotate: -28deg;
+    filter: drop-shadow(4px 10px 8px rgba(0, 0, 0, 0.6));
+    transition: opacity 0.15s;
+}
+[dir="rtl"] .lineup-gavel-hand { inset-inline-start: auto; left: 0; }
+.account__scene.is-accusing .lineup-gavel-hand { opacity: 1; }
+.account__scene.is-accusing:has(.lineup-gavel:hover) .lineup-gavel-hand { opacity: 0; }
+.account__scene.is-accusing, .account__scene.is-accusing * { cursor: none !important; }
+html:has(.account__scene.is-accusing:hover) .site-cursor { opacity: 0 !important; }
+.lineup-gavel-hand.is-slam { animation: lineup-gavel-slam 0.26s cubic-bezier(0.5, 0, 0.7, 1); }
+@keyframes lineup-gavel-slam {
+    55% { rotate: 22deg; scale: 0.96; }
+    70% { rotate: 18deg; }
+    100% { rotate: -28deg; }
+}
+/* While picking the culprit: the same brass-on-dark note as the first-time hint, a touch brighter. */
+.lineup-hint--accuse {
+    border-color: rgba(212, 175, 106, 0.55);
+    background: linear-gradient(rgba(30, 25, 21, 0.92), rgba(17, 16, 14, 0.92));
+    color: #e6c27a;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(243, 214, 140, 0.08);
+    animation: lineup-hint-in 0.3s ease-out backwards;
+}
+
+/* Picking the culprit: the room goes redder and the one under the pointer is outlined. */
+.lineup.is-accusing .lineup__dark { filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(0.5); }
+.lineup.is-accusing .suspect:not([data-verdict]):hover .suspect__pose { filter: drop-shadow(0 0 2px rgba(230, 60, 40, 0.95)) drop-shadow(0 0 6px rgba(230, 60, 40, 0.5)); }
+
+/* The verdict. The guilty one puts his hands up; the cleared ones calm down. */
+.suspect[data-verdict="guilty"] .suspect__pose { opacity: 0; }
+.suspect[data-verdict="guilty"] .suspect__pose--caught { opacity: 1; }
+.suspect[data-verdict="guilty"] .suspect__wall:not(.suspect__wall--caught) { opacity: 0; }
+.suspect[data-verdict="guilty"] .suspect__wall--caught { opacity: 0.45; }
+.suspect[data-verdict="guilty"] .suspect__face:not(.suspect__face--glow) { opacity: 0; }
+.suspect[data-verdict="innocent"] { --ly: -0.2; }
+
+.lineup-stamp {
+    position: absolute;
+    z-index: 2;
+    translate: -50% -50%;
+    rotate: -12deg;
+    padding: 0.15rem 0.65rem;
+    border: 3px double currentColor;
+    border-radius: 0.3rem;
+    background: rgba(10, 4, 3, 0.35);
+    font: 800 0.95rem/1.15 "Courier New", ui-monospace, monospace;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    text-shadow: 0 0 6px rgba(0, 0, 0, 0.6);
+    animation: lineup-stamp 0.35s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+}
+.lineup-stamp--guilty { color: #e0402f; }
+.lineup-stamp--innocent { color: #a9c79a; rotate: 9deg; }
+.lineup-stamp--closed {
+    z-index: 3;
+    rotate: -8deg;
+    padding: 0.35rem 1.2rem;
+    border-width: 6px;
+    background: rgba(25, 6, 4, 0.6);
+    color: #e5432f;
+    font-size: clamp(1.3rem, 2.4vw, 2rem);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    animation-duration: 0.45s;
+}
+@keyframes lineup-stamp { from { scale: 2.6; opacity: 0; } 60% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .lineup-stamp, .lineup-gavel, .lineup-gavel svg, .lineup-gavel-hand { animation: none !important; } }

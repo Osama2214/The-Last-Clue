@@ -1,20 +1,59 @@
-.lobby {
-    max-width: 52rem;
-    margin-inline: auto;
-    padding-block: 0.5rem 3rem;
+/* The room lobby: a new case file on the desk (the folder comes from home.css and profile.css).
+   Each player who joins is a photo pinned inside; the seats still free are blank frames. */
+
+.lobby { max-width: 60rem; margin-inline: auto; }
+.lobby__file.dossier.home__card { padding: 2.4rem 2.2rem 2rem; }
+
+/* Behind the file: the paper stack picture (folder with its labelled tab, sheets out on every side).
+   Nine-sliced so the tab and the corners keep their shape; the outset is the distance from each edge
+   of the picture to its front sheet, so that sheet sits exactly under the card. --s is the scale. */
+.lobby__sheets {
+    --s: 0.8;
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    pointer-events: none;
+    border-image-source: url("../img/paper-stack.webp");
+    /* No fill: the card covers the middle, and drawing it let its creases show through now and then. */
+    border-image-slice: 150 180 130 420;
+    border-image-width: calc(150px * var(--s)) calc(180px * var(--s)) calc(130px * var(--s)) calc(420px * var(--s));
+    border-image-outset: calc(86px * var(--s)) calc(127px * var(--s)) calc(68px * var(--s)) calc(122px * var(--s));
+}
+@media (max-width: 760px) {
+    /* The clip sits over the top left here, so the tab goes to the other side. */
+    .lobby__sheets { --s: 0.24; scale: -1 1; }
 }
 
+/* ---------- Head of the file ---------- */
 .lobby__header {
-    padding: 1.5rem;
-    margin-block-end: 1.25rem;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding-block: 0.6rem 1.4rem;
     text-align: center;
 }
-
+.lobby__kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+    color: var(--brass);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+:lang(ar) .lobby__kicker { letter-spacing: 0; font-size: 0.92rem; }
+.lobby__kicker::before,
+.lobby__kicker::after { content: ""; inline-size: 2.4rem; block-size: 1px; background: linear-gradient(90deg, transparent, var(--brass)); }
+.lobby__kicker::after { background: linear-gradient(270deg, transparent, var(--brass)); }
 .lobby__title {
+    margin: 0 0 0.6rem;
     font-family: var(--heading-font);
+    font-size: clamp(2rem, 5.5vw, 3rem);
+    line-height: 1.2;
     color: var(--brass-2);
-    font-size: clamp(1.7rem, 5vw, 2.4rem);
-    margin-block: 0.25rem 0.75rem;
+    text-shadow: 0 2px 22px rgba(212, 175, 106, 0.3);
 }
 
 .lobby__meta {
@@ -22,210 +61,344 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 0.6rem 0.9rem;
-    margin: 0;
-    color: var(--muted);
+    gap: 0.6rem 0.8rem;
 }
 
-.lobby__code {
-    font-family: Consolas, "Courier New", monospace;
-    font-size: 1.6rem;
-    font-weight: 800;
-    letter-spacing: 0.25em;
-    padding: 0.2rem 0.4rem 0.2rem 0.65rem;
-    border: 1px dashed var(--brass);
-    border-radius: 0.45rem;
-    background: var(--panel-2);
-    color: var(--brass-2);
-}
-
-.lobby__language,
-.lobby__hub {
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    padding: 0.15rem 0.7rem;
-    font-size: 0.85rem;
-    font-weight: 600;
-}
-
-.lobby__language:empty { display: none; }
-
-.lobby__hub { color: var(--success); }
-.lobby__hub[data-state="connecting"],
-.lobby__hub[data-state="reconnecting"] { color: var(--warning); }
-.lobby__hub[data-state="offline"] { color: var(--error); }
-
-.lobby__status {
-    min-height: 1.5rem;
-    margin-block-end: 1rem;
-    color: var(--text);
-    text-align: center;
-    font-weight: 600;
-}
-
-.lobby__members {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 1.5rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
-    gap: 0.75rem;
-}
-
-.lobby-member {
-    display: flex;
+/* The room code on a paper label, typed, with a copy button. */
+.lobby__tag {
+    position: relative;
+    display: inline-flex;
     align-items: center;
-    gap: 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 0.75rem 0.9rem;
-    background: var(--panel);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
-    min-inline-size: 0;
+    gap: 0.7rem;
+    padding: 0.35rem 0.45rem 0.35rem 0.95rem;
+    border-radius: 0.3rem;
+    background: linear-gradient(175deg, #e3d4b2, #c9b48a);
+    color: #2b2116;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(60, 42, 24, 0.25);
+    rotate: -1deg;
 }
-
-.lobby-member__avatar {
+[dir="rtl"] .lobby__tag { padding: 0.35rem 0.95rem 0.35rem 0.45rem; rotate: 1deg; }
+.lobby__tag-label { font-size: 0.85rem; font-weight: 700; color: #5a4630; }
+.lobby__code {
+    padding: 0;
+    background: none;
+    border: 0;
+    color: #2b2116;
+    font-family: "Courier New", Consolas, monospace;
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: 0.28em;
+    margin-inline-end: -0.28em;
+}
+.lobby__copy {
     display: grid;
     place-items: center;
-    inline-size: 2.75rem;
-    block-size: 2.75rem;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--brass), #8a5a1a);
-    color: var(--on-brass);
-    font-weight: 800;
-    flex: 0 0 auto;
-    outline: 2px solid var(--line);
-    outline-offset: 2px;
+    inline-size: 2.2rem;
+    block-size: 2.2rem;
+    padding: 0;
+    border: 1px solid rgba(60, 42, 24, 0.35);
+    border-radius: 0.3rem;
+    background: rgba(255, 248, 230, 0.35);
+    color: #4a3925;
+    cursor: pointer;
+}
+.lobby__copy:hover,
+.lobby__copy:focus-visible { background: rgba(255, 248, 230, 0.7); color: #2b2116; }
+.lobby__copy svg { inline-size: 1.05rem; block-size: 1.05rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.lobby__copy.is-copied { background: #2b2116; color: var(--brass-2); }
+.lobby__copied {
+    position: absolute;
+    inset-block-start: calc(100% + 0.35rem);
+    inset-inline-end: 0;
+    color: var(--brass-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
 }
 
-.lobby-member__body {
+.lobby__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.2rem 0.75rem;
+    border: 1px solid rgba(212, 175, 106, 0.35);
+    border-radius: 999px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.lobby__language:empty { display: none; }
+/* The connection only shows when it is lost or coming back; while it works there is nothing to say. */
+.lobby__hub:is([data-state="live"], [data-state="connecting"]) { display: none; }
+/* A dim dot while it reconnects, a hollow one when offline. */
+.lobby__hub::before {
+    content: "";
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-radius: 50%;
+    background: var(--faint);
+}
+.lobby__hub[data-state="live"] { color: var(--brass-2); }
+.lobby__hub[data-state="live"]::before { background: var(--brass-2); box-shadow: 0 0 0 3px rgba(230, 194, 122, 0.18); }
+.lobby__hub[data-state="offline"]::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
+
+/* ---------- Inside the file ---------- */
+.lobby__body {
+    padding: 1.4rem 1.5rem 1.3rem;
+    border: 1px solid rgba(212, 175, 106, 0.18);
+    border-radius: 0.45rem;
+    background: linear-gradient(180deg, rgba(10, 8, 6, 0.55), rgba(10, 8, 6, 0.3));
+    box-shadow: inset 0 1px 0 rgba(230, 194, 122, 0.06);
+}
+
+/* How many are in: a row of seats, the fourth marked as the least to start. */
+.lobby__count {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem 0.6rem;
+    justify-content: center;
+    gap: 0.5rem 0.85rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+.lobby__count-label { font-weight: 700; color: var(--text); }
+.lobby__count-value { font-family: var(--heading-font); font-size: 1.15rem; font-weight: 700; color: var(--brass-2); }
+.lobby__seats { display: inline-flex; gap: 0.3rem; }
+.lobby__seat {
+    position: relative;
+    inline-size: 0.8rem;
+    block-size: 0.8rem;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 106, 0.45);
+}
+.lobby__seat.is-taken { background: linear-gradient(180deg, var(--brass-2), var(--brass)); border-color: var(--brass-2); }
+.lobby__seat.is-minimum { margin-inline-end: 0.55rem; }
+.lobby__seat.is-minimum::after {
+    content: "";
+    position: absolute;
+    inset-block: -0.25rem;
+    inset-inline-end: -0.5rem;
+    inline-size: 1px;
+    background: rgba(212, 175, 106, 0.5);
+}
+.lobby__count-note { color: var(--faint); }
+
+/* The status line stays for screen readers only; the count above already says it. */
+.lobby__status {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.lobby__count { margin-block-end: 1.6rem; }
+
+/* ---------- The photos ---------- */
+.lobby__board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem 1.1rem;
+    padding-block-start: 0.6rem;
+    margin-block-end: 1.6rem;
+}
+.lobby__members,
+.lobby__empty { display: contents; }
+.lobby__members { list-style: none; margin: 0; padding: 0; }
+
+.lobby-member,
+.lobby-seat {
+    display: grid;
+    justify-items: center;
+    align-content: start;
+    gap: 0.55rem;
     min-inline-size: 0;
 }
 
-.lobby-member__name {
-    font-weight: 700;
-    overflow-wrap: anywhere;
+/* A print with a light border and its name written on the paper, pinned on a little askew. */
+.lobby-member__photo {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    inline-size: 100%;
+    max-inline-size: 8.6rem;
+    padding: 0.45rem 0.45rem 0.5rem;
+    background: linear-gradient(170deg, #ddcfad, #bba67e);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+    rotate: var(--tilt, 0deg);
 }
+.lobby-member__pin {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: -1rem;
+    left: 50%;
+    translate: -50% 0;
+    inline-size: 0.8rem;
+    block-size: auto;
+    /* Upright on the desk: undo the photo's own tilt. */
+    rotate: calc(var(--tilt, 0deg) * -1);
+    filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.6));
+}
+.lobby-member__avatar.avatar {
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    border-radius: 0;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.4);
+    filter: sepia(0.3) contrast(1.05);
+}
+.lobby-member__avatar img,
+.lobby-member__avatar .avatar-initials { border-radius: 0; outline: 0; }
+.lobby-member__avatar .avatar-initials { font-size: 2rem; }
+.lobby-member__avatar:has(img:not([hidden])) .avatar-initials { visibility: hidden; }
+.lobby-member__name {
+    max-inline-size: 100%;
+    overflow: hidden;
+    color: #2b2116;
+    font-weight: 800;
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.lobby-member[data-me="true"] .lobby-member__photo { box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--brass); }
+
+/* Ready: a gold stamp across the corner of the photo. */
+.lobby-member__stamp {
+    position: absolute;
+    inset-block-start: 52%;
+    inset-inline-end: -0.4rem;
+    padding: 0.1rem 0.55rem;
+    border: 2px solid var(--brass-2);
+    border-radius: 0.25rem;
+    background: rgba(20, 15, 10, 0.78);
+    color: var(--brass-2);
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    rotate: -12deg;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+:lang(ar) .lobby-member__stamp { letter-spacing: 0; font-size: 0.95rem; }
+
+/* Away: the print fades. */
+.lobby-member[data-connected="false"] .lobby-member__photo { opacity: 0.55; }
+.lobby-member[data-connected="false"] .lobby-member__avatar { filter: grayscale(1) contrast(0.9); }
 
 .lobby-member__badges {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.35rem;
+    justify-content: center;
+    gap: 0.3rem 0.4rem;
 }
-
 .lobby-badge {
+    padding: 0.08rem 0.55rem;
+    border: 1px solid rgba(212, 175, 106, 0.3);
     border-radius: 999px;
-    padding: 0.1rem 0.55rem;
-    font-size: 0.72rem;
-    font-weight: 700;
-    border: 1px solid var(--line);
     color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
 }
-
 .lobby-badge--host {
-    border-color: var(--brass);
-    color: var(--brass-2);
+    border-color: var(--brass-2);
+    background: linear-gradient(180deg, var(--brass-2), var(--brass));
+    color: var(--on-brass);
 }
-
-.lobby-badge--ready {
-    border-color: rgba(111, 209, 154, 0.55);
-    color: var(--success);
-    background: rgba(111, 209, 154, 0.08);
-}
-
+/* The stamp already says it; the badge stays for screen readers. */
+.lobby-badge--ready,
 .lobby-badge--muted {
-    color: var(--muted);
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
-
 .lobby-member__connection {
-    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--muted);
+    font-size: 0.74rem;
     font-weight: 700;
 }
-
 .lobby-member__connection::before {
     content: "";
-    display: inline-block;
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
+    inline-size: 0.45rem;
+    block-size: 0.45rem;
     border-radius: 50%;
-    margin-inline-end: 0.3rem;
-    background: currentColor;
+    background: var(--brass-2);
 }
+.lobby-member__connection.is-offline { color: var(--faint); }
+.lobby-member__connection.is-offline::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--faint); }
 
-.lobby-member__connection.is-online { color: var(--success); }
-.lobby-member__connection.is-offline { color: var(--error); }
+/* A free seat: an empty frame drawn in faint brass. */
+.lobby-seat__frame {
+    display: grid;
+    place-items: center;
+    inline-size: 100%;
+    max-inline-size: 8.6rem;
+    aspect-ratio: 1 / 1.16;
+    border: 1.5px dashed rgba(212, 175, 106, 0.22);
+    border-radius: 0.2rem;
+    background: rgba(212, 175, 106, 0.02);
+}
+.lobby-seat.is-needed .lobby-seat__frame { border-color: rgba(212, 175, 106, 0.42); background: rgba(212, 175, 106, 0.04); }
+.lobby-seat__frame svg { inline-size: 38%; block-size: auto; fill: none; stroke: rgba(212, 175, 106, 0.25); stroke-width: 1.4; stroke-linecap: round; }
+.lobby-seat.is-needed .lobby-seat__frame svg { stroke: rgba(212, 175, 106, 0.4); }
+.lobby-seat__label { color: var(--faint); font-size: 0.76rem; font-weight: 600; }
 
+/* ---------- The buttons ---------- */
 .lobby__actions {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.75rem;
-    margin-block-end: 1rem;
+    gap: 0.8rem;
 }
-
-.lobby__btn {
-    min-height: 3rem;
-    min-width: 9rem;
-    border: 1px solid var(--brass);
-    border-radius: 0.55rem;
-    padding: 0.6rem 1.3rem;
-    font: inherit;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--brass-2);
+.lobby__file .lobby__btn { inline-size: auto; min-inline-size: 11rem; margin: 0; }
+.lobby__btn[hidden] { display: none; }
+.lobby__btn-icon { flex: none; inline-size: 1.15rem; block-size: 1.15rem; fill: none !important; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+[dir="rtl"] .lobby__btn--leave .lobby__btn-icon { scale: -1 1; }
+/* Ready: the outline fills with brass once pressed. */
+.lobby__file .lobby__btn--ready[aria-pressed="true"] {
+    border-color: var(--brass-2);
+    background: rgba(212, 175, 106, 0.2);
+    color: #f0d79c;
+}
+.lobby__btn--ready[aria-pressed="false"] .lobby__btn-icon { opacity: 0.45; }
+/* Leave: quiet, it is not the thing to do here. */
+.lobby__file .lobby__btn--leave:not(.home__btn--primary) {
+    border-color: rgba(185, 167, 146, 0.3);
     background: transparent;
-    cursor: pointer;
+    color: var(--muted);
 }
-
-.lobby__btn:hover:not(:disabled) { background: rgba(240, 196, 106, 0.1); }
-
-.lobby__btn[aria-pressed="true"] {
-    border-color: var(--success);
-    color: var(--success);
-    background: rgba(111, 209, 154, 0.1);
-}
-
-.lobby__btn--primary {
-    color: var(--on-brass);
-    background: linear-gradient(180deg, var(--brass-2), var(--brass));
-    box-shadow: 0 6px 18px rgba(217, 164, 65, 0.3);
-}
-
-.lobby__btn--primary:hover:not(:disabled) { background: linear-gradient(180deg, #ffd98c, var(--brass-2)); }
-
-.lobby__btn--danger {
-    color: var(--error);
-    border-color: var(--danger);
-}
-
-.lobby__btn--danger:hover:not(:disabled) { background: rgba(224, 87, 77, 0.12); }
-
-.lobby__btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+.lobby__file .lobby__btn--leave:not(.home__btn--primary):hover,
+.lobby__file .lobby__btn--leave:not(.home__btn--primary):focus-visible {
+    border-color: rgba(212, 175, 106, 0.55);
+    background: rgba(212, 175, 106, 0.06);
+    color: var(--text);
 }
 
 .lobby__notice,
 .lobby__error {
-    margin-block-start: 0.75rem;
+    margin: 1rem 0 0;
     text-align: center;
+    font-weight: 600;
 }
+.lobby__notice { color: var(--brass-2); }
+.lobby__error { color: #e0a878; }
 
-.lobby__notice { color: var(--success); }
-.lobby__error { color: var(--error); }
-
-@media (max-width: 480px) {
-    .lobby__header { padding: 1.1rem; }
-
+/* ---------- Small screens ---------- */
+@media (max-width: 760px) {
+    .lobby__file.dossier.home__card { padding: 2.2rem 1rem 1.3rem; }
+    .lobby__body { padding: 1.1rem 0.8rem 1rem; }
+    .lobby__board { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.8rem 0.9rem; }
+    /* Only the seats still needed to start, so the page stays short. */
+    .lobby-seat:not(.is-needed) { display: none; }
+    .lobby__code { font-size: 1.35rem; letter-spacing: 0.2em; margin-inline-end: -0.2em; }
     .lobby__actions { flex-direction: column; }
-
-    .lobby__btn { width: 100%; }
-
-    .lobby-member { align-items: flex-start; }
+    .lobby__file .lobby__btn { inline-size: 100%; }
 }

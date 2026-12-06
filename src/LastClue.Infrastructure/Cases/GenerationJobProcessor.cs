@@ -19,6 +19,7 @@ internal sealed class GenerationJobProcessor(
     IUnitOfWork unitOfWork,
     ICaseProvider provider,
     CaseValidator validator,
+    CaseConsistencyChecker consistency,
     IFallbackCaseSelector fallback,
     IActivationService activation,
     TimeProvider clock,
@@ -81,6 +82,9 @@ internal sealed class GenerationJobProcessor(
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, deadline.Token);
             var stopwatch = Stopwatch.StartNew();
             var attempts = 0;
+            // The last rejected case and why, sent back so the next attempt repairs it.
+            string? previousJson = null;
+            IReadOnlyList<string>? problems = null;
 
             while (snapshot is null && attempts < GenerationBudget.MaximumAttempts && !linked.IsCancellationRequested)
             {
@@ -89,7 +93,7 @@ internal sealed class GenerationJobProcessor(
                 try
                 {
                     result = await provider.GenerateAsync(
-                        new CaseRequest(context.Language, context.PlayerCount), linked.Token);
+                        new CaseRequest(context.Language, context.PlayerCount, previousJson, problems), linked.Token);
                 }
                 catch (OperationCanceledException) when (deadline.IsCancellationRequested)
                 {
@@ -99,19 +103,34 @@ internal sealed class GenerationJobProcessor(
                 if (result.Success && result.Json is not null)
                 {
                     var report = validator.Validate(result.Json, context.Language, context.PlayerCount);
+                    var codes = report.Issues.Select(issue => issue.Code).ToList();
+                    problems = report.Issues.Select(issue => $"{issue.Path}: {issue.Message}").ToList();
                     if (report.IsValid)
                     {
                         var payload = CasePayloadParser.Parse(result.Json);
                         if (payload is not null)
                         {
-                            snapshot = new CaseSnapshot(result.Json, payload, CaseSource.AI, null);
-                            break;
+                            // Structure is fine; now the story logic. A generated case must also
+                            // carry the investigation content (strict).
+                            var story = consistency.Check(payload, strict: true);
+                            if (story.IsPlayable)
+                            {
+                                if (story.Warnings.Any())
+                                    logger.LogInformation("AI case for job {JobId} accepted with warnings: {Warnings}.",
+                                        jobId, string.Join(", ", story.Warnings.Select(issue => issue.Code).Distinct()));
+                                snapshot = new CaseSnapshot(result.Json, payload, CaseSource.AI, null);
+                                break;
+                            }
+
+                            codes = story.Errors.Select(issue => issue.Code).ToList();
+                            problems = story.Errors.Select(issue => $"{issue.Path}: {issue.Message}").ToList();
                         }
                     }
 
+                    previousJson = result.Json;
                     logger.LogWarning(
                         "AI case output was rejected for job {JobId} on attempt {Attempt}. Issues: {Issues}.",
-                        jobId, attempts, string.Join(", ", report.Issues.Select(issue => issue.Code).Distinct()));
+                        jobId, attempts, string.Join(", ", codes.Distinct()));
                 }
                 else
                 {

@@ -6,17 +6,29 @@
     {
       "key": "porter",
       "name": "Saeed",
-      "roleDescription": "The porter who made the beds."
+      "roleDescription": "The porter who made the beds.",
+      "ability": {
+        "kind": "examine",
+        "name": "Porter's eye"
+      }
     },
     {
       "key": "conductor",
       "name": "Hani",
-      "roleDescription": "The conductor of the sleeping car."
+      "roleDescription": "The conductor of the sleeping car.",
+      "ability": {
+        "kind": "testify",
+        "name": "Ticket round"
+      }
     },
     {
       "key": "passenger",
       "name": "Mariam",
-      "roleDescription": "The passenger in compartment 4."
+      "roleDescription": "The passenger in compartment 4.",
+      "ability": {
+        "kind": "testify",
+        "name": "Dinner bill"
+      }
     }
   ],
   "criminalKey": "porter",
@@ -69,7 +81,8 @@
       "key": "compartment-lock",
       "round": 1,
       "audience": "Public",
-      "body": "The compartment lock shows no forced entry."
+      "body": "The compartment lock shows no forced entry.",
+      "detail": "The lock turns smoothly; it was opened with a key cut for this car, not picked."
     },
     {
       "key": "bed-schedule",
@@ -96,19 +109,22 @@
       "key": "master-key-log",
       "round": 2,
       "audience": "Detectives",
-      "body": "The porter's master key log shows use at 22:20."
+      "body": "The porter's master key log shows use at 22:20.",
+      "detail": "Only the porter and the conductor carry master keys, and the conductor's shows no use after 22:00."
     },
     {
       "key": "linen-smear",
       "round": 2,
       "audience": "Detectives",
-      "body": "The linen closet has a fresh rosin smear on the shelf."
+      "body": "The linen closet has a fresh rosin smear on the shelf.",
+      "detail": "Under the smear, a long thin shape is pressed into the folded sheets."
     },
     {
       "key": "rosin-glove",
       "round": 3,
       "audience": "Public",
-      "body": "The porter's glove has a rosin stain matching the bow."
+      "body": "The porter's glove has a rosin stain matching the bow.",
+      "detail": "It is the right glove, the hand that holds the master key on its chain."
     },
     {
       "key": "replica-bow",
@@ -116,6 +132,54 @@
       "audience": "Character",
       "body": "The remaining bow in the briefcase is a replica; the real bow was the one taken.",
       "characterKey": "passenger"
+    }
+  ],
+  "contradictions": [
+    {
+      "clues": [
+        "compartment-lock",
+        "master-key-log"
+      ],
+      "reveal": "No forced entry, and a master key was used at 22:20 while the passenger was at dinner: the compartment was opened from the staff side."
+    },
+    {
+      "clues": [
+        "linen-smear",
+        "rosin-glove"
+      ],
+      "reveal": "The rosin on the closet shelf and on the porter's glove come from the same bow: whoever hid it wore that glove."
+    }
+  ],
+  "events": [
+    {
+      "key": "waiter-witness",
+      "kind": "witness",
+      "round": 1,
+      "text": "The dining car waiter speaks up: \"Mariam sat at table six from ten past ten. She ordered soup and never left.\""
+    },
+    {
+      "key": "tunnel-blackout",
+      "kind": "blackout",
+      "round": 1,
+      "text": "The train plunges into a tunnel and the corridor lights fail. Doors slide open and shut in the dark."
+    },
+    {
+      "key": "linen-note",
+      "kind": "message",
+      "round": 2,
+      "text": "A note pinned to your pillow: \"Look in the linen closet. Not everything there is linen.\""
+    },
+    {
+      "key": "bow-case",
+      "kind": "clue",
+      "round": 2,
+      "text": "The bow's empty velvet sleeve is found stuffed behind a radiator in the sleeping car corridor."
+    },
+    {
+      "key": "child-witness",
+      "kind": "witness",
+      "round": 3,
+      "text": "A child in compartment 5 says: \"The man with the jingling keys went into number 4 when the lady went to eat.\""
     }
   ]
 }
