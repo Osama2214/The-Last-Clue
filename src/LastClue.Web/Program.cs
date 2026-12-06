@@ -133,7 +133,7 @@ app.MapHealthChecks("/health/ready", new HealthCheckOptions
     Predicate = registration => registration.Tags.Contains("ready"),
     ResponseWriter = HealthResponse.WriteAsync
 });
-app.MapControllers();
+app.MapControllers().WithStaticAssets();
 app.MapHub<LastClue.Web.Realtime.GameHub>("/hubs/game", options => options.CloseOnAuthenticationExpiration = true);
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
