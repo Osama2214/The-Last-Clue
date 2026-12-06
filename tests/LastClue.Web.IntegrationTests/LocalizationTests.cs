@@ -20,8 +20,8 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
         var html = await NewClient().GetStringAsync("/Account/Login");
 
         Assert.Contains("<html lang=\"en\" dir=\"ltr\"", html);
-        Assert.Contains("bootstrap.min.css", html);
-        Assert.DoesNotContain("bootstrap.rtl.min.css", html);
+        Assert.Matches(@"bootstrap\.min\.(\w+\.)?css", html);
+        Assert.DoesNotContain("bootstrap.rtl.min.", html);
         Assert.Contains("href=\"/language/ar?returnUrl=%2FAccount%2FLogin\"", html);
         Assert.Contains(">Sign in</h1>", html);
     }
@@ -39,7 +39,7 @@ public sealed partial class LocalizationTests(WebApplicationFactory<Program> fac
 
         var html = await client.GetStringAsync("/Account/Login");
         Assert.Contains("<html lang=\"ar\" dir=\"rtl\"", html);
-        Assert.Contains("bootstrap.rtl.min.css", html);
+        Assert.Matches(@"bootstrap\.rtl\.min\.(\w+\.)?css", html);
         Assert.Contains(">سجّل دخول</h1>", html);
         Assert.Contains("href=\"/language/en?returnUrl=%2FAccount%2FLogin\"", html);
         Assert.Contains("id=\"site-text\"", html);

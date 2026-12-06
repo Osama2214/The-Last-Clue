@@ -6,6 +6,10 @@
     // SVG numbers are always written with a dot, whatever the page language.
     static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
+    // The fingerprinted address of an image, so the browser can keep it for good.
+    var assets = Context.GetEndpoint()?.Metadata.GetMetadata<Microsoft.AspNetCore.Components.ResourceAssetCollection>();
+    string A(string path) => assets is null ? path : "/" + assets[path.TrimStart('/')];
+
     // The hooded one's eyes: two glowing points in the dark of the hood, with a pupil that looks around.
     void Eye(double x, double y, double tilt, string extra = "")
     {
@@ -60,11 +64,11 @@
     void Body(int n, double x, double y, double w, double h, double cx, double cy, double cw, double ch)
     {
         var mid = x + w / 2;
-        var pose = $"/img/lineup/suspect-{n}.webp";
-        var caught = $"/img/lineup/suspect-{n}-caught.webp";
+        var pose = A($"/img/lineup/suspect-{n}.webp");
+        var caught = A($"/img/lineup/suspect-{n}-caught.webp");
         @* The shadows come ready blurred (a pose's -shadow image has 9 units of margin all round). *@
-        <image class="suspect__wall" href="/img/lineup/suspect-@(n)-shadow.webp" x="@N(x - 9)" y="@N(y - 9)" width="@N(w + 18)" height="@N(h + 18)" preserveAspectRatio="none" />
-        <image class="suspect__wall suspect__wall--caught" href="/img/lineup/suspect-@(n)-caught-shadow.webp" x="@N(cx - 9)" y="@N(cy - 9)" width="@N(cw + 18)" height="@N(ch + 18)" preserveAspectRatio="none" />
+        <image class="suspect__wall" href="@A($"/img/lineup/suspect-{n}-shadow.webp")" x="@N(x - 9)" y="@N(y - 9)" width="@N(w + 18)" height="@N(h + 18)" preserveAspectRatio="none" />
+        <image class="suspect__wall suspect__wall--caught" href="@A($"/img/lineup/suspect-{n}-caught-shadow.webp")" x="@N(cx - 9)" y="@N(cy - 9)" width="@N(cw + 18)" height="@N(ch + 18)" preserveAspectRatio="none" />
         <ellipse class="suspect__floor" cx="@N(mid)" cy="485.5" rx="@N(w * 0.5)" ry="7" fill="url(#lineup-floor-shadow)" />
         <image class="suspect__pose" href="@pose" x="@N(x)" y="@N(y)" width="@N(w)" height="@N(h)" />
         <image class="suspect__pose suspect__pose--caught" href="@caught" x="@N(cx)" y="@N(cy)" width="@N(cw)" height="@N(ch)" />
@@ -74,7 +78,7 @@
     void Card(double x, double y, string number, double tilt)
     {
         <g class="suspect__card" style="rotate: @(N(tilt))deg; transform-origin: @(N(x))px @(N(y))px">
-            <image href="/img/lineup/card-@(number).webp" x="@N(x - 12)" y="@N(y)" width="24" height="11.46" />
+            <image href="@A($"/img/lineup/card-{number}.webp")" x="@N(x - 12)" y="@N(y)" width="24" height="11.46" />
             <circle class="suspect__card-pin" cx="@N(x)" cy="@N(y + 0.9)" r="0.9" />
         </g>
     }
@@ -149,18 +153,18 @@
     </defs>
 
     @* The wall runs on past the frame on every side, so the scene fills any shape of box. *@
-    <image id="lineup-wall" class="lineup__wall" href="/img/lineup/wall.webp" x="-714.79" y="-454.87" width="1975.35" height="1021.61" preserveAspectRatio="none" />
+    <image id="lineup-wall" class="lineup__wall" href="@A("/img/lineup/wall.webp")" x="-714.79" y="-454.87" width="1975.35" height="1021.61" preserveAspectRatio="none" />
     <rect class="lineup__dark" x="-700" y="-455" width="1976" height="1022" fill="url(#lineup-dark)" />
 
     @* The lamp hangs from the ceiling and swings; its beam, the dark of the room, the pool on the
        floor and the suspects' shadows follow it (account.js moves them; CSS does it from --swing without script). *@
     <ellipse class="lamp__pool" cx="222" cy="478" rx="165" ry="26" fill="url(#lineup-glow)" />
     <g class="lineup__lamp" data-lamp>
-        <image class="lamp__beam" href="/img/lineup/beam.webp" x="-101" y="80" width="646" height="495" preserveAspectRatio="none" />
+        <image class="lamp__beam" href="@A("/img/lineup/beam.webp")" x="-101" y="80" width="646" height="495" preserveAspectRatio="none" />
         @* The painted lamp's twisted cord, carried on up to the ceiling. *@
         <line class="lamp__cord" x1="222" y1="-455" x2="222" y2="-81" />
         <line class="lamp__cord-twist" x1="222" y1="-455" x2="222" y2="-81" />
-        <image class="lamp__fixture" href="/img/lineup/lamp.webp" x="188.33" y="-85.77" width="67.34" height="195.94" />
+        <image class="lamp__fixture" href="@A("/img/lineup/lamp.webp")" x="188.33" y="-85.77" width="67.34" height="195.94" />
         <ellipse class="lamp__bulb" cx="222" cy="98" rx="11" ry="10.5" fill="url(#lineup-bulb)" />
     </g>
 

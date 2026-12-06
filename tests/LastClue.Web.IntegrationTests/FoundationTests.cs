@@ -30,7 +30,7 @@ public sealed class FoundationTests : IClassFixture<WebApplicationFactory<Progra
         // The links to sign in and register render in the browser; AccountBrowserTests follows them.
         var html = await _client.GetStringAsync("/");
         Assert.Contains("data-page=\"landing\"", html);
-        Assert.Contains("src=\"/app/main.js", html);
+        Assert.Matches(@"src=""/app/main\.(\w+\.)?js", html);
     }
 
     [Fact]
