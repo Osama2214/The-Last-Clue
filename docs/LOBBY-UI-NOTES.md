@@ -1,4 +1,4 @@
-# Lobby UI — behavior notes for the UI guide (P1-T4-08)
+# Lobby UI behavior notes
 
 These notes describe how the lobby behaves, why, and which rules come from the
 design document. They are written for the project's UI guide.
@@ -9,7 +9,7 @@ design document. They are written for the project's UI guide.
 | --- | --- | --- |
 | Home | `/` | Public; authenticated players see Resume **or** Create/Join |
 | Lobby | `/rooms/{roomId}/lobby` | Signed-in players (room data itself is members-only via the API) |
-| Game screen | `/games/{gameId}` (later task) | Linked from Start/Resume once it exists |
+| Game screen | `/games/{gameId}` | Opened from Start, the `GameStarted` event or Resume on Home |
 
 The lobby page is an empty shell rendered by the server; all room data is fetched
 through `GET /api/v1/rooms/{roomId}`, which enforces membership (outsiders get
@@ -135,11 +135,8 @@ provider names and traces are never shown to players.
 `member-connection`, `ready-btn`, `leave-btn`, `start-btn`, `lobby-notice`,
 `lobby-error`.
 
-## Known follow-ups (owned by later tasks)
+## Known follow-ups
 
-- **Game screen navigation** from the "Preparing the case" state (and for Active
-  memberships on Home) — arrives with the game-board task; consume the 202
-  `gameId` or the reserved `GameStarted` event.
 - **Avatar URL alignment** — point `avatarUrl()` in `lobby.js` at the exact DiceBear
   URL/variant the account pages use, if different from the default.
 - **LobbyUpdated does not fire on Start** — the room's status change to `Starting`
