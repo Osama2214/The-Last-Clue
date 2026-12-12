@@ -78,7 +78,26 @@
                     @T["Room"] <code class="home__code" dir="ltr">@membership.Code</code> — @T["pick up where you left off."]
                 </p>
                 <a class="home__btn home__btn--primary" data-testid="resume-btn" href="@resumeHref">@T["Resume"]</a>
+                @if (membership.Status == RoomStatus.Lobby)
+                {
+                    @* Only a waiting room can be left from here; a running game has its own Leave game button. *@
+                    <button type="button" class="home__btn home__btn--ghost" data-testid="home-leave-btn"
+                            data-room-id="@membership.RoomId">@T["Leave the room"]</button>
+                }
             </div>
+
+            @if (membership.Status == RoomStatus.Lobby)
+            {
+                <dialog class="home__card home-confirm" data-testid="home-leave-dialog" aria-labelledby="home-leave-title">
+                    <span class="stamp">@T["Active case"]</span>
+                    <h2 class="home__card-title" id="home-leave-title">@T["Leave this room?"]</h2>
+                    <p class="home__card-text">@T["You will go back to the home page. You can join again with the room code."]</p>
+                    <div class="home-confirm__actions">
+                        <button type="button" class="home__btn home__btn--primary" data-testid="home-leave-confirm">@T["Leave the room"]</button>
+                        <button type="button" class="home__btn" data-testid="home-leave-cancel" autofocus>@T["Stay"]</button>
+                    </div>
+                </dialog>
+            }
         }
 
         <p class="home__error" data-testid="home-error" role="alert" hidden></p>

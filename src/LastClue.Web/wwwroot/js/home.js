@@ -60,5 +60,37 @@ document.querySelector("[data-testid='signout-btn']")?.addEventListener("click",
     }
 });
 
+// Leave a waiting room straight from the home page, instead of opening the lobby only to press Leave there.
+// The question is asked in the site's own dialog, not the browser's confirm box.
+const leaveDialog = document.querySelector("[data-testid='home-leave-dialog']");
+const leaveButton = document.querySelector("[data-testid='home-leave-btn']");
+
+leaveButton?.addEventListener("click", () => leaveDialog?.showModal());
+leaveDialog?.querySelector("[data-testid='home-leave-cancel']")?.addEventListener("click", () => leaveDialog.close());
+leaveDialog?.addEventListener("click", event => {
+    if (event.target === leaveDialog) leaveDialog.close();   // a click on the dimmed backdrop
+});
+
+leaveDialog?.querySelector("[data-testid='home-leave-confirm']")?.addEventListener("click", async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    if (homeError) homeError.hidden = true;
+    try {
+        const response = await apiWrite("/api/v1/rooms/" + leaveButton.dataset.roomId + "/leave", "POST");
+        if (response.ok) {
+            location.reload();
+            return;
+        }
+        const problem = await response.json().catch(() => null);
+        leaveDialog.close();
+        showHomeError(apiMessage(problem, "Could not leave the room."));
+    } catch {
+        leaveDialog.close();
+        showHomeError(t("Could not reach the server. Try again."));
+    } finally {
+        button.disabled = false;
+    }
+});
+
 // The language picker's list is drawn by the page (custom-select.js), so it matches the case folders.
 for (const select of document.querySelectorAll("select.home__select")) customSelect(select);
