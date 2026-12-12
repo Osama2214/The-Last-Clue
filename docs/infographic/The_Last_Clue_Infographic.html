@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Last Clue — Project Infographic</title>
+<style>
+  :root {
+    --navy: #131c3a; --blue: #2563eb; --purple: #7c3aed; --cyan: #0891b2; --orange: #ea580c; --green: #16a34a;
+    --ink: #0f172a; --text: #1e293b; --muted: #64748b; --line: #e3e8f1; --bg: #f3f5fa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 2560px; height: 1440px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", "Inter", Arial, sans-serif; color: var(--text);
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15, 23, 42, 0.06) 1.5px, transparent 0) 0 0 / 28px 28px,
+      radial-gradient(1100px 650px at -5% -10%, rgba(37, 99, 235, 0.13), transparent 60%),
+      radial-gradient(1100px 650px at 105% 110%, rgba(124, 58, 237, 0.13), transparent 60%),
+      var(--bg);
+    padding: 34px 60px 20px;
+    display: grid; grid-template-rows: 140px auto 1fr auto 18px; gap: 22px;
+  }
+  svg.i { width: 30px; height: 30px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 26px; box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14); position: relative; overflow: hidden; }
+  .h3 { display: flex; align-items: center; gap: 14px; font-size: 27px; font-weight: 800; color: var(--ink); text-transform: uppercase; letter-spacing: 2.2px; }
+  .h3 .tag { margin-left: auto; font-size: 15px; font-weight: 700; letter-spacing: 1.6px; color: var(--muted); padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #f8fafc; }
+  .h3 .ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: var(--navy); }
+  .h3 .ic svg.i { width: 26px; height: 26px; }
+
+  /* ---------- header ---------- */
+  header { display: grid; grid-template-columns: 700px 1fr 700px; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 24px; }
+  .depi { background: linear-gradient(160deg, #1b2650, var(--navy)); color: #fff; border-radius: 20px; padding: 20px 32px 18px 28px; box-shadow: 0 16px 34px -10px rgba(19, 28, 58, 0.55); position: relative; overflow: hidden; }
+  .depi::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: radial-gradient(circle, rgba(124,58,237,.55), transparent 70%); }
+  .depi b { display: block; font-size: 54px; font-weight: 900; letter-spacing: 3px; line-height: 1; }
+  .depi small { display: block; margin-top: 6px; font-size: 13px; letter-spacing: 1.8px; opacity: 0.85; }
+  .track span { display: block; font-size: 14px; font-weight: 800; letter-spacing: 2.5px; color: var(--muted); margin-bottom: 8px; }
+  .track em { font-style: normal; display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; color: #4c1d95; background: linear-gradient(90deg, #ede9fe, #e0f2fe); border: 1.5px solid #c4b5fd; padding: 9px 20px; border-radius: 999px; white-space: nowrap; }
+  .track em::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--purple); box-shadow: 0 0 0 4px rgba(124,58,237,.18); }
+  .title { text-align: center; }
+  .title .kicker { font-size: 16px; font-weight: 800; letter-spacing: 6px; color: var(--muted); }
+  .title h1 { margin: 6px 0 4px; font-size: 78px; line-height: 1; font-weight: 900; letter-spacing: 6px; text-transform: uppercase;
+    background: linear-gradient(90deg, #1e3a8a, var(--purple) 55%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .title p { font-size: 23px; color: var(--muted); }
+  .stats { justify-self: end; display: grid; grid-template-columns: repeat(2, auto); gap: 12px 14px; }
+  .stat { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 10px 18px; box-shadow: 0 8px 20px -10px rgba(15,23,42,.2); }
+  .stat b { font-size: 26px; font-weight: 900; color: var(--ink); }
+  .stat span { font-size: 16px; color: var(--muted); line-height: 1.15; }
+
+  /* ---------- roadmap ---------- */
+  .roadmap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 34px; }
+  .roadmap > div { position: relative; display: grid; }
+  .step { padding: 26px 24px 20px; }
+  .step::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; background: linear-gradient(90deg, var(--c), var(--c2)); }
+  .step .ghost { position: absolute; right: 16px; bottom: 12px; width: 110px; height: 110px; color: var(--c); opacity: 0.08; stroke-width: 1.4; }
+  .step__head { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .step__num { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; color: #fff; font-size: 24px; font-weight: 900; background: linear-gradient(135deg, var(--c), var(--c2)); box-shadow: 0 10px 20px -8px var(--c); flex: none; }
+  .step h2 { font-size: 27px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+  .step ul { list-style: none; display: grid; gap: 9px; position: relative; }
+  .step li { font-size: 20.5px; line-height: 1.3; padding-left: 26px; position: relative; }
+  .step li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 11px; height: 11px; border-radius: 4px; background: var(--c); opacity: 0.85; }
+  .link { position: absolute; left: -41px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; z-index: 3; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #1e3a8a, var(--purple)); border: 4px solid var(--bg); box-shadow: 0 8px 18px -6px rgba(76, 29, 149, 0.55); }
+  .link svg { width: 22px; height: 22px; stroke: #fff; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .s1 { --c: #1d4ed8; --c2: #3b82f6; } .s2 { --c: #6d28d9; --c2: #8b5cf6; } .s3 { --c: #0e7490; --c2: #06b6d4; }
+  .s4 { --c: #c2410c; --c2: #f97316; } .s5 { --c: #1d4ed8; --c2: #06b6d4; } .s6 { --c: #15803d; --c2: #22c55e; }
+
+  /* ---------- middle ---------- */
+  .middle { display: grid; grid-template-columns: 1.6fr 0.85fr 1fr; gap: 30px; }
+  .panel { padding: 22px 28px 22px; display: flex; flex-direction: column; gap: 18px; }
+  .arch { flex: 1; display: grid; grid-template-columns: 1fr 38px 1.15fr 38px 1.1fr 38px 1.1fr 38px 1fr; align-items: stretch; }
+  .node { border-radius: 22px; padding: 20px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1.5px solid; position: relative; }
+  .node .num { position: absolute; top: 12px; left: 12px; font-size: 14px; font-weight: 900; color: #fff; background: var(--c); border-radius: 8px; padding: 3px 8px; }
+  .node .ico { width: 74px; height: 74px; border-radius: 22px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--c), var(--c2)); box-shadow: 0 12px 22px -10px var(--c); }
+  .node .ico svg.i { width: 40px; height: 40px; }
+  .node b { font-size: 21px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; color: var(--c); white-space: nowrap; }
+  .node small { font-size: 17px; line-height: 1.4; color: #475569; }
+  .a1 { --c: #1d4ed8; --c2: #3b82f6; border-color: #bfdbfe; background: linear-gradient(180deg, #f5f9ff, #eaf2ff); }
+  .a2 { --c: #6d28d9; --c2: #8b5cf6; border-color: #ddd6fe; background: linear-gradient(180deg, #faf8ff, #f1ecff); }
+  .a3 { --c: #0e7490; --c2: #06b6d4; border-color: #a5f3fc; background: linear-gradient(180deg, #f4feff, #e6fbfd); }
+  .a4 { --c: #c2410c; --c2: #f97316; border-color: #fed7aa; background: linear-gradient(180deg, #fffaf5, #fff1e6); }
+  .a5 { --c: #15803d; --c2: #22c55e; border-color: #bbf7d0; background: linear-gradient(180deg, #f6fef8, #e9fbef); }
+  .pipe { align-self: center; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #cbd5e1, #94a3b8); position: relative; margin: 0 6px 0 4px; }
+  .pipe::after { content: ""; position: absolute; right: -6px; top: -6px; border-left: 11px solid #94a3b8; border-top: 8px solid transparent; border-bottom: 8px solid transparent; }
+  .cross { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .chip { display: flex; align-items: center; gap: 14px; border: 1.5px solid var(--line); border-radius: 18px; padding: 14px 18px; background: #f8fafc; }
+  .chip .ci { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--purple); background: #ede9fe; flex: none; }
+  .chip .ci svg.i { width: 24px; height: 24px; }
+  .chip b { display: block; font-size: 15px; letter-spacing: 1.6px; color: var(--purple); }
+  .chip span { display: block; font-size: 19px; color: var(--text); }
+
+  .flow { flex: 1; display: grid; align-content: space-between; position: relative; }
+  .flow::before { content: ""; position: absolute; left: 25px; top: 26px; bottom: 26px; width: 3px; border-radius: 3px; background: linear-gradient(180deg, var(--purple), var(--cyan), var(--green)); opacity: 0.45; }
+  .fstep { display: flex; align-items: center; gap: 18px; position: relative; }
+  .fstep i { font-style: normal; width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; color: #fff; font-weight: 900; font-size: 18px; background: linear-gradient(135deg, var(--purple), var(--cyan)); box-shadow: 0 10px 18px -8px rgba(124,58,237,.7); flex: none; }
+  .fstep:last-child i { background: linear-gradient(135deg, #15803d, #22c55e); box-shadow: 0 10px 18px -8px rgba(22,163,74,.7); }
+  .fstep b { display: block; font-size: 22px; color: var(--ink); }
+  .fstep span { display: block; font-size: 17px; color: var(--muted); }
+
+  .stack { flex: 1; display: grid; align-content: space-between; gap: 12px; }
+  .grp { display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 14px; }
+  .grp > em { font-style: normal; font-size: 14px; font-weight: 800; letter-spacing: 1.8px; color: var(--muted); text-transform: uppercase; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge { font-size: 18px; font-weight: 700; padding: 7px 13px; border-radius: 12px; border: 1.5px solid; white-space: nowrap; }
+  .b-blue { color: #1d4ed8; border-color: #bfdbfe; background: #eff6ff; }
+  .b-purple { color: #5b21b6; border-color: #ddd6fe; background: #f5f3ff; }
+  .b-cyan { color: #0e7490; border-color: #a5f3fc; background: #ecfeff; }
+  .b-orange { color: #9a3412; border-color: #fed7aa; background: #fff7ed; }
+  .b-green { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+
+  /* ---------- bottom ---------- */
+  .bottom { display: grid; grid-template-columns: 1.42fr 1.13fr 0.6fr; gap: 30px; }
+  .bottom .panel { gap: 20px; }
+  .timeline { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); }
+  .timeline::before { content: ""; position: absolute; left: 6.25%; right: 6.25%; top: 19px; height: 6px; border-radius: 6px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4, #f97316, #22c55e); }
+  .ph { text-align: center; position: relative; }
+  .ph i { display: block; width: 44px; height: 44px; margin: 0 auto 12px; border-radius: 50%; background: #fff; border: 7px solid var(--c); box-shadow: 0 6px 14px -6px var(--c); }
+  .ph b { display: block; font-size: 19px; line-height: 1.2; color: var(--ink); }
+  .ph span { display: inline-block; margin-top: 6px; font-size: 15.5px; font-weight: 700; color: var(--c); background: #f8fafc; border: 1px solid var(--line); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ok { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; color: var(--text); background: #f6fdf8; border: 1px solid #d1fae5; border-radius: 12px; padding: 8px 12px; white-space: nowrap; }
+  .ok::before { content: "✓"; flex: none; color: #fff; background: linear-gradient(135deg, #15803d, #22c55e); width: 28px; height: 28px; border-radius: 9px; display: grid; place-items: center; font-size: 16px; font-weight: 900; }
+  .future { border-style: dashed; border-width: 2px; border-color: #fdba74; background: linear-gradient(180deg, #fff, #fffaf5); }
+  .future ul { list-style: none; display: grid; gap: 12px; }
+  .future li { display: flex; align-items: center; gap: 14px; font-size: 21px; font-weight: 600; }
+  .future li i { font-style: normal; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #c2410c, #f97316); font-weight: 900; flex: none; }
+  .future .h3 .ic { background: linear-gradient(135deg, #c2410c, #f97316); }
+
+  footer { text-align: center; font-size: 15px; font-weight: 800; letter-spacing: 3px; color: #94a3b8; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 3h4v3a2 2 0 1 0 4 0V3h3v7h-3a2 2 0 1 0 0 4h3v7h-7v-3a2 2 0 1 0-4 0v3H3v-7h3a2 2 0 1 0 0-4H3V3h7z"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5 5 0 0 1 5.5 5.8"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+    <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V4H9zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V4h1z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-5-5 7-7zM7 11l-3 1 2 2M13 17l-1 3-2-2M15.5 8.5h.01"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="7" ry="2.5"/><path d="M5 5.5v13c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-13M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M7 8h10v3a5 5 0 0 1-10 0V8zM12 16v5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></symbol>
+  </defs>
+</svg>
+
+<header>
+  <div class="brand">
+    <div class="depi"><b>DEPI</b><small>DIGITAL EGYPT PIONEERS INITIATIVE</small></div>
+    <div class="track"><span>TRACK</span><em>Full Stack .NET Web Developer</em></div>
+  </div>
+  <div class="title">
+    <div class="kicker">DEPI GRADUATION PROJECT · 2026</div>
+    <h1>The Last Clue</h1>
+    <p>A real-time multiplayer investigation game with AI-generated crime cases</p>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>4–8</b><span>players<br>per room</span></div>
+    <div class="stat"><b>3</b><span>investigation<br>rounds</span></div>
+    <div class="stat"><b>2</b><span>accusations<br>max per game</span></div>
+    <div class="stat"><b>AR · EN</b><span>case<br>languages</span></div>
+  </div>
+</header>
+
+<section class="roadmap">
+  <div><article class="card step s1">
+    <svg class="i ghost"><use href="#i-puzzle"/></svg>
+    <div class="step__head"><div class="step__num">01</div><h2>Problem</h2></div>
+    <ul><li>Known cases become predictable</li><li>Players need fresh cases every game</li><li>Keep everyone in sync live</li><li>Never leak private information</li></ul>
+  </article></div>
+  <div><span class="link"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span><article class="card step s2">
+    <svg class="i ghost"><use href="#i-bulb"/></svg>
+    <div class="step__head"><div class="step__num">02</div><h2>Solution</h2></div>
+    <ul><li>AI creates a new fictional case</li><li>Clear 3-round investigation</li><li>Server-side role protection</li><li>Saved progress between sessions</li></ul>
+  </article></div>
+  <div><span class="link"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span><article class="card step s3">
+    <svg class="i ghost"><use href="#i-users"/></svg>
+    <div class="step__head"><div class="step__num">03</div><h2>Users &amp; Roles</h2></div>
+    <ul><li>Detective · innocent · criminal</li><li>1 detective (4–5) · 2 (6–8)</li><li>Exactly one secret criminal</li><li>Admins monitor &amp; configure</li></ul>
+  </article></div>
+  <div><span class="link"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span><article class="card step s4">
+    <svg class="i ghost"><use href="#i-flow"/></svg>
+    <div class="step__head"><div class="step__num">04</div><h2>Game Flow</h2></div>
+    <ul><li>Create / join a room by code</li><li>Statements, questions, clues</li><li>1 accusation per round, 2 max</li><li>Catch the criminal to win</li></ul>
+  </article></div>
+  <div><span class="link"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span><article class="card step s5">
+    <svg class="i ghost"><use href="#i-trophy"/></svg>
+    <div class="step__head"><div class="step__num">05</div><h2>Core Features</h2></div>
+    <ul><li>Live updates with SignalR</li><li>Points, ranks, achievements</li><li>Weekly &amp; overall leaderboards</li><li>Profiles &amp; game history</li></ul>
+  </article></div>
+  <div><span class="link"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></span><article class="card step s6">
+    <svg class="i ghost"><use href="#i-shield"/></svg>
+    <div class="step__head"><div class="step__num">06</div><h2>Security</h2></div>
+    <ul><li>ASP.NET Identity roles</li><li>Server-side permission checks</li><li>Input validation · anti-forgery</li><li>API keys kept on the server</li></ul>
+  </article></div>
+</section>
+
+<section class="middle">
+  <div class="card panel">
+    <div class="h3"><span class="ic"><svg class="i"><use href="#i-layers"/></svg></span>System Architecture<span class="tag">REQUEST → RESPONSE</span></div>
+    <div class="arch">
+      <div class="node a1"><span class="num">01</span><span class="ico"><svg class="i"><use href="#i-globe"/></svg></span><b>Players</b><small>Web browser</small></div>
+      <div class="pipe"></div>
+      <div class="node a2"><span class="num">02</span><span class="ico"><svg class="i"><use href="#i-code"/></svg></span><b>Presentation</b><small>MVC · Razor Views<br>REST API · SignalR</small></div>
+      <div class="pipe"></div>
+      <div class="node a3"><span class="num">03</span><span class="ico"><svg class="i"><use href="#i-gear"/></svg></span><b>Business Logic</b><small>Game rules · roles<br>scoring · services</small></div>
+      <div class="pipe"></div>
+      <div class="node a4"><span class="num">04</span><span class="ico"><svg class="i"><use href="#i-layers"/></svg></span><b>Data Access</b><small>EF Core · Repository<br>Unit of Work</small></div>
+      <div class="pipe"></div>
+      <div class="node a5"><span class="num">05</span><span class="ico"><svg class="i"><use href="#i-db"/></svg></span><b>Database</b><small>SQL Server<br>Azure SQL</small></div>
+    </div>
+    <div class="cross">
+      <div class="chip"><span class="ci"><svg class="i"><use href="#i-plug"/></svg></span><div><b>AI ADAPTER</b><span>Semantic Kernel → Gemini</span></div></div>
+      <div class="chip"><span class="ci"><svg class="i"><use href="#i-clock"/></svg></span><div><b>WORKERS</b><span>Generation · timers · outbox</span></div></div>
+      <div class="chip"><span class="ci"><svg class="i"><use href="#i-shield"/></svg></span><div><b>SAFE DTOS</b><span>Public · private · admin</span></div></div>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <div class="h3"><span class="ic" style="background:linear-gradient(135deg,#6d28d9,#06b6d4)"><svg class="i"><use href="#i-brain"/></svg></span>AI Case Pipeline</div>
+    <div class="flow">
+      <div class="fstep"><i>01</i><div><b>Generate the case</b><span>Semantic Kernel → Gemini</span></div></div>
+      <div class="fstep"><i>02</i><div><b>Validate the output</b><span>Characters · solution · clues</span></div></div>
+      <div class="fstep"><i>03</i><div><b>Limited retries</b><span>When generation fails</span></div></div>
+      <div class="fstep"><i>04</i><div><b>Fallback cases</b><span>Validated saved cases</span></div></div>
+      <div class="fstep"><i>05</i><div><b>Store &amp; reveal</b><span>Clues released round by round</span></div></div>
+    </div>
+  </div>
+
+  <div class="card panel">
+    <div class="h3"><span class="ic" style="background:linear-gradient(135deg,#1d4ed8,#06b6d4)"><svg class="i"><use href="#i-code"/></svg></span>Technology Stack</div>
+    <div class="stack">
+      <div class="grp"><em>Backend</em><div class="badges"><span class="badge b-blue">ASP.NET Core MVC</span><span class="badge b-blue">Web API</span><span class="badge b-purple">SignalR</span><span class="badge b-purple">Identity</span></div></div>
+      <div class="grp"><em>Frontend</em><div class="badges"><span class="badge b-orange">Razor Views</span><span class="badge b-orange">Bootstrap 5</span><span class="badge b-orange">JavaScript / jQuery</span></div></div>
+      <div class="grp"><em>Data</em><div class="badges"><span class="badge b-cyan">EF Core</span><span class="badge b-cyan">SQL Server</span><span class="badge b-cyan">Azure SQL</span></div></div>
+      <div class="grp"><em>AI</em><div class="badges"><span class="badge b-purple">Semantic Kernel</span><span class="badge b-purple">Gemini</span></div></div>
+      <div class="grp"><em>Quality · Ops</em><div class="badges"><span class="badge b-green">xUnit</span><span class="badge b-green">Playwright</span><span class="badge b-blue">Azure App Service</span><span class="badge b-green">GitHub Actions</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="bottom">
+  <div class="card panel">
+    <div class="h3"><span class="ic"><svg class="i"><use href="#i-clock"/></svg></span>Development Timeline<span class="tag">4 OCT – 4 DEC 2026</span></div>
+    <div class="timeline">
+      <div class="ph" style="--c:#3b82f6"><i></i><b>Planning</b><span>4–16 Oct</span></div>
+      <div class="ph" style="--c:#3b82f6"><i></i><b>Requirements</b><span>16 Oct</span></div>
+      <div class="ph" style="--c:#8b5cf6"><i></i><b>Analysis &amp; Design</b><span>6 Nov</span></div>
+      <div class="ph" style="--c:#8b5cf6"><i></i><b>Sprint 1</b><span>Data · Identity</span></div>
+      <div class="ph" style="--c:#06b6d4"><i></i><b>Sprint 2</b><span>Rules · AI</span></div>
+      <div class="ph" style="--c:#06b6d4"><i></i><b>Sprint 3</b><span>SignalR live play</span></div>
+      <div class="ph" style="--c:#f97316"><i></i><b>Sprint 4</b><span>Admin · deploy</span></div>
+      <div class="ph" style="--c:#22c55e"><i></i><b>Testing &amp; UAT</b><span>1–4 Dec</span></div>
+    </div>
+  </div>
+  <div class="card panel">
+    <div class="h3"><span class="ic" style="background:linear-gradient(135deg,#15803d,#22c55e)"><svg class="i"><use href="#i-rocket"/></svg></span>Deployment &amp; Outcomes</div>
+    <div class="outcomes">
+      <span class="ok">Deployed web game</span><span class="ok">Azure App Service</span><span class="ok">CI/CD pipeline</span>
+      <span class="ok">Source code</span><span class="ok">API documentation</span><span class="ok">Setup guide</span>
+      <span class="ok">User manual</span><span class="ok">Test reports</span><span class="ok">Admin dashboard</span>
+    </div>
+  </div>
+  <div class="card panel future">
+    <div class="h3"><span class="ic"><svg class="i"><use href="#i-bulb"/></svg></span>Future Work</div>
+    <ul>
+      <li><i>→</i>AI judge for statements</li>
+      <li><i>→</i>Voice &amp; video chat</li>
+      <li><i>→</i>Native mobile app</li>
+    </ul>
+  </div>
+</section>
+
+<footer>THE LAST CLUE · DEPI GRADUATION PROJECT 2026 · FULL STACK .NET WEB DEVELOPER</footer>
+</body>
+</html>
