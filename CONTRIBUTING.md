@@ -2,7 +2,7 @@
 
 ## Branches and reviews
 
-Use branches such as `feature/accounts-registration`, `fix/lobby-readiness` or `docs/case-schema`. Keep one change focused on one task. Open a pull request to `main` with the task ID, the resulting behavior and the checks you ran. Another member reviews it before merge. Keep discussion about implementation in the pull request so the team can follow the decision.
+Use branches such as `feature/accounts-registration`, `fix/lobby-readiness` or `docs/case-schema`. Keep one change focused on one task. Open a pull request to `main` with the task ID, the resulting behavior and the checks you ran. Another member approves it before merge. `main` also requires the `Build and test` check and a branch that is up to date with `main`; a new push removes earlier approvals. Keep discussion about implementation in the pull request so the team can follow the decision.
 
 ## Before opening a pull request
 
