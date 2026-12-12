@@ -175,6 +175,31 @@ public sealed class LobbyBrowserTests : IClassFixture<BrowserApplication>, IAsyn
             new() { Timeout = ExpectTimeoutMs });
     }
 
+    [BrowserFact]
+    public async Task A_waiting_room_can_be_left_from_the_home_page()
+    {
+        var page = await NewAuthenticatedPageAsync("Home Leaver");
+        await page.Locator("[data-testid='create-submit']").ClickAsync();
+        await page.WaitForURLAsync(new Regex("/rooms/.+/lobby"), new() { Timeout = ExpectTimeoutMs });
+
+        await page.GotoAsync(BaseUrl + "/");
+        await Expect(page.Locator("[data-testid='resume-btn']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+        await page.Locator("[data-testid='home-leave-btn']").ClickAsync();
+        await Expect(page.Locator("[data-testid='home-leave-dialog']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+
+        // "Stay" closes the question and keeps the membership.
+        await page.Locator("[data-testid='home-leave-cancel']").ClickAsync();
+        await Expect(page.Locator("[data-testid='home-leave-dialog']")).ToBeHiddenAsync();
+        await Expect(page.Locator("[data-testid='resume-card']")).ToBeVisibleAsync();
+
+        await page.Locator("[data-testid='home-leave-btn']").ClickAsync();
+        await page.Locator("[data-testid='home-leave-confirm']").ClickAsync();
+
+        // Back to the create / join cards: the membership is gone.
+        await Expect(page.Locator("[data-testid='create-card']")).ToBeVisibleAsync(new() { Timeout = ExpectTimeoutMs });
+        await Expect(page.Locator("[data-testid='resume-card']")).ToHaveCountAsync(0);
+    }
+
     // ========================================================================
     // Helpers
     // ========================================================================

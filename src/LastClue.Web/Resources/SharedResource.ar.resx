@@ -244,6 +244,15 @@
   <data name="Leave" xml:space="preserve">
     <value>اخرج</value>
   </data>
+  <data name="Leave the room" xml:space="preserve">
+    <value>اخرج من الأوضة</value>
+  </data>
+  <data name="Leave this room?" xml:space="preserve">
+    <value>تخرج من الأوضة دي؟</value>
+  </data>
+  <data name="You will go back to the home page. You can join again with the room code." xml:space="preserve">
+    <value>هترجع للصفحة الرئيسية، وتقدر ترجع للأوضة تاني بالكود بتاعها.</value>
+  </data>
   <data name="Leave game" xml:space="preserve">
     <value>اخرج من اللعبة</value>
   </data>
